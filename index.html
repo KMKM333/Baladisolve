@@ -189,6 +189,7 @@ img{max-width:100%;display:block}
 .t-proposed{background:var(--warn-soft);color:var(--warn)}
 .t-real{background:var(--line2);color:var(--dim)}
 .t-bundle{background:var(--accent-soft);color:var(--accent)}
+.t-enforce{background:var(--warn-soft);color:var(--warn)}
 
 /* ---------- chips / filters ---------- */
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
@@ -2526,6 +2527,28 @@ var TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/' +
   'World_Street_Map/MapServer/tile/{z}/{y}/{x}';
 var TILE_OPTS = { maxZoom:19,
   attribution:'Tiles &copy; Esri \u2014 source: Esri, HERE, Garmin, OpenStreetMap contributors' };
+/* ---- enforcement, not work ----
+   Twelve of these reports are answered by telling somebody to stop: a
+   restaurant seating people across a road, a coffee shop holding a parking
+   space with a tent, cars abandoned for a year, a generator between houses,
+   music at midnight, quad bikes rented to children. Nothing is built, no
+   expert bids, no money moves \u2014 an officer visits and serves a notice.
+   Matched by hand after reading each report, because a keyword matcher sent
+   the restaurant one to "Blocked sidewalks" and priced it at $1,160. */
+var ENFORCE = {
+  1040:1, /* restaurant tables across a busy street, waiters crossing */
+  1003:1, /* coffee shop holding a parking bay with a tent and chairs */
+  1014:1, /* car permanently blocking a building entrance */
+  1030:1, /* cars left on the street over a year */
+  1035:1, /* businesses taking public parking and pavement */
+  1050:1, /* restaurant playing music at volume all day */
+  1081:1, /* generator between houses \u2014 smoke, smell, noise */
+  1034:1, /* children on motorcycles at night */
+  1039:1, /* loudspeaker volume at 4am */
+  1058:1, /* motorcycle noise around the clock */
+  1113:1, /* quad bikes and scooters rented to minors */
+  1099:1  /* water thrown from upper balconies onto the flat below */
+};
 var ASSIGN = window.__BS_ASSIGN__ || {};
 var TMETA = window.__BS_TPLMETA__ || [];
 var TMETA_BY = {};
@@ -3896,6 +3919,11 @@ function stepsHTML(p){
 /* A request a council has agreed to do on one trip with its neighbours is
    not an ordinary single job, and a list should say so before you open it.
    Only an agreed group is tagged \u2014 a suggestion is not a fact yet. */
+function enforceTagHTML(p){
+  return onEnforceSiding(p)
+    ? ' <span class="tag t-enforce" title="A notice, not a job \u2014 nothing to price ' +
+      'or fund">Council action</span>' : '';
+}
 function bundleTagHTML(p){
   var b = agreedBundleFor(p);
   if(!b) return '';
@@ -3922,7 +3950,7 @@ function pcardHTML(p){
       '<div class="porg">' + esc(p.loc) + ' · ' + esc(tyLabel(p)) + '</div>' +
       '<h4>' + esc(p.t) + '</h4>' +
       '<div>' + (p.real ? '<span class="tag t-realdata">\u2605 Real project</span> ' : '') +
-        statusTag(p) + bundleTagHTML(p) +
+        statusTag(p) + bundleTagHTML(p) + enforceTagHTML(p) +
         (p.baladi ? ' <span class="tag t-real">Baladi Map</span>' : '') +
         (p.urg ? ' <span class="tag t-sev s-' + esc(String(p.urg).toLowerCase()) + '">' +
           esc(p.urg) + '</span>' : '') + ' ' + seasonTagHTML(p) + '</div>' +
@@ -4582,10 +4610,17 @@ function stageCols(){
   cols.push({ n:'No template', simple:true,
     hint:'outside the eight kinds of work \u2014 real, but not fundable here',
     of:onNoTplSiding });
+  cols.push({ n:'Council action', simple:true,
+    hint:'answered by a notice, not by a job \u2014 nothing to price or fund',
+    of:onEnforceSiding });
   return cols;
 }
 function onNoTplSiding(p){
-  return noTemplate(p) && p.certSt !== 'certified' && p.st === 'proposed';
+  return noTemplate(p) && !onEnforceSiding(p) &&
+    p.certSt !== 'certified' && p.st === 'proposed';
+}
+function onEnforceSiding(p){
+  return !!(ENFORCE || {})[p.id] && p.certSt !== 'certified' && p.st !== 'complete';
 }
 var EXPCOLS = [
   { n:'Asked',     hint:'you have asked the council to let you bid, and are waiting',
@@ -4643,13 +4678,13 @@ var DASH = {
                    'Is the location inside your boundary?',
                    'Is it yours to fix, or does it belong to a ministry or utility?'],
         act:'Approve it', list:function(){ return mostConfirmed(atStageAll('approve')
-          .filter(function(p){ return !onNoTplSiding(p); })); } },
+          .filter(function(p){ return !onNoTplSiding(p) && !onEnforceSiding(p); })); } },
       { k:'scope', n:'Scope', note:'Second question: how big is it? Define the work ' +
           'and put a number on it \u2014 40 metres of road, twelve streetlights, two tonnes a ' +
           'week. That figure is what the rate card multiplies, so the price, the bid and the ' +
           'final sign-off all rest on it. It is the one thing that cannot be vague.',
         act:'Sign the scope', list:function(){ return oldestFirst(atStageAll('scope')
-          .filter(function(p){ return !onNoTplSiding(p); })); } },
+          .filter(function(p){ return !onNoTplSiding(p) && !onEnforceSiding(p); })); } },
       /* Two different jobs, so two different lists. Once you have certified
          something it is not waiting to be certified any more \u2014 it is waiting
          for a price, which is now also yours to set. */
@@ -4688,6 +4723,12 @@ var DASH = {
           '$10,000 a verifier goes to the site as well. The money stays in escrow until all ' +
           'of them are in.',
         act:'Sign it off', list:function(){ return oldestFirst(byStatus('fixed')); } },
+      { k:'enforce', n:'Council action', note:'Answered by telling somebody to stop, ' +
+          'not by building anything: a restaurant seating people across a road, cars left ' +
+          'for a year, music at midnight, quad bikes rented to children. An officer visits ' +
+          'and serves a notice. No template, no price, no expert, no pledge \u2014 and no ' +
+          'reason for any of those. Matched by hand, after reading each report.',
+        act:'Serve a notice', list:enforceList },
       { k:'cert', n:'Certified', note:'Approved, scoped and priced \u2014 all three ' +
           'answered, so the request is certified and on the public record. Nothing here is ' +
           'waiting on you.',
@@ -5215,7 +5256,8 @@ function dashRow(p, act, ck, extra){
     (p.conf ? ' · ' + num(p.conf) + ' confirmed' : '') +
     (p.interest ? ' · ' + num(p.interest) + ' experts interested' : '') +
     (agreedBundleFor(p) ? ' · in a bundle of ' +
-      num(agreedBundleFor(p).members.length) : '') + '</span>' +
+      num(agreedBundleFor(p).members.length) : '') +
+    (onEnforceSiding(p) ? ' · a notice, not a job' : '') + '</span>' +
     '<span class="qwait' + cls + '">' + esc(waitLabel(p)) + ' · with ' +
     /* Price is the council's step until they put a figure up; from then it
        is the verifier's to sign, so the row has to say so. */
@@ -5274,6 +5316,7 @@ function mostConfirmed(list){
    Approve pretending they are about to be funded. */
 function noTemplate(p){ return !tmetaForProject(p); }
 function noTemplateList(){ return oldestFirst(D.projects.filter(onNoTplSiding)); }
+function enforceList(){ return mostConfirmed(D.projects.filter(onEnforceSiding)); }
 function toPriceList(){
   var out = [], seen = {};
   D.projects.forEach(function(p){
@@ -5726,7 +5769,8 @@ var WSGROUPS = {
      never be certified at all, so it hangs off the group and is left out of
      its total. */
   municipality:[
-    { h:'Approve',      s:'approve', sup:'Certify', t:['approve'], side:['notpl'] },
+    { h:'Approve',      s:'approve', sup:'Certify', t:['approve'],
+      side:['notpl', 'enforce'] },
     { h:'Scope',        s:'scope',   sup:'Certify', t:['scope'] },
     { h:'Price',        s:'price',   sup:'Certify', t:['price'] },
     /* One block, no heading: sign it off, watch it fund, then the record.
@@ -5852,7 +5896,9 @@ function wsRailHTML(rk, d, tk){
         if(side.length){
           out += '<div class="wsdiv in"></div>';
           side.forEach(function(k){ out += '<div class="wsside">' + line(k) +
-            '<span class="wsoff">off the chain \u2014 never certified</span></div>'; });
+            '<span class="wsoff">' + (k === 'enforce'
+              ? 'a notice, not a job \u2014 nothing to price'
+              : 'off the chain \u2014 never certified') + '</span></div>'; });
         }
         i = j;
       }
@@ -7086,8 +7132,11 @@ function filtered(){
       if(PF.seas === 'soon' && !(sn.open && sn.left <= 45)) return false;
       if(PF.seas === 'shut' && sn.open) return false;
     }
-    if(qs && (String(p.t) + ' ' + p.loc + ' ' + p.org + ' ' + tysOf(p).join(' '))
-        .toLowerCase().indexOf(qs) < 0) return false;
+    /* The report's own words are what a reader remembers — "the coffee shop
+       with the tent" — and they were the one field the search did not look
+       at, so that search found nothing. */
+    if(qs && (String(p.t) + ' ' + p.loc + ' ' + p.org + ' ' + (p.d || '') + ' ' +
+        tysOf(p).join(' ')).toLowerCase().indexOf(qs) < 0) return false;
     return true;
   /* The requests carrying real data lead the list whatever the filters say.
      Array.sort is stable, so everything else keeps its order. */
@@ -7621,6 +7670,9 @@ function castHTML(p){
    card and the report, and it says so on screen: the rates are researched,
    the quantities are an estimate from a photo and a sentence. */
 function projPrice(p){
+  /* Nothing is built, so there is no figure. Showing a template forecast
+     here was the whole fault: $1,160 to tell a restaurant to move a table. */
+  if(onEnforceSiding(p)) return { v:0, firm:false, est:null, kind:'none' };
   if(p.est && p.est.mid) return { v:p.est.mid, firm:true, est:p.est, kind:'est' };
   if(p.goal) return { v:p.goal, firm:true, est:null, kind:'goal' };
   /* Nothing has been costed, so fall back to what this template says a
@@ -8195,6 +8247,13 @@ function shareRowHTML(p){
 /* One banner per state, so a reader knows in one line what this request is
    waiting for. Warnings sit under it, not instead of it. */
 function bannerHTML(p){
+  /* An enforcement report is not waiting for a price; there will never be
+     one. Saying "awaiting certification" over it is the same error as the
+     $1,160 forecast, in words. */
+  if(onEnforceSiding(p)) return '<div class="pbanner pb-warn"><b>Council action</b>' +
+    '<span>This one is answered by telling somebody to stop \u2014 a visit and a notice ' +
+    'from the council. Nothing is built, so there is nothing to scope, price, bid for ' +
+    'or fund.</span></div>';
   var b = { proposed:['warn', 'Awaiting certification', 'The council has not signed the scope ' +
       'yet, so it cannot be priced or funded.'],
     funding:['open', 'Open for funding', 'Priced and published. Pledges go to escrow.'],
@@ -8296,8 +8355,10 @@ function fundSideHTML(p){
         'margin-top:12px">Awaiting an independent price</button>' +
     '</div>' + affectedBoxHTML(p) + watchBoxHTML(p);
   return '<div class="fundbox">' +
-      '<div class="fb-raised">' + (p.goal ? money(p.raised) : 'Not costed yet') + '</div>' +
+      '<div class="fb-raised">' + (p.goal ? money(p.raised)
+        : onEnforceSiding(p) ? 'No cost' : 'Not costed yet') + '</div>' +
       '<div class="fb-of">' + (p.goal ? pct + '% of ' + money(p.goal) + ' goal'
+        : onEnforceSiding(p) ? 'A notice, not a job'
         : 'Awaiting a verifier’s bracket') + '</div>' +
       '<div class="bar" style="height:8px;margin:10px 0 7px"><i style="width:' + pct + '%"></i></div>' +
       fundersLineHTML(p) +
