@@ -190,6 +190,31 @@ img{max-width:100%;display:block}
 .t-real{background:var(--line2);color:var(--dim)}
 .t-bundle{background:var(--accent-soft);color:var(--accent)}
 .t-enforce{background:var(--warn-soft);color:var(--warn)}
+.fb-why{font-size:12.5px;line-height:1.5;color:var(--dim);margin:10px 0 0;
+  padding:10px 11px;background:var(--warn-soft);border-radius:9px}
+.fb-why b{color:var(--warn)}
+.scopebox{border:1px solid var(--accent);border-radius:13px;padding:15px 17px;
+  margin:18px 0;background:var(--accent-soft)}
+.scopebox.done{background:var(--ok-soft);border-color:var(--ok)}
+.sb-hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.sb-hd b{font-size:16px}
+.sb-hd span{font-size:12.5px;color:var(--dim)}
+.sb-hd .btn{margin-left:auto}
+.sb-n{font-size:12.5px;color:var(--dim);margin:6px 0 0;max-width:80ch}
+.sb-l{font-size:14.5px;font-weight:700;margin:7px 0 0}
+.sb-m{font-size:14px;margin:4px 0 0}
+.sb-m b{font-size:19px;font-variant-numeric:tabular-nums}
+.sb-act{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.sb-q{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:11px 0 2px;
+  padding-bottom:11px;border-bottom:1px dashed var(--accent)}
+.sb-ql{font-size:13.5px;font-weight:700}
+.sb-no{background:var(--warn);border-color:var(--warn);color:#fff}
+.sb-no:hover{background:var(--warn);filter:brightness(1.08)}
+.sb-floor{font-size:12.5px;line-height:1.5;color:var(--dim);margin:9px 0 0;
+  padding:9px 11px;background:var(--warn-soft);border-radius:9px}
+.sb-floor b{color:var(--warn)}
+.sb-floor a{color:var(--accent);font-weight:700}
+.scopebox .calc{margin:12px 0 0;background:var(--card)}
 
 /* ---------- chips / filters ---------- */
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
@@ -2536,19 +2561,32 @@ var TILE_OPTS = { maxZoom:19,
    Matched by hand after reading each report, because a keyword matcher sent
    the restaurant one to "Blocked sidewalks" and priced it at $1,160. */
 var ENFORCE = {
-  1040:1, /* restaurant tables across a busy street, waiters crossing */
-  1003:1, /* coffee shop holding a parking bay with a tent and chairs */
-  1014:1, /* car permanently blocking a building entrance */
-  1030:1, /* cars left on the street over a year */
-  1035:1, /* businesses taking public parking and pavement */
-  1050:1, /* restaurant playing music at volume all day */
-  1081:1, /* generator between houses \u2014 smoke, smell, noise */
-  1034:1, /* children on motorcycles at night */
-  1039:1, /* loudspeaker volume at 4am */
-  1058:1, /* motorcycle noise around the clock */
-  1113:1, /* quad bikes and scooters rented to minors */
-  1099:1  /* water thrown from upper balconies onto the flat below */
+  1040:'The nearest template, Blocked sidewalks, prices clearing 60 m of pavement and ' +
+    'moving an obstacle. Nothing here is blocked and nothing is built \u2014 the tables ' +
+    'belong to a restaurant and have to be moved by it.',
+  1003:'Commercial occupation of public space prices reinstating the bay afterwards. ' +
+    'The bay is intact; a tent and some chairs have to come off it.',
+  1014:'No template covers a parked car. It is moved on an order from the council, not ' +
+    'built by an expert.',
+  1030:'The same. Cars left for a year are towed on a notice; there is no work to price.',
+  1035:'Public land grabs prices re-laying the surface after a grab. The surface is fine ' +
+    '\u2014 the businesses have to clear it.',
+  1050:'The nearest template is Air pollution from traffic and biomass burning. Noise is ' +
+    'not air, and a volume limit is a condition on a licence, not a job.',
+  1081:'Matched to the same air-pollution template. The generator is private: its owner ' +
+    'has to move or silence it, and the council serves the notice.',
+  1034:'Nothing in the eighty covers policing. No materials, no crew, no milestones.',
+  1039:'Nothing covers a volume dispute. It is settled by agreement with the mosque.',
+  1058:'Nothing covers policing. There is no job here to scope.',
+  1113:'Nothing covers licensing. Renting to a minor is stopped by the licence, not by ' +
+    'building anything.',
+  1099:'Nothing covers a dispute between neighbours. A notice settles it.'
 };
+function enforceWhy(p){
+  if(p.enfWhy) return p.enfWhy;
+  var w = ENFORCE[p.id];
+  return typeof w === 'string' ? w : '';
+}
 var ASSIGN = window.__BS_ASSIGN__ || {};
 var TMETA = window.__BS_TPLMETA__ || [];
 var TMETA_BY = {};
@@ -4620,7 +4658,10 @@ function onNoTplSiding(p){
     p.certSt !== 'certified' && p.st === 'proposed';
 }
 function onEnforceSiding(p){
-  return !!(ENFORCE || {})[p.id] && p.certSt !== 'certified' && p.st !== 'complete';
+  /* Either hand-matched in the list above, or answered that way by a council
+     at the scope step. */
+  return (!!(ENFORCE || {})[p.id] || !!p.enf) &&
+    p.certSt !== 'certified' && p.st !== 'complete';
 }
 var EXPCOLS = [
   { n:'Asked',     hint:'you have asked the council to let you bid, and are waiting',
@@ -5005,6 +5046,42 @@ function rateCardHTML(id){
    The table is rendered once and its cells are updated in place. Re-rendering
    it on every keystroke would throw focus out of the box being typed in. */
 var CALCQ = {};
+/* ---- scoping a request (step 2 of the scope rework) ----
+   A template says what a typical job of its kind comes to. A scope says what
+   THIS one is: so many metres, so many lamps. Until a council answers that,
+   every figure on the page is a guess about somebody else's street — which
+   is how one burnt lamp came to be priced as a street of them.
+
+   The quantities are kept on the request as `scope`, and projPrice reads
+   them before it ever reaches the template forecast. Nothing is written to a
+   server: the demo has no accounts, so a scope lasts until the page is
+   reloaded, and the box says so. */
+function calcFixedRow(r){
+  for(var i = 0; i < r.rows.length; i++)
+    if(calcFixed(r.rows[i][1], r.rows[i][0])) return i;
+  return -1;
+}
+function scopedPrice(p){
+  var sc = p.scope, r = sc && RATES[sc.tpl];
+  if(!r) return null;
+  var lo = 0, mid = 0, hi = 0, any = false;
+  r.rows.forEach(function(x, i){
+    var n = +(sc.q || [])[i] || 0;
+    if(n > 0){ any = true; lo += n * x[2]; mid += n * x[3]; hi += n * x[4]; }
+  });
+  if(!any) return null;
+  return { v:Math.round(mid), firm:true, kind:'scoped',
+    est:{ low:Math.round(lo), mid:Math.round(mid), high:Math.round(hi) } };
+}
+/* What the scope says, in words, so the number is checkable. */
+function scopeLineHTML(p){
+  var sc = p.scope, r = sc && RATES[sc.tpl];
+  if(!r) return '';
+  return r.rows.map(function(x, i){
+    var n = +(sc.q || [])[i] || 0;
+    return n > 0 ? num(n) + ' \u00d7 ' + esc(x[0].toLowerCase()) : '';
+  }).filter(Boolean).join(', ');
+}
 /* Only a genuine mobilisation line counts as turning up. Matching loosely on
    the unit caught "per park", "per toilet" and "per month" - units of work and
    recurring contracts, not trips. Seven rows qualify today; the other 73
@@ -5029,6 +5106,7 @@ function calcHTML(id){
         return '<tr><th scope="row">' + esc(x[0]) + '<em>' + esc(x[1]) + '</em></th>' +
           '<td class="qc"><input type="number" min="0" step="any" inputmode="decimal" ' +
             'placeholder="0" aria-label="How many ' + esc(x[1]) + ' of ' + esc(x[0]) + '" ' +
+            ((CALCQ[id] || [])[i] ? 'value="' + esc(String(CALCQ[id][i])) + '" ' : '') +
             'data-ci="' + e + '|' + i + '"></td>' +
           '<td class="zero lohi" data-c="' + e + '|' + i + '|2">—</td>' +
           '<td class="mid zero" data-c="' + e + '|' + i + '|3">—</td>' +
@@ -7673,6 +7751,9 @@ function projPrice(p){
   /* Nothing is built, so there is no figure. Showing a template forecast
      here was the whole fault: $1,160 to tell a restaurant to move a table. */
   if(onEnforceSiding(p)) return { v:0, firm:false, est:null, kind:'none' };
+  /* A council's own measurement of this request beats everything below it. */
+  var sc = scopedPrice(p);
+  if(sc) return sc;
   if(p.est && p.est.mid) return { v:p.est.mid, firm:true, est:p.est, kind:'est' };
   if(p.goal) return { v:p.goal, firm:true, est:null, kind:'goal' };
   /* Nothing has been costed, so fall back to what this template says a
@@ -8244,6 +8325,81 @@ function shareRowHTML(p){
       'Report</button>' +
   '</div>';
 }
+/* How much of the bill is just turning up. A crew, a lorry and signs cost
+   the same for one pothole as for ten, so a scope whose cost is mostly the
+   call-out is the signal to put it on a run with its neighbours \u2014 which is
+   what the bundling already does. */
+function scopeFloorHTML(p, pr){
+  var sc = p.scope, r = sc && RATES[sc.tpl];
+  if(!r || !pr || !pr.v) return '';
+  var fi = calcFixedRow(r);
+  if(fi < 0) return '';
+  var fixed = (+(sc.q || [])[fi] || 0) * r.rows[fi][3];
+  var pct = Math.round(fixed / pr.v * 100);
+  if(pct < 40) return '';
+  var b = agreedBundleFor(p) || bundleFor(p);
+  return '<p class="sb-floor"><b>' + pct + '% of this is turning up</b> \u2014 the crew, ' +
+    'the lorry and the signs, not the work. ' +
+    (b && b.members.length > 1
+      ? 'There ' + (b.members.length - 1 === 1 ? 'is 1 other report' : 'are ' +
+        num(b.members.length - 1) + ' other reports') + ' of the same job within ' +
+        BUNDLE_KM + ' km. <a href="#/bundle/' + esc(b.key) + '">Put them on one run \u2192</a>'
+      : 'Worth holding until a neighbour reports the same thing, or doing it with your ' +
+        'own crew.') + '</p>';
+}
+/* The council's own measurement, on the request, at the step where it is
+   asked for. The calculator is the one already on the template page: same
+   rows, same rates, same "most of this is turning up" warning \u2014 it is just
+   attached to a request now, and what it says can be saved. */
+var SCOPEOPEN = {};
+function scopeBoxHTML(p){
+  if(myRole() !== 'municipality' || onEnforceSiding(p)) return '';
+  var st = stageOf(p);
+  if(st !== 'scope' && st !== 'price' && !p.scope) return '';
+  /* Closed until the council asks for it: the page is read before it is
+     worked, and a form open by default is noise on every other visit. */
+  if(!p.scope && !SCOPEOPEN[p.id]) return '';
+  var tpl = ASSIGN[p.id];
+  if(!tpl || !RATES[tpl]) return '';
+  if(p.scope){
+    var pr = projPrice(p);
+    return '<div class="scopebox done"><div class="sb-hd"><b>Scope signed</b>' +
+      '<button type="button" class="btn gh sm" data-scopex="' + p.id + '">Change it</button>' +
+      '</div>' +
+      '<p class="sb-l">' + esc(scopeLineHTML(p)) + '</p>' +
+      '<p class="sb-m"><b>' + usd(pr.v) + '</b> at the middle rate \u00b7 band ' +
+        usd(pr.est.low) + ' \u2013 ' + usd(pr.est.high) + '</p>' +
+      scopeFloorHTML(p, pr) +
+      '<p class="sb-n">Measured by the council, not taken from the template. Every figure ' +
+        'on this page now follows these quantities.</p></div>';
+  }
+  /* The crew has to turn up once even for one pothole, so that row starts
+     at one rather than at nothing. */
+  if(!CALCQ[tpl]){
+    CALCQ[tpl] = [];
+    var fi = calcFixedRow(RATES[tpl]);
+    if(fi >= 0) CALCQ[tpl][fi] = 1;
+  }
+  return '<div class="scopebox"><div class="sb-hd"><b>Sign the scope</b>' +
+      '<span>Step 2 of certifying: how much of it is there?</span></div>' +
+    /* Asked before any quantity, because the commonest wrong price is not a
+       wrong number \u2014 it is a number on something nobody has to build. */
+    '<div class="sb-q"><span class="sb-ql">First: is anything being built?</span>' +
+      '<button type="button" class="btn sm on" data-scopeq="' + p.id +
+        '|work">There is work to do</button>' +
+      '<button type="button" class="btn sm sb-no" data-scopeq="' + p.id +
+        '|notice">Nothing to build \u2014 serve a notice</button></div>' +
+    '<p class="sb-n">The template below prices a typical job of this kind. Put in what ' +
+      'this one actually is and the price follows the quantities \u2014 the figure stops ' +
+      'being a guess about somebody else\u2019s street.</p>' +
+    calcHTML(tpl) +
+    '<div class="sb-act">' +
+      '<button type="button" class="btn" data-scope="' + p.id + '|' + esc(tpl) +
+        '">Sign the scope with these quantities</button>' +
+      '<span class="sb-n">Nothing is sent anywhere \u2014 this demo has no accounts, so a ' +
+        'scope lasts until you reload.</span>' +
+    '</div></div>';
+}
 /* One banner per state, so a reader knows in one line what this request is
    waiting for. Warnings sit under it, not instead of it. */
 function bannerHTML(p){
@@ -8360,6 +8516,11 @@ function fundSideHTML(p){
       '<div class="fb-of">' + (p.goal ? pct + '% of ' + money(p.goal) + ' goal'
         : onEnforceSiding(p) ? 'A notice, not a job'
         : 'Awaiting a verifier’s bracket') + '</div>' +
+      /* Why no template fits this one, in its own words. "No cost" without a
+         reason reads like a figure nobody got round to. */
+      (onEnforceSiding(p) && enforceWhy(p)
+        ? '<p class="fb-why"><b>Why no template fits.</b> ' + esc(enforceWhy(p)) + '</p>'
+        : '') +
       '<div class="bar" style="height:8px;margin:10px 0 7px"><i style="width:' + pct + '%"></i></div>' +
       fundersLineHTML(p) +
       (p.goal && p.st === 'funding'
@@ -8485,10 +8646,18 @@ function quickActionsHTML(p, compact){
       '<span>' + esc(w[1]) + '</span></div>' +
       '<a class="btn gh" href="#/role/' + rk + '">See what is waiting on you \u2192</a></div>';
   }
+  /* At the scope step the button opens the measuring form rather than
+     ticking the step off, because the step IS the measuring. */
+  var scopeable = rk === 'municipality' && st === 'scope' && !onEnforceSiding(p) &&
+    ASSIGN[p.id] && RATES[ASSIGN[p.id]] && !p.scope;
   return '<div class="quick' + cc + '"><div><b>' + esc(mv[0]) + '</b>' +
     '<span>' + esc(mv[1]) + '</span></div>' +
-    '<button class="btn' + (compact ? ' sm' : ' big') + '" type="button" data-act="' + mv[3] +
-    '">' + esc(mv[2]) + '</button></div>';
+    (scopeable
+      ? '<button class="btn' + (compact ? ' sm' : ' big') + '" type="button" ' +
+        'data-scopeopen="' + p.id + '">' +
+        (SCOPEOPEN[p.id] ? 'Hide the scope form' : esc(mv[2])) + '</button>'
+      : '<button class="btn' + (compact ? ' sm' : ' big') + '" type="button" data-act="' +
+        mv[3] + '">' + esc(mv[2]) + '</button>') + '</div>';
 }
 /* The rail: who is on it, and the conversation. Reference, never actions. */
 function railHTML(p){
@@ -9021,6 +9190,7 @@ VIEWS.project = function(parts){
       /* The one thing the signed-in account can do here. It was written but
          never rendered, so every role saw the same page. */
       quickActionsHTML(p) +
+      scopeBoxHTML(p) +
       routeCardHTML(p) +
       signPanelHTML(p) +
       shareRowHTML(p) +
@@ -9663,7 +9833,8 @@ document.addEventListener('click', function(ev){
   var t = ev.target.closest ? ev.target.closest('[data-act],[data-who],[data-ptab],[data-nt],[data-ty],' +
     '[data-mty],[data-side],[data-opt],[data-hty],[data-mlayer],[data-mg],[data-mst],' +
     '[data-fclear],[data-gal],[data-tplg],[data-ntg],[data-vcmode],[data-vcband],' +
-    '[data-dseas],[data-dsort],' +
+    '[data-dseas],[data-dsort],[data-scope],[data-scopex],[data-scopeq],' +
+    '[data-scopeopen],' +
     '[data-car],' +
     '[data-vcopen],' +
     '[data-phase],' +
@@ -9812,6 +9983,44 @@ document.addEventListener('click', function(ev){
     }
     t.disabled = true; t.style.opacity = '.6'; t.style.cursor = 'default';
     return;
+  }
+
+  /* Signing a scope writes the quantities onto the request. It is the one
+     other button on this demo that really changes the record, for the same
+     reason the route choice does: the point of the step is that the number
+     is yours afterwards. */
+  var sv = t.getAttribute('data-scope');
+  if(sv){
+    var sp = sv.split('|'), tp2 = proj(sp[0]), tplk = sp[1];
+    if(tp2 && RATES[tplk]){
+      var qs = (CALCQ[tplk] || []).slice();
+      if(qs.some(function(n){ return +n > 0; }))
+        tp2.scope = { tpl:tplk, q:qs, by:'council' };
+    }
+    route(); return;
+  }
+  /* "Nothing to build" is the answer that saves the money: it takes the
+     request off the certification track altogether. */
+  var sq = t.getAttribute('data-scopeq');
+  if(sq){
+    var sqp = sq.split('|'), tp4 = proj(sqp[0]);
+    if(tp4 && sqp[1] === 'notice'){
+      tp4.enf = 1; tp4.scope = null;
+      tp4.enfWhy = 'Answered at the scope step by this council: nothing is being built, ' +
+        'so no template applies and there is nothing to price. An officer visits and ' +
+        'serves a notice.';
+      route();
+    }
+    return;
+  }
+  var so = t.getAttribute('data-scopeopen');
+  if(so){ SCOPEOPEN[so] = !SCOPEOPEN[so]; route(); return; }
+  var sx = t.getAttribute('data-scopex');
+  if(sx){
+    var tp3 = proj(sx);
+    if(tp3){ if(tp3.scope) CALCQ[tp3.scope.tpl] = (tp3.scope.q || []).slice();
+      tp3.scope = null; }
+    route(); return;
   }
 
   var who = t.getAttribute('data-who');
