@@ -3662,28 +3662,63 @@ function setMerge(fromId, toId){
   if(!toId) delete st[fromId]; else st[fromId] = toId;
   mgSave(st);
 }
-/* Reports that might be the same job: this council, this kind of problem,
-   not already folded away, nearest first where both carry a pin. Never a
-   suggestion the council has to accept \u2014 only a shortlist to look at. */
+/* What a duplicate actually is: the same job, at the same place. The first
+   version of this asked only for the same town and the same kind of problem
+   and then sorted by distance, which offered a garden cleaning in Ramlet el
+   Baida a collapsing building a kilometre away. Same town and same trade is
+   not evidence of anything \u2014 Beirut has one of each on every street.
+
+   So distance is now a condition, not a sort key. Two reports are offered as
+   possible duplicates only if both carry a pin and those pins are within
+   DUPE_M of each other. A report with no pin is never offered, because there
+   is nothing to judge it on. Most requests will show nothing here, and that
+   is the honest answer: most reports are not duplicates. */
+var DUPE_M = 250;
+var DUPE_STOP = ('the and for with that this there here from have has are was ' +
+  'not but all any one two our its their they them very much more some into ' +
+  'over under near past since still been being does did will would could ' +
+  'should about after before where when what which while also than then ' +
+  'beirut lebanon street road area please thank need needs needed ' +
+  /* Every imported report ends with the same sentence \u2014 "Reported on Baladi
+     Map from X, and confirmed by N residents. Not yet certified, costed or
+     open for funding." Left in, it made every pair look like a match. */
+  'reported baladi confirmed residents resident certified costed funding ' +
+  'open yet issue issues problem').split(' ');
+function dupeWords(p){
+  var t = ((p.t || '') + ' ' + (p.d || '')).toLowerCase().replace(/[^a-z\s]/g, ' ');
+  var out = {};
+  t.split(/\s+/).forEach(function(w){
+    if(w.length >= 4 && DUPE_STOP.indexOf(w) < 0) out[w] = 1;
+  });
+  return out;
+}
+function dupeShared(a, b){
+  var wa = dupeWords(a), wb = dupeWords(b), n = 0, hit = [];
+  for(var w in wa) if(wb[w]){ n++; if(hit.length < 4) hit.push(w); }
+  return { n:n, words:hit };
+}
+function metresBetween(a, b){
+  if(!a || !b) return null;
+  var dy = (a[0] - b[0]) * 111000;
+  var dx = (a[1] - b[1]) * 111000 * Math.cos(a[0] * Math.PI / 180);
+  return Math.round(Math.sqrt(dx * dx + dy * dy));
+}
 function mergeCandidates(p){
-  var c = p.loc;
+  if(!p.coords) return [];
   return D.projects.filter(function(x){
-    return x.id !== p.id && x.loc === c && x.ty === p.ty &&
+    return x.id !== p.id && x.loc === p.loc && hasTy(x, p.ty) && x.coords &&
       !mergedInto(x) && !mergedOnes(x).length;
   }).map(function(x){
-    var d = null;
-    if(p.coords && x.coords){
-      /* Rough metres. Good enough to say "same street" or "other side of
-         town", which is the only question being asked here. */
-      var dy = (p.coords[0] - x.coords[0]) * 111000;
-      var dx = (p.coords[1] - x.coords[1]) * 111000 *
-        Math.cos(p.coords[0] * Math.PI / 180);
-      d = Math.round(Math.sqrt(dx * dx + dy * dy));
-    }
-    x.__d = d;
-    return [d === null ? 9e9 : d, x];
-  }).sort(function(a, b){ return a[0] - b[0]; })
-    .slice(0, 6).map(function(r){ return r[1]; });
+    x.__d = metresBetween(p.coords, x.coords);
+    x.__w = dupeShared(p, x);
+    return x;
+  }).filter(function(x){ return x.__d !== null && x.__d <= DUPE_M; })
+    .sort(function(a, b){
+      /* Shared wording breaks a tie, because two reports of one pothole
+         tend to use the same handful of words about it. */
+      if(b.__w.n !== a.__w.n && Math.abs(a.__d - b.__d) < 60) return b.__w.n - a.__w.n;
+      return a.__d - b.__d;
+    }).slice(0, 4);
 }
 
 /* ---------------- who is paying for this one ----------------
@@ -7645,65 +7680,6 @@ function mergedBannerHTML(p){
 /* Folding, and the undoing of it. A supervisor's judgement, like the holding
    label: a member who took the call is not the person who decides two
    reports are one job. */
-function mergePanelHTML(p){
-  if(myRole() !== 'municipality' || mergedInto(p)) return '';
-  var kids = mergedOnes(p), may = can('Assign a job to someone');
-  var cands = may ? mergeCandidates(p) : [];
-  var head = '<div class="kick">The same job, reported twice</div>';
-  var list = kids.length
-    ? '<ul class="mglist">' + kids.map(function(m){
-        return '<li><a href="#/work/' + m.id + '">' + esc(m.t || '(untitled)') + '</a>' +
-          '<span>' + num(m.conf || 0) + ' confirmed \u00b7 ' + esc(m.bm || '#' + m.id) + '</span>' +
-          (may ? '<button type="button" class="btn sm ghost" data-unmg="' + m.id +
-            '">Separate again</button>' : '') + '</li>'; }).join('') + '</ul>'
-    : '';
-  var tot = confOf(p);
-  var sum = kids.length
-    ? '<p class="cstnote">' + num(kids.length + 1) + ' reports, one job. ' +
-why_conf(p, tot) + '</p>'
-    : '';
-  var pick = !may ? '' : (cands.length
-    ? '<p class="cstnote">Other ' + esc(tyLabel(p).toLowerCase()) +
-        ' reports in ' + esc(p.loc) + ', nearest first. Fold one in only if it ' +
-        'is the same job \u2014 not merely the same street.</p>' +
-      /* Folding used to be one blind click on a title. You cannot tell two
-         reports are the same job from a title, so the row now carries the
-         resident's own words and how far apart the pins are, the title is a
-         link to the whole report, and the fold is a separate deliberate
-         button beside it. */
-      '<ul class="mgcand">' + cands.map(function(c){
-        var d = c.__d;
-        return '<li class="mgc">' +
-          '<div class="mgcmain">' +
-            '<a class="mgct" href="#/work/' + c.id + '">' +
-              esc(c.t || '(untitled)') + ' \u2192</a>' +
-            (c.d ? '<p class="mgcd">\u201c' + esc(String(c.d).slice(0, 180)) +
-              (String(c.d).length > 180 ? '\u2026' : '') + '\u201d</p>' : '') +
-            '<span class="mgcm">' + esc(c.bm || '#' + c.id) + ' \u00b7 ' +
-              num(c.conf || 0) + ' confirmed' +
-              (d === null ? ' \u00b7 no pin to compare'
-               : d < 60 ? ' \u00b7 <b>the same spot</b>'
-               : d < 300 ? ' \u00b7 <b>' + num(d) + ' m away</b>'
-               : d < 1200 ? ' \u00b7 ' + num(d) + ' m away'
-               : ' \u00b7 ' + (d / 1000).toFixed(1) + ' km away') +
-            '</span>' +
-          '</div>' +
-          '<button type="button" class="btn gh sm" data-dupe="' + c.id + '|' + p.id +
-            '">Fold in</button>' +
-        '</li>'; }).join('') + '</ul>' +
-      '<p class="cstnote">Open a report before folding it in. Folding can be ' +
-        'undone \u2014 \u201cSeparate again\u201d puts it back \u2014 but a wrong fold hides a ' +
-        'real job from every queue until somebody notices.</p>'
-    : '<p class="cstnote">No other open ' + esc(tyLabel(p).toLowerCase()) +
-        ' report in ' + esc(p.loc) + ' to compare this with.</p>');
-  return '<details class="docs mgbox"' + (kids.length ? ' open' : '') + '><summary>' +
-    'Duplicates<span class="dc-n">' + kids.length + '</span></summary>' +
-    '<div class="lgbody">' + head + list + sum + pick + '</div></details>';
-}
-function why_conf(p, tot){
-  return 'Confirmations went from ' + num(p.conf || 0) + ' to ' + num(tot) +
-    ', which is what the council was actually told.';
-}
 /* The filter bar on a queue, plus the council's own saved views and the
    export. One strip rather than three, because they are one thought: narrow
    the list, keep the narrowing, take it away with you. */
@@ -7794,6 +7770,68 @@ function fundPanelHTML(p){
            : ' Only a supervisor or the head of the municipality can change it.') +
     '</p>' +
   '</div>';
+}
+function mergePanelHTML(p){
+  if(myRole() !== 'municipality' || mergedInto(p)) return '';
+  var kids = mergedOnes(p), may = can('Assign a job to someone');
+  var cands = may ? mergeCandidates(p) : [];
+  if(!kids.length && !cands.length && !may) return '';
+
+  var folded = !kids.length ? '' :
+    '<div class="kick">Folded into this request</div>' +
+    '<ul class="mglist">' + kids.map(function(m){
+      return '<li><a href="#/work/' + m.id + '">' + esc(m.t || '(untitled)') + '</a>' +
+        '<span>' + num(m.conf || 0) + ' confirmed \u00b7 ' + esc(m.bm || '#' + m.id) +
+        '</span>' +
+        (may ? '<button type="button" class="btn sm ghost" data-unmg="' + m.id +
+          '">Separate again</button>' : '') + '</li>'; }).join('') + '</ul>' +
+    '<p class="cstnote">' + num(kids.length + 1) + ' reports, one job. ' +
+      'Confirmations went from ' + num(p.conf || 0) + ' to ' + num(confOf(p)) +
+      ', which is what the council was actually told.</p>';
+
+  var ask = !may ? '' : (cands.length
+    ? '<div class="kick' + (kids.length ? ' mgk2' : '') + '">Could any of these ' +
+        'be the same job?</div>' +
+      '<p class="cstnote">Same kind of problem, within ' + num(DUPE_M) + ' metres ' +
+        'of this one\u2019s pin. Nearness is not proof \u2014 open each one and read it ' +
+        'before you fold it in.</p>' +
+      '<ul class="mgcand">' + cands.map(function(c){
+        var d = c.__d, w = c.__w;
+        return '<li class="mgc">' +
+          '<div class="mgcmain">' +
+            '<a class="mgct" href="#/work/' + c.id + '">' +
+              esc(c.t || '(untitled)') + ' \u2192</a>' +
+            (c.d ? '<p class="mgcd">\u201c' + esc(String(c.d).slice(0, 180)) +
+              (String(c.d).length > 180 ? '\u2026' : '') + '\u201d</p>' : '') +
+            '<span class="mgcm">' + esc(c.bm || '#' + c.id) + ' \u00b7 ' +
+              num(c.conf || 0) + ' confirmed \u00b7 ' +
+              (d < 40 ? '<b>the same spot</b>' : '<b>' + num(d) + ' m away</b>') +
+              (w.n ? ' \u00b7 both say ' + w.words.map(function(x){
+                return '\u201c' + esc(x) + '\u201d'; }).join(', ') : '') +
+            '</span>' +
+          '</div>' +
+          '<button type="button" class="btn gh sm" data-dupe="' + c.id + '|' + p.id +
+            '">Fold in</button>' +
+        '</li>'; }).join('') + '</ul>' +
+      '<p class="cstnote">Folding can be undone \u2014 \u201cSeparate again\u201d puts it ' +
+        'back \u2014 but a wrong fold hides a real job from every queue until ' +
+        'somebody notices.</p>'
+    : '<div class="kick' + (kids.length ? ' mgk2' : '') + '">Nothing looks like a ' +
+        'duplicate</div>' +
+      '<p class="cstnote">' + (p.coords
+        ? 'No other ' + esc(tyLabel(p).toLowerCase()) + ' report in ' + esc(p.loc) +
+          ' sits within ' + num(DUPE_M) + ' metres of this one. Most reports are ' +
+          'not duplicates, so this is the usual answer.'
+        : 'This report carries no pin, so there is nothing to measure it ' +
+          'against. Duplicates are found by distance, not by wording.') +
+      '</p>');
+
+  /* The pill counts what has been folded in, and says so, because a bare
+     "0" above a list of four suggestions read as a contradiction. */
+  return '<details class="docs mgbox"' + (kids.length ? ' open' : '') + '><summary>' +
+    'Duplicates<span class="dc-n">' + (kids.length ? num(kids.length) + ' folded in'
+      : 'none folded in') + '</span></summary>' +
+    '<div class="lgbody">' + folded + ask + '</div></details>';
 }
 function cstatPanelHTML(p){
   if(myRole() !== 'municipality') return '';
