@@ -2724,6 +2724,12 @@ button.cn:hover{border-color:var(--accent)}
 .mgcand button:hover{border-color:var(--accent)}
 .mgcand button b{display:block;font-size:13.5px;line-height:1.35}
 .mgcand button span{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.whobox{display:flex;gap:13px;align-items:flex-start;border:1px solid var(--line);
+  border-radius:12px;padding:13px 15px;margin:0 0 20px}
+.whomk{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--accent);
+  color:#fff;display:grid;place-items:center;font:700 12px/1 var(--mono);letter-spacing:.04em}
+.whotx b{display:block;font-size:14px;line-height:1.4}
+.whotx span{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:var(--faint)}
 .woopen{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px}
 .wosheet{max-width:860px}
 .wonoprint{margin-bottom:22px}
@@ -7365,13 +7371,76 @@ function groupTotal(d, gs){
   gs.forEach(function(g){ g.t.forEach(function(k){ n += tabLen(d, k); }); });
   return n;
 }
+/* Who you are when you pick a seat.
+   "Demo account" answered none of the questions somebody actually has on
+   opening a workspace: which council is this, which firm, who am I inside
+   it. Every seat now signs you in as one named organisation and one named
+   person in it, so the queues, the permissions and the signatures all have
+   somebody behind them.
+
+   The organisations are real and already in this demo's own data \u2014 the
+   council, the engineering firm, the inspection desk, the diaspora
+   association. The people are invented, and the page says so. */
+var SEATWHO = {
+  resident: { org:'Ramlet el Baida, Beirut', who:'Nour Chehab',
+    title:'Resident', line:'You are Nour Chehab, and you live in Ramlet el Baida, Beirut.', note:'You live here. You filed two of the reports in ' +
+      'this demo and confirmed four more.' },
+  municipality: { org:'Beirut', who:'Rania Haddad',
+    title:'Head of Municipality', note:'You hold 29 of the 127 requests in ' +
+      'this demo. Your three colleagues are under Members.' },
+  expert: { org:'Khatib & Alami', who:'Georges Saadeh',
+    title:'Bids and delivery',
+    line:'You are Georges Saadeh, who handles bids and delivery at Khatib & Alami.', note:'A real Lebanese engineering firm, already ' +
+      'listed in this demo\u2019s network. You bid on certified work and are paid ' +
+      'against signed milestones.' },
+  sponsor: { org:'Lebanese Community Association \u2014 Lagos', who:'Maya Fakhoury',
+    title:'Giving committee',
+    line:'You are Maya Fakhoury, on the giving committee of the Lebanese ' +
+      'Community Association in Lagos.', note:'A diaspora association. You only ever see ' +
+      'jobs a council has marked as needing support.' },
+  verifier: { org:'Order of Engineers & Architects \u2014 Beirut', who:'Elie Rahme',
+    title:'Inspection desk',
+    line:'You are Elie Rahme, on the inspection desk of the Order of Engineers ' +
+      '& Architects in Beirut.', note:'The independent check. You sign staged work ' +
+      'over $10,000 and nothing else.' }
+};
+function seatWho(rk){
+  var w = SEATWHO[rk];
+  if(!w) return null;
+  /* The council's person is pickable under Members, so it is read from
+     there rather than frozen in the table above. */
+  if(rk === 'municipality'){
+    var me = myPerson();
+    return { org:myCouncil(), who:me.name, title:me.seat, note:w.note,
+      line:'You are ' + me.name + ', ' +
+        (me.tier === 2 ? 'head of ' + myCouncil() + ' municipality'
+         : me.seat.toLowerCase() + ' at ' + myCouncil() + ' municipality') + '.' };
+  }
+  return w;
+}
+/* The first thing on the dashboard, because "who am I here" was the first
+   question anybody asked and nothing on the page answered it. */
+function seatWhoHTML(rk){
+  var w = seatWho(rk);
+  if(!w) return '';
+  return '<div class="whobox">' +
+    '<div class="whomk">' + esc(w.who.split(' ').map(function(x){
+      return x.charAt(0); }).join('').slice(0, 2).toUpperCase()) + '</div>' +
+    '<div class="whotx">' +
+      '<b>' + esc(w.line) + '</b>' +
+      '<span>' + esc(w.note) + ' The organisation is real and in this demo\u2019s ' +
+        'own data; the person is not.</span>' +
+    '</div>' +
+  '</div>';
+}
 function wsRailHTML(rk, d, tk){
   var ini = (SEATN[rk] || 'A').charAt(0);
   var rn = (role(rk) || {}).n || SEATN[rk] || rk;
   return '<aside class="wsrail">' +
     '<div class="wsrtop"><span class="wsrmk">' +
       esc(rn.slice(0, 2).toUpperCase()) + '</span>' +
-      '<div><b>' + esc(rn) + '</b><span>Demo account</span></div></div>' +
+      '<div><b>' + esc((seatWho(rk) || {}).org || rn) + '</b><span>' +
+        esc(rn) + ' \u00b7 demo account</span></div></div>' +
     '<div class="wsscroll">' +
     wsNavHTML(rk, 'home', 'Dashboard', null) +
     /* Also a view on every queue page, but kept here as its own page: it
@@ -7438,9 +7507,14 @@ function wsRailHTML(rk, d, tk){
         '">Attribute system</a>') +
     '<a class="wsnav wsout" href="#/projects">Browse all requests</a>' +
     '</div>' +
-    '<div class="wsacct"><i>' + esc(rn.slice(0, 2).toUpperCase()) + '</i>' +
-      '<div><b>Demo account</b><span>' + esc(rn.toLowerCase()) +
-      ' \u00b7 signed in</span></div></div>' +
+    (function(){
+      var w = seatWho(rk);
+      if(!w) return '';
+      return '<div class="wsacct"><i>' + esc(w.who.split(' ').map(function(x){
+          return x.charAt(0); }).join('').slice(0, 2).toUpperCase()) + '</i>' +
+        '<div><b>' + esc(w.who) + '</b><span>' + esc(w.title) +
+        '</span></div></div>';
+    })() +
     '</aside>';
 }
 /* ---- the whole chain, on every account page ----
@@ -8114,6 +8188,7 @@ VIEWS.role = function(parts){
       subTabsHTML(rk, d, tk) +
       (page === 'home'
         ?
+      seatWhoHTML(rk) +
       glanceHTML(rk, d) +
       dashQueuesHTML(rk, d) +
       dashTwoHTML(rk, d) +
