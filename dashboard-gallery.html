@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard chart catalogue</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap">
+<style>
+:root{
+  --paper:#f6f7f9; --card:#ffffff; --ink:#0b0f19; --dim:#4b5566; --faint:#8b95a3;
+  --line:#e2e6ec; --line2:#eef1f5;
+  --navy:#0369A1; --accent:#0369A1; --accent-soft:rgba(3,105,161,.08);
+  --ok:#16A34A; --ok-soft:rgba(22,163,74,.08);
+  --warn:#D97706; --warn-soft:rgba(217,119,6,.08);
+  --bad:#B91C1C; --bad-soft:rgba(185,28,28,.08);
+  --on-accent:#ffffff;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --wrap:1330px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0d1117; --card:#161d27; --ink:#e7edf5; --dim:#9aa8ba; --faint:#6c7a8c;
+    --line:#242e3b; --line2:#1c242f;
+    --navy:#6AA5FF; --accent:#6AA5FF; --accent-soft:rgba(106,165,255,.14);
+    --ok:#4ED08A; --ok-soft:rgba(78,208,138,.14);
+    --warn:#EBA23C; --warn-soft:rgba(235,162,60,.14);
+    --bad:#F4756B; --bad-soft:rgba(244,117,107,.14);
+    --on-accent:#0a1020;
+  }
+}
+[data-theme="dark"]{
+  --paper:#0d1117; --card:#161d27; --ink:#e7edf5; --dim:#9aa8ba; --faint:#6c7a8c;
+  --line:#242e3b; --line2:#1c242f;
+  --navy:#6AA5FF; --accent:#6AA5FF; --accent-soft:rgba(106,165,255,.14);
+  --ok:#4ED08A; --ok-soft:rgba(78,208,138,.14);
+  --warn:#EBA23C; --warn-soft:rgba(235,162,60,.14);
+  --bad:#F4756B; --bad-soft:rgba(244,117,107,.14);
+  --on-accent:#0a1020;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;letter-spacing:-.018em;line-height:1.18}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 26px}
+.kick{font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:8px}
+
+/* ---- page header ---- */
+.top{border-bottom:1px solid var(--line);background:var(--card);padding:30px 0 26px}
+.navbar{position:sticky;top:0;z-index:30;background:var(--card);
+  border-bottom:1px solid var(--line);padding:9px 0}
+.top h1{font-size:25px}
+.top .sub{color:var(--dim);font-size:14px;margin-top:8px;max-width:860px}
+.toprow{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.seatnav{display:flex;gap:6px;flex-wrap:wrap}
+.seatnav a{border:1px solid var(--line);background:var(--paper);color:var(--dim);
+  border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:600;text-decoration:none}
+.seatnav a:hover{border-color:var(--accent);color:var(--ink)}
+.warnbar{background:var(--warn-soft);border:1px solid var(--warn);border-radius:8px;
+  padding:11px 14px;font-size:13px;color:var(--ink);margin-top:16px}
+.warnbar b{color:var(--warn)}
+
+/* ---- sections ---- */
+section{padding:34px 0;scroll-margin-top:52px}
+section > .wrap > h2{font-size:20px}
+.lede{color:var(--dim);font-size:14px;margin-top:9px;max-width:840px}
+.hr{height:1px;background:var(--line);margin:0}
+
+/* ---- finding list ---- */
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px}
+.find{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:15px 16px}
+.find b{display:block;font-size:13.5px;margin-bottom:5px}
+.find p{font-size:12.5px;color:var(--dim)}
+.find .frm{font-family:var(--mono);font-size:10.5px;color:var(--accent);
+  text-transform:uppercase;letter-spacing:.06em;margin-top:8px;display:block}
+
+/* ---- today's charts ---- */
+.today{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.today span{border:1px dashed var(--line);border-radius:7px;padding:5px 11px;
+  font-size:12px;color:var(--dim)}
+.today span em{font-family:var(--mono);font-size:10px;font-style:normal;color:var(--faint);
+  text-transform:uppercase;letter-spacing:.06em;margin-left:7px}
+
+/* ---- card grid ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));
+  gap:18px;margin-top:22px;align-items:start}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  display:flex;flex-direction:column;overflow:hidden}
+.card.picked{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.chd{padding:14px 16px 0;display:flex;gap:12px;align-items:flex-start}
+.chd .frm{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:3px 6px;
+  white-space:nowrap;margin-top:2px}
+.chd h3{font-size:15px;flex:1}
+.pick{border:1px solid var(--line);background:var(--paper);color:var(--dim);border-radius:6px;
+  width:28px;height:28px;flex:none;font-size:14px;line-height:1;display:grid;place-items:center}
+.pick:hover{border-color:var(--accent);color:var(--ink)}
+.card.picked .pick{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.cq{padding:7px 16px 0;font-size:12.5px;color:var(--dim)}
+.cq b{color:var(--ink)}
+.cbody{padding:14px 16px}
+.cfoot{margin-top:auto;border-top:1px solid var(--line2);padding:10px 16px;
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--faint)}
+.verd{font-weight:700;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+  border-radius:4px;padding:3px 7px}
+.verd.add{background:var(--ok-soft);color:var(--ok)}
+.verd.rep{background:var(--accent-soft);color:var(--accent)}
+.verd.later{background:var(--warn-soft);color:var(--warn)}
+.srcb{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.srcb.real{color:var(--ok)}
+.srcb.ill{color:var(--warn)}
+
+/* ---- chart primitives ---- */
+.bars{display:flex;flex-direction:column;gap:7px}
+.brow{display:grid;grid-template-columns:minmax(72px,34%) 1fr auto;gap:10px;align-items:center}
+.bl{font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btr{height:9px;background:var(--line2);border-radius:999px;overflow:hidden}
+.btr i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.btr i.good{background:var(--ok)} .btr i.warn{background:var(--warn)}
+.btr i.bad{background:var(--bad)} .btr i.dim{background:var(--faint)}
+.bv{font-family:var(--mono);font-size:12px;font-weight:600;min-width:46px;text-align:right}
+
+.fun{display:flex;flex-direction:column;gap:3px}
+.fstep{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.fwrap{display:flex;align-items:center;gap:8px;min-width:0}
+.fbar{height:30px;background:var(--accent-soft);border-left:3px solid var(--accent);
+  border-radius:0 5px 5px 0;display:flex;align-items:center;padding:0 9px;
+  font-size:11.5px;color:var(--ink);overflow:hidden;white-space:nowrap;flex:none}
+.fout{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.fval{font-family:var(--mono);font-size:12.5px;font-weight:600;min-width:60px;text-align:right}
+.fdrop{font-family:var(--mono);font-size:10.5px;color:var(--bad);padding-left:9px;height:14px}
+.fdrop.ok{color:var(--ok)}
+
+.bul{display:flex;flex-direction:column;gap:14px}
+.bulrow .bult{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);
+  margin-bottom:5px}
+.bultrk{position:relative;height:26px;border-radius:4px;background:var(--line2)}
+.bulband{position:absolute;top:0;bottom:0}
+.bulval{position:absolute;bottom:4px;height:7px;left:0;background:var(--ink);
+  border-radius:999px;box-shadow:0 0 0 1.5px var(--card)}
+.bulmark{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--accent);
+  border-radius:2px;box-shadow:0 0 0 1.5px var(--card)}
+.bulmark::after{content:'';position:absolute;left:50%;top:-4px;width:7px;height:7px;
+  transform:translateX(-50%) rotate(45deg);background:var(--accent)}
+.bulscale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;
+  color:var(--faint);margin-top:4px}
+
+.cog{width:100%;border-collapse:collapse;font-size:12px}
+.cog th{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);
+  font-weight:700;padding:0 4px 7px;text-align:center}
+.cog th:first-child{text-align:left}
+.cog td{padding:3px 4px;text-align:center}
+.cog td:first-child{text-align:left;color:var(--dim);white-space:nowrap}
+.cog i{display:block;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600;
+  padding:5px 0;font-style:normal}
+
+.bd{width:100%;border-collapse:collapse;font-size:12.5px}
+.bd th{font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);
+  font-weight:700;padding:0 8px 7px;text-align:right;border-bottom:1px solid var(--line);
+  white-space:nowrap}
+.bd th:first-child{text-align:left}
+.bd th button{border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;
+  text-transform:inherit;padding:0}
+.bd th button:hover{color:var(--accent)}
+.bd th.on button{color:var(--accent)}
+.bd td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line2);
+  font-family:var(--mono);font-size:12px}
+.bd td:first-child{text-align:left;font-family:inherit;color:var(--dim);
+  max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd tr:last-child td{border-bottom:0}
+.bd td.hi{color:var(--bad);font-weight:600}
+
+.hist{display:flex;align-items:flex-end;gap:6px;height:130px}
+.hcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:4px}
+.hcol i{display:block;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px}
+.hcol i.warn{background:var(--warn)} .hcol i.bad{background:var(--bad)}
+.hcol b{font-family:var(--mono);font-size:11px;text-align:center;font-weight:600}
+.hlab{display:flex;gap:6px;margin-top:7px}
+.hlab span{flex:1;font-size:10px;color:var(--faint);text-align:center;line-height:1.25}
+
+.tm{display:flex;flex-wrap:wrap;gap:3px;height:170px}
+.tmc{display:flex;flex-direction:column;gap:3px}
+.tmt{border-radius:4px;padding:6px 8px;overflow:hidden;display:flex;flex-direction:column;
+  justify-content:flex-end}
+.tmt b{font-size:11.5px;line-height:1.2;color:#fff;display:block;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmt span{font-family:var(--mono);font-size:10.5px;color:rgba(255,255,255,.82)}
+
+.slope{display:flex;align-items:center;gap:0;padding:8px 0}
+.slopecol{flex:1;text-align:center}
+.slopecol .sv{font-family:var(--mono);font-size:24px;font-weight:600}
+.slopecol .sl{font-size:11.5px;color:var(--dim);margin-top:3px}
+.slopebar{flex:1.3;position:relative;height:3px;background:var(--line2);margin:0 -4px}
+.slopebar i{position:absolute;top:50%;transform:translateY(-50%);width:11px;height:11px;
+  border-radius:50%}
+.slopebar b{position:absolute;left:50%;top:-24px;transform:translateX(-50%);
+  font-family:var(--mono);font-size:11px;color:var(--ok);white-space:nowrap}
+
+.b100{display:flex;height:26px;border-radius:5px;overflow:hidden;background:var(--line2)}
+.b100 i{display:flex;align-items:center;justify-content:center;font-family:var(--mono);
+  font-size:11px;font-weight:600;color:#fff;min-width:0;overflow:hidden}
+.b100leg{display:flex;gap:16px;margin-top:10px;flex-wrap:wrap}
+.b100leg li{list-style:none;display:flex;gap:6px;align-items:center;font-size:12px;
+  color:var(--dim)}
+.b100leg li i{width:9px;height:9px;border-radius:2px;flex:none}
+.b100leg li b{font-family:var(--mono);color:var(--ink)}
+
+.gau{display:flex;gap:16px;align-items:center}
+.gau svg{width:148px;flex:none}
+.gautx .gv{font-family:var(--mono);font-size:27px;font-weight:600;line-height:1}
+.gautx .gl{font-size:12px;color:var(--dim);margin-top:5px}
+.gmid{font-family:var(--mono);font-size:7px;fill:var(--faint)}
+
+.sc{position:relative}
+.sc svg{width:100%;height:auto;display:block;overflow:visible}
+.scax{font-family:var(--mono);font-size:11px;fill:var(--faint)}
+.scnote{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);
+  margin-top:6px}
+
+.wf{display:flex;flex-direction:column;gap:7px}
+.wfrow{display:grid;grid-template-columns:minmax(100px,38%) 1fr auto;gap:10px;align-items:center}
+.wftr{height:24px;position:relative;background:var(--line2);border-radius:4px}
+.wftr i{position:absolute;top:0;bottom:0;border-radius:3px}
+.wftr i.base{background:var(--accent)} .wftr i.out{background:var(--bad)}
+.wftr i.total{background:var(--ok)}
+
+.ln{position:relative}
+.ln svg{width:100%;height:auto;display:block;overflow:visible}
+.lnlab{display:flex;margin-top:6px}
+.lnlab span{flex:1;font-size:9.5px;color:var(--faint);text-align:center}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px}
+.kpi{border:1px solid var(--line2);border-radius:8px;padding:11px 12px;background:var(--paper)}
+.kpi .kv{font-family:var(--mono);font-size:21px;font-weight:600;line-height:1}
+.kpi .kl{font-size:11px;color:var(--dim);margin-top:4px;line-height:1.3}
+.kpi .kd{font-family:var(--mono);font-size:11px;margin-top:6px}
+.kpi .kd.up{color:var(--ok)} .kpi .kd.dn{color:var(--bad)}
+.kpi svg{width:100%;height:26px;margin-top:7px;display:block}
+
+.don{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.don svg{width:124px;flex:none}
+.dmid{font-size:8px;font-family:var(--mono);font-weight:600;fill:var(--ink)}
+.dleg{flex:1;min-width:150px;margin:0;padding:0}
+.dleg li{list-style:none;display:flex;gap:8px;align-items:center;font-size:12px;
+  padding:1.5px 0;color:var(--dim)}
+.dleg li i{width:9px;height:9px;border-radius:2px;flex:none}
+.dleg li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dleg li b{font-family:var(--mono);color:var(--ink)}
+
+.note{font-size:11.5px;color:var(--faint);margin-top:11px;line-height:1.45}
+.note b{color:var(--dim)}
+
+/* ---- picks tray ---- */
+.tray{position:fixed;left:0;right:0;bottom:0;background:var(--card);
+  border-top:1px solid var(--line);z-index:40;transform:translateY(100%);
+  transition:transform .18s ease}
+.tray.on{transform:none}
+.trayrow{max-width:var(--wrap);margin:0 auto;padding:12px 26px;display:flex;gap:16px;
+  align-items:center;flex-wrap:wrap}
+.trayrow b{font-size:14px}
+.trayrow .sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:7px;
+  padding:7px 14px;font-size:13px;font-weight:600}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:hover{border-color:var(--accent)}
+#out{max-width:var(--wrap);margin:0 auto;padding:0 26px 16px}
+#out textarea{width:100%;height:190px;border:1px solid var(--line);border-radius:8px;
+  background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:12px;padding:12px;
+  resize:vertical}
+footer{padding:40px 0 110px;color:var(--faint);font-size:12px}
+footer p{max-width:780px}
+footer p + p{margin-top:9px}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .trayrow{padding:12px 16px}
+  .navbar{position:static}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="toprow">
+      <div>
+        <div class="kick">Manāra · test page, not in the demo</div>
+        <h1>Dashboard chart catalogue</h1>
+        <p class="sub">Every chart form worth putting on a Manāra dashboard, drawn with
+          the demo's own data, one card each. Pick the ones you want and the tray at the
+          bottom writes the list out. Nothing here is wired into the demo and nothing has
+          been deployed.</p>
+      </div>
+      <div style="text-align:right">
+        <div class="kick">Source</div>
+        <div style="font-family:var(--mono);font-size:12px;color:var(--dim)">
+          index.html + bs4-*.js<br>127 requests, read today
+        </div>
+      </div>
+    </div>
+    <div class="warnbar"><b>Read the source badge on every card.</b>
+      <span class="srcb real">Real</span> means the figure came out of the demo data just
+      now. <span class="srcb ill">Illustrative</span> means the demo cannot evidence it —
+      the shape is there to judge the form, not the number. Four of the twenty charts on
+      the dashboards today are already illustrative.</div>
+  </div>
+</header>
+<div class="navbar"><div class="wrap"><nav class="seatnav">
+  <a href="#audit">What's there today</a>
+  <a href="#lessons">HubSpot &amp; Salesforce</a>
+  <a href="#council">Council</a>
+  <a href="#expert">Expert</a>
+  <a href="#sponsor">Sponsor</a>
+  <a href="#verifier">Verifier</a>
+  <a href="#resident">Resident</a>
+</nav></div></div>
+
+<section id="audit">
+  <div class="wrap">
+    <h2>What is on the five dashboards today</h2>
+    <p class="lede">Twenty charts across five seats. They are drawn in two forms only:
+      sixteen horizontal bars and four donuts. Every question gets the same shape, so
+      nothing on the page reads as more or less urgent than anything else.</p>
+    <div id="todayblock"></div>
+  </div>
+</section>
+<div class="hr"></div>
+
+<section id="lessons">
+  <div class="wrap">
+    <h2>What those two products do that we do not</h2>
+    <p class="lede">Read from HubSpot's sales-dashboard guide and Salesforce's dashboard
+      examples. Salesforce names no chart forms at all, so its half of this is about the
+      questions and the cadence; HubSpot's chart-type table and image captions are where
+      the forms come from.</p>
+    <div class="finds" id="findblock"></div>
+  </div>
+</section>
+<div class="hr"></div>
+
+<div id="seats"></div>
+
+<footer>
+  <div class="wrap">
+    <p><b>Where the numbers come from.</b> The app was loaded in a sandbox with its real
+      data files and the figures read straight off its own functions — <code>projPrice</code>,
+      <code>stageOf</code>, <code>waitDays</code>, <code>allBundles</code>, each seat's
+      queue lists. No figure on this page was typed by hand except the ones badged
+      illustrative.</p>
+    <p><b>What the data cannot do.</b> There is no history on this demo, so nothing that
+      needs a previous period — a trend, a delta, a month-on-month — can be real yet.
+      Those cards are badged illustrative and marked <b>for later</b>. The 14-day goal
+      distribution collapses into one band because almost the whole register was filed in
+      one go in August; the ages cluster, they are not spread.</p>
+    <p>This file is not part of the demo and is not deployed anywhere.</p>
+  </div>
+</footer>
+
+<div class="tray" id="tray">
+  <div class="trayrow">
+    <b><span id="pn">0</span> picked</b>
+    <span class="sp"></span>
+    <button class="btn" id="clear">Clear</button>
+    <button class="btn pri" id="show">Write the list</button>
+  </div>
+  <div id="out" hidden><textarea readonly id="outtx"></textarea></div>
+</div>
+<script>
+/* ---------------------------------------------------------------- helpers */
+var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){
+  return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); };
+var num = function(n){ return Number(n).toLocaleString('en-US'); };
+var usd = function(n){ return '$' + num(Math.round(n)); };
+var pct = function(a, b){ return b ? Math.round(a / b * 100) + '%' : '0%'; };
+var COL = ['#0369A1', '#0ea5e9', '#f59e0b', '#10b981', '#6366f1', '#ec4899',
+  '#14b8a6', '#a855f7', '#ef4444'];
+
+/* --------------------------------------------------------- 1. bars (today) */
+function rBars(rows, o){
+  o = o || {};
+  var max = rows.reduce(function(a, r){ return Math.max(a, r[1]); }, 0) || 1;
+  return '<div class="bars">' + rows.map(function(r){
+    var w = Math.max(r[1] ? 2 : 0, Math.round(r[1] / max * 100));
+    return '<div class="brow"><span class="bl" title="' + esc(r[0]) + '">' + esc(r[0]) +
+      '</span><span class="btr"><i style="width:' + w + '%"' +
+      (r[2] ? ' class="' + r[2] + '"' : '') + '></i></span>' +
+      '<b class="bv">' + (r[3] != null ? esc(r[3]) : num(r[1])) + '</b></div>'; }).join('') +
+  '</div>';
+}
+
+/* ------------------------------------------------------------- 2. funnel */
+function rFunnel(rows, o){
+  o = o || {};
+  var top = rows[0][1] || 1;
+  return '<div class="fun">' + rows.map(function(r, i){
+    var w = Math.max(4, Math.round(r[1] / top * 100));
+    var prev = i ? rows[i - 1][1] : null;
+    var drop = prev ? prev - r[1] : 0;
+    var keep = prev ? Math.round(r[1] / prev * 100) : 100;
+    /* A short bar cannot hold its own label without clipping it, so below a
+       third of the width the label sits beside the bar instead of inside. */
+    var inside = w >= 34;
+    return '<div class="fstep"><div class="fwrap">' +
+        '<div class="fbar" style="width:' + w + '%">' + (inside ? esc(r[0]) : '') +
+        '</div>' + (inside ? '' : '<span class="fout">' + esc(r[0]) + '</span>') +
+      '</div><b class="fval">' + num(r[1]) +
+        (i ? ' <span style="color:var(--faint)">' + keep + '%</span>' : '') +
+      '</b></div>' +
+      (i && drop ? '<div class="fdrop' + (keep >= 80 ? ' ok' : '') + '">↓ ' +
+        num(drop) + ' stopped here</div>' : ''); }).join('') + '</div>';
+}
+
+/* -------------------------------------------- 3. bullet / target bar */
+function rBullet(rows){
+  /* rows: [label, value, target, max, bands[[limit,tone]], valueLabel, targetLabel] */
+  return '<div class="bul">' + rows.map(function(r){
+    var max = r[3] || 1;
+    var bands = (r[4] || []).map(function(b, i, a){
+      var from = i ? a[i - 1][0] : 0;
+      var r0 = i === 0 ? '4px 0 0 4px' : (i === a.length - 1 ? '0 4px 4px 0' : '0');
+      return '<span class="bulband" style="left:' + (from / max * 100) + '%;width:' +
+        ((b[0] - from) / max * 100) + '%;border-radius:' + r0 +
+        ';background:color-mix(in srgb, var(--' + b[1] +
+        ') 20%, transparent)"></span>'; }).join('');
+    var vw = Math.min(100, r[1] / max * 100);
+    var tp = Math.min(100, (r[2] || 0) / max * 100);
+    return '<div class="bulrow"><div class="bult"><span>' + esc(r[0]) + '</span>' +
+        '<b style="font-family:var(--mono);color:var(--ink)">' + esc(r[5] != null ? r[5] : num(r[1])) +
+        '</b></div>' +
+      '<div class="bultrk">' + bands +
+        '<span class="bulval" style="width:' + vw + '%"></span>' +
+        '<span class="bulmark" style="left:' + tp + '%"></span></div>' +
+      '<div class="bulscale"><span>0</span><span>' +
+        esc(r[6] != null ? r[6] : ('target ' + num(r[2]))) + '</span><span>' +
+        num(max) + '</span></div></div>'; }).join('') + '</div>';
+}
+
+/* ----------------------------------------------------- 4. cohort heat grid */
+function rCohort(cfg){
+  var mx = 0;
+  cfg.rows.forEach(function(r){ r[1].forEach(function(v){ mx = Math.max(mx, v); }); });
+  return '<table class="cog"><thead><tr><th>Step</th>' +
+    cfg.cols.map(function(c){ return '<th>' + esc(c) + '</th>'; }).join('') +
+    '<th>All</th></tr></thead><tbody>' +
+    cfg.rows.map(function(r){
+      return '<tr><td>' + esc(r[0]) + '</td>' + r[1].map(function(v){
+        var a = mx ? v / mx : 0;
+        return '<td><i style="background:' + (v
+            ? 'color-mix(in srgb, var(--bad) ' + Math.round(14 + a * 76) + '%, transparent)'
+            : 'var(--line2)') + ';color:' + (a > .55 ? '#fff' : 'var(--dim)') + '">' +
+          (v || '·') + '</i></td>'; }).join('') +
+        '<td><i style="background:var(--line2);color:var(--ink)">' + r[2] + '</i></td></tr>';
+    }).join('') + '</tbody></table>';
+}
+
+/* ---------------------------------------------------------- 5. leaderboard */
+var BDN = 0;
+function rBoard(cfg){
+  var id = 'bd' + (++BDN);
+  window['BD_' + id] = cfg;
+  return '<div id="' + id + '">' + boardInner(id, cfg, cfg.sort || 1) + '</div>';
+}
+function boardInner(id, cfg, si){
+  var rows = cfg.rows.slice().sort(function(a, b){
+    var x = a[si], y = b[si];
+    if (typeof x === 'string') return String(x).localeCompare(String(y));
+    return (cfg.asc && cfg.asc.indexOf(si) >= 0) ? x - y : y - x; });
+  return '<table class="bd"><thead><tr>' + cfg.cols.map(function(c, i){
+      return '<th' + (i === si ? ' class="on"' : '') + '>' +
+        (i ? '<button type="button" data-bds="' + id + '|' + i + '">' + esc(c) + '</button>'
+           : esc(c)) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    rows.slice(0, cfg.max || 10).map(function(r){
+      return '<tr>' + r.map(function(v, i){
+        var hi = cfg.hi && cfg.hi(r, i);
+        return '<td' + (hi ? ' class="hi"' : '') + '>' +
+          esc(cfg.fmt && cfg.fmt[i] ? cfg.fmt[i](v, r) : (v == null ? '—' : v)) +
+          '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' +
+    '<p class="note">Click a column to rank by it.</p>';
+}
+
+/* ------------------------------------------------------------ 6. histogram */
+function rHist(rows, o){
+  o = o || {};
+  var max = rows.reduce(function(a, r){ return Math.max(a, r[1]); }, 0) || 1;
+  return '<div class="hist">' + rows.map(function(r){
+      return '<div class="hcol"><b>' + num(r[1]) + '</b><i style="height:' +
+        Math.max(2, Math.round(r[1] / max * 100)) + '%"' +
+        (r[2] ? ' class="' + r[2] + '"' : '') + '></i></div>'; }).join('') + '</div>' +
+    '<div class="hlab">' + rows.map(function(r){
+      return '<span>' + esc(r[0]) + '</span>'; }).join('') + '</div>';
+}
+
+/* -------------------------------------------------------------- 7. treemap */
+function rTree(rows){
+  /* Slice-and-dice: halve the list by value, alternate the cut. Close enough
+     to squarified for nine tiles and a fraction of the code. */
+  var tot = rows.reduce(function(a, r){ return a + r[1]; }, 0) || 1;
+  var tiles = [];
+  (function lay(list, x, y, w, h, vert){
+    if (!list.length) return;
+    if (list.length === 1) { tiles.push([list[0], x, y, w, h]); return; }
+    var sum = list.reduce(function(a, r){ return a + r[1]; }, 0), half = 0, i = 0;
+    while (i < list.length - 1 && half + list[i][1] < sum / 2) { half += list[i][1]; i++; }
+    /* The first tile can already be more than half the total (one Bhamdoun
+       project is 46% of the priced register). Without this the split never
+       shrinks the list and the recursion never ends. */
+    if (i === 0) { i = 1; half = list[0][1]; }
+    var a = list.slice(0, i), b = list.slice(i);
+    var f = half / sum;
+    if (vert) { lay(a, x, y, w * f, h, !vert); lay(b, x + w * f, y, w * (1 - f), h, !vert); }
+    else      { lay(a, x, y, w, h * f, !vert); lay(b, x, y + h * f, w, h * (1 - f), !vert); }
+  })(rows.slice().sort(function(a, b){ return b[1] - a[1]; }), 0, 0, 100, 100, true);
+  return '<div style="position:relative;height:178px">' + tiles.map(function(t, i){
+    var r = t[0];
+    return '<div class="tmt" style="position:absolute;left:' + t[1] + '%;top:' + t[2] +
+      '%;width:calc(' + t[3] + '% - 3px);height:calc(' + t[4] + '% - 3px);background:' +
+      COL[i % COL.length] + '"><b>' + esc(r[0]) + '</b><span>' +
+      (r[2] != null ? esc(r[2]) : num(r[1])) + ' · ' + pct(r[1], tot) +
+      '</span></div>'; }).join('') + '</div>';
+}
+
+/* --------------------------------------------------------- 8. slope/dumbell */
+function rSlope(cfg){
+  return '<div class="slope">' +
+    '<div class="slopecol"><div class="sv" style="color:var(--bad)">' + esc(cfg.a[1]) +
+      '</div><div class="sl">' + esc(cfg.a[0]) + '</div></div>' +
+    '<div class="slopebar"><b>' + esc(cfg.mid) + '</b>' +
+      '<i style="left:0;background:var(--bad)"></i>' +
+      '<i style="right:0;background:var(--ok)"></i></div>' +
+    '<div class="slopecol"><div class="sv" style="color:var(--ok)">' + esc(cfg.b[1]) +
+      '</div><div class="sl">' + esc(cfg.b[0]) + '</div></div></div>';
+}
+
+/* ------------------------------------------------------- 9. 100% stack band */
+function rBand(rows){
+  var tot = rows.reduce(function(a, r){ return a + r[1]; }, 0) || 1;
+  return '<div class="b100">' + rows.map(function(r, i){
+      var p = r[1] / tot * 100;
+      return '<i style="width:' + p + '%;background:' + (r[2] || COL[i % COL.length]) + '">' +
+        (p > 11 ? Math.round(p) + '%' : '') + '</i>'; }).join('') + '</div>' +
+    '<ul class="b100leg" style="padding:0">' + rows.map(function(r, i){
+      return '<li><i style="background:' + (r[2] || COL[i % COL.length]) + '"></i>' +
+        esc(r[0]) + ' <b>' + num(r[1]) + '</b></li>'; }).join('') + '</ul>';
+}
+
+/* ------------------------------------------------------------- 10. gauge */
+function rGauge(cfg){
+  var p = Math.max(0, Math.min(1, cfg.value / cfg.max));
+  var R = 42, C = Math.PI * R;
+  return '<div class="gau"><svg viewBox="0 0 100 58" aria-hidden="true">' +
+    '<path d="M 8 50 A 42 42 0 0 1 92 50" fill="none" stroke="var(--line2)" ' +
+      'stroke-width="9" stroke-linecap="round"></path>' +
+    '<path d="M 8 50 A 42 42 0 0 1 92 50" fill="none" stroke="var(--' + (cfg.tone || 'accent') +
+      ')" stroke-width="9" stroke-linecap="round" stroke-dasharray="' +
+      (p * C) + ' ' + C + '"></path>' +
+    (cfg.mark != null ? (function(){
+      var a = Math.PI * (1 - Math.max(0, Math.min(1, cfg.mark / cfg.max)));
+      var x1 = 50 + Math.cos(a) * 36, y1 = 50 - Math.sin(a) * 36;
+      var x2 = 50 + Math.cos(a) * 48, y2 = 50 - Math.sin(a) * 48;
+      return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
+        '" stroke="var(--ink)" stroke-width="2"></line>'; })() : '') +
+    '<text x="8" y="57" class="gmid">0</text>' +
+    '<text x="92" y="57" class="gmid" text-anchor="end">' + esc(cfg.maxLabel || cfg.max) +
+      '</text></svg>' +
+    '<div class="gautx"><div class="gv">' + esc(cfg.big) + '</div>' +
+      '<div class="gl">' + cfg.label + '</div></div></div>';
+}
+
+/* ------------------------------------------------------------ 11. scatter */
+function rScatter(cfg){
+  var W = 560, H = 200, PL = 34, PB = 22;
+  var mx = cfg.maxX, my = cfg.maxY;
+  var px = function(v){ return PL + v / mx * (W - PL - 6); };
+  var py = function(v){ return H - PB - v / my * (H - PB - 8); };
+  var dots = cfg.pts.map(function(p){
+    return '<circle cx="' + px(p[0]).toFixed(1) + '" cy="' + py(p[1]).toFixed(1) +
+      '" r="4" fill="var(--accent)" opacity=".45"></circle>'; }).join('');
+  var gy = [0, Math.round(my / 2), my].map(function(v){
+    return '<line x1="' + PL + '" y1="' + py(v) + '" x2="' + (W - 6) + '" y2="' + py(v) +
+      '" stroke="var(--line2)" stroke-width="1"></line>' +
+      '<text x="' + (PL - 5) + '" y="' + (py(v) + 3) + '" class="scax" text-anchor="end">' +
+      v + '</text>'; }).join('');
+  var gx = [0, Math.round(mx / 2), mx].map(function(v){
+    return '<text x="' + px(v) + '" y="' + (H - 6) + '" class="scax" text-anchor="middle">' +
+      v + '</text>'; }).join('');
+  return '<div class="sc"><svg viewBox="0 0 ' + W + ' ' + H + '" ' +
+    'aria-hidden="true">' + gy + dots + gx +
+    (cfg.vline != null ? '<line x1="' + px(cfg.vline) + '" y1="8" x2="' + px(cfg.vline) +
+      '" y2="' + (H - PB) + '" stroke="var(--warn)" stroke-width="2" ' +
+      'stroke-dasharray="3 3"></line>' : '') +
+    '</svg><div class="scnote"><span>' + esc(cfg.x) + ' →</span>' +
+    '<span>↑ ' + esc(cfg.y) + '</span></div></div>';
+}
+
+/* ---------------------------------------------------------- 12. waterfall */
+function rWaterfall(rows){
+  var max = rows.reduce(function(a, r){ return Math.max(a, Math.abs(r[1])); }, 0) || 1;
+  var run = 0;
+  return '<div class="wf">' + rows.map(function(r){
+    var v = r[1], from, to;
+    if (r[2] === 'total') { from = 0; to = Math.abs(v); run = Math.abs(v); }
+    else if (v < 0) { to = run; run = run + v; from = run; }
+    else { from = run; run = run + v; to = run; }
+    var l = from / max * 100, w = Math.max(1.2, (to - from) / max * 100);
+    return '<div class="wfrow"><span class="bl">' + esc(r[0]) + '</span>' +
+      '<span class="wftr"><i class="' + r[2] + '" style="left:' + l + '%;width:' + w +
+      '%"></i></span><b class="bv">' + (v < 0 ? '−' : '') + usd(Math.abs(v)) +
+      '</b></div>'; }).join('') + '</div>';
+}
+
+/* --------------------------------------------------------- 13. line / area */
+function rLine(rows, o){
+  o = o || {};
+  var W = 520, H = 170, PL = 48;
+  var max = rows.reduce(function(a, r){ return Math.max(a, r[1]); }, 0) || 1;
+  var n = rows.length;
+  var px = function(i){ return PL + (n < 2 ? 0 : i / (n - 1) * (W - PL - 6)); };
+  var py = function(v){ return H - 8 - v / max * (H - 24); };
+  var pts = rows.map(function(r, i){ return px(i) + ',' + py(r[1]).toFixed(1); });
+  var area = 'M ' + px(0) + ',' + (H - 8) + ' L ' + pts.join(' L ') + ' L ' +
+    px(n - 1) + ',' + (H - 8) + ' Z';
+  var grid = [0, max].map(function(v){
+    return '<line x1="' + PL + '" y1="' + py(v) + '" x2="' + (W - 6) + '" y2="' + py(v) +
+      '" stroke="var(--line2)"></line><text x="' + (PL - 5) + '" y="' + (py(v) + 3) +
+      '" class="scax" text-anchor="end">' + (o.fmt ? o.fmt(v) : num(v)) + '</text>'; }).join('');
+  return '<div class="ln"><svg viewBox="0 0 ' + W + ' ' + H + '" ' +
+    'aria-hidden="true">' + grid +
+    '<path d="' + area + '" fill="var(--accent-soft)"></path>' +
+    '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--accent)" ' +
+      'stroke-width="2.5" stroke-linejoin="round"></polyline>' +
+    '<circle cx="' + px(n - 1) + '" cy="' + py(rows[n - 1][1]) +
+      '" r="5" fill="var(--accent)"></circle>' +
+    '</svg><div class="lnlab" style="padding-left:' + (PL / W * 100) + '%">' +
+    rows.map(function(r){ return '<span>' + esc(r[0]) + '</span>'; }).join('') +
+    '</div></div>';
+}
+
+/* ------------------------------------------------- 14. KPI tiles + spark */
+function rKpi(tiles){
+  return '<div class="kpis">' + tiles.map(function(t){
+    var sp = '';
+    if (t.spark) {
+      var mx = Math.max.apply(null, t.spark), mn = Math.min.apply(null, t.spark);
+      var rg = (mx - mn) || 1;
+      sp = '<svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">' +
+        '<polyline points="' + t.spark.map(function(v, i){
+          return (i / (t.spark.length - 1) * 100).toFixed(1) + ',' +
+            (23 - (v - mn) / rg * 20).toFixed(1); }).join(' ') +
+        '" fill="none" stroke="var(--' + (t.tone || 'accent') +
+        ')" stroke-width="2"></polyline></svg>';
+    }
+    return '<div class="kpi"><div class="kv">' + esc(t.v) + '</div>' +
+      '<div class="kl">' + esc(t.l) + '</div>' +
+      (t.d ? '<div class="kd ' + (t.dir || 'up') + '">' + esc(t.d) + '</div>' : '') +
+      sp + '</div>'; }).join('') + '</div>';
+}
+
+/* --------------------------------------------------------------- 15. donut */
+function rDonut(rows, centre, lab){
+  var tot = rows.reduce(function(a, r){ return a + r[1]; }, 0) || 1, off = 0;
+  var arcs = rows.map(function(r, i){
+    var len = r[1] / tot * 100, seg = '<circle r="15.915" cx="18" cy="18" fill="none" ' +
+      'stroke="' + (r[2] || COL[i % COL.length]) + '" stroke-width="5" stroke-dasharray="' +
+      len + ' ' + (100 - len) + '" stroke-dashoffset="' + (25 - off) + '"></circle>';
+    off += len; return seg; }).join('');
+  return '<div class="don"><svg viewBox="0 0 36 36" aria-hidden="true">' +
+    '<circle r="15.915" cx="18" cy="18" fill="none" stroke="var(--line2)" ' +
+      'stroke-width="5"></circle>' + arcs +
+    '<text x="18" y="18" text-anchor="middle" class="dmid">' + esc(centre) + '</text>' +
+    '<text x="18" y="22.5" text-anchor="middle" class="dmid" ' +
+      'style="font-size:3px;fill:var(--faint)">' + esc(lab || '') + '</text></svg>' +
+    '<ul class="dleg">' + rows.map(function(r, i){
+      return '<li><i style="background:' + (r[2] || COL[i % COL.length]) + '"></i>' +
+        '<span>' + esc(r[0]) + '</span><b>' + num(r[1]) + '</b></li>'; }).join('') +
+    '</ul></div>';
+}
+
+var F = {"councilFunnel":[["All reports filed",127],["Past approve",44],["Past scope",34],["Past price",20],["Past bid",19],["Past fund",11],["Past fix",9],["Past sign off",7]],"goalBullet":{"value":109,"target":14,"max":180,"over":341,"n":123},"cohort":{"cols":["≤14 days","15–90","91–180","Over 180","No date"],"rows":[["Approve",[0,0,79,1,3],83],["Scope",[0,0,9,0,1],10],["Price",[0,0,14,0,0],14],["Bid",[0,0,1,0,0],1],["Fund",[0,0,2,6,0],8],["Fix",[0,0,0,2,0],2],["Sign off",[0,0,0,2,0],2],["Completed",[0,0,0,7,0],7]]},"councilBoard":[["Beirut",29,2,109,135],["Choueifat",5,1,121,30],["El Mina",4,0,104,20],["Baalbek",3,3,99,23],["Menqlet Mezher",3,0,113,18],["Baabda",3,2,121,23],["Fanar",2,1,106,133],["Zouk Mikael",2,0,120,8],["Beit Ech-Chaar - Mazraat El Hdaira",2,0,101,5],["Beqaa Safreen",2,2,101,12]],"months":[["Jan",3],["Feb",3],["Mar",3],["Apr",3],["May",3],["Jun",3],["Jul",1],["Aug",96],["Sept",8],["Oct",0],["Nov",0],["Dec",0]],"priceHist":[["Under $1k",66],["$1k–5k",23],["$5k–10k",9],["$10k–25k",8],["$25k–50k",2],["Over $50k",2]],"priceStats":{"n":110,"median":742,"sum":733827,"min":498,"max":339945,"unpriced":17},"feeShare":{"under1k":66,"feeOver20pc":78,"n":110,"fee":350},"typeTree":[["Roads & Traffic",60],["Public Land & Pavements",22],["Waste Collection",20],["Electricity",11],["Waste Collection · Environment",3],["Sewage",3],["Water",3],["Environment",2],["Environment · Waste Collection",1]],"typeMoney":[["Electricity · Public Land & Pavements",339945],["Electricity",140730],["Roads & Traffic",104128],["Public Land & Pavements",59310],["Water",25880],["Waste Collection",21262],["NGOs & Initiatives",13000],["Sewage",11830]],"runSlope":{"jobs":42,"groups":12,"agreed":5,"alone":430,"together":130,"saved":12640,"visits":13},"bundleBoard":[["1043",15,6750,900,390,false],["1002",2,1400,700,350,true],["1080",4,1800,450,338,false],["1006",3,1350,450,300,true],["1017",3,1350,450,300,true],["1114",3,1350,450,300,true],["1022",2,900,450,225,true],["1078",2,900,450,225,false],["1127",2,900,450,225,false],["1146",2,900,450,225,false],["1003",2,240,120,60,false],["1014",2,240,120,60,false]],"bundleScatter":[[15,5850,false],[4,1350,false],[3,900,true],[3,900,true],[3,900,true],[2,700,true],[2,450,true],[2,450,false],[2,450,false],[2,450,false],[2,120,false],[2,120,false]],"certBand":[["Certified",32],["Still pending",95]],"sourceBand":[["From Baladi Map",104],["Filed here",23]],"expertFunnel":[["Asked",14],["Can bid",7],["Won",2],["Delivered",1],["Paid",7]],"expertQueues":[["Open to bids",7],["My projects",4],["Delivered",7]],"money":{"pledged":143900,"released":49900,"held":94000,"goal":606245,"coverage":24},"moneyWaterfall":[["Pledged into escrow",143900,"base"],["Released on signed work",-49900,"out"],["Still held",94000,"total"]],"openBullets":[["Halba, Akkar",9000,14000],["Rmeish",9200,18000],["Nabatieh",2600,5200],["Bebnine",1400,3000],["Bint Jbeil",6000,13000],["Britel, Baalbek",4200,10000],["Beit Mery",2400,6000],["Bourj Hammoud",1100,3800]],"moneyGov":[["Mount Lebanon",29800],["North",25100],["Akkar",21400],["Baalbek-Hermel",20200],["South",16700],["Keserwan-Jbeil",13200],["Nabatieh",8600],["bekaa",7800]],"cumMoney":[["Jan",18000],["Feb",43900],["Mar",60900],["Apr",78300],["May",102400],["Jun",120200],["Jul",121300],["Aug",123900],["Sept",123900],["Oct",123900],["Nov",123900],["Dec",123900]],"monMoney":[["Jan",18000],["Feb",25900],["Mar",17000],["Apr",17400],["May",24100],["Jun",17800],["Jul",1100],["Aug",2600]],"verifReach":{"staged":9,"total":127,"pct":7},"verifQueues":[["Sign the price",1],["To check",1],["Disputed",1],["Signed off",1]],"scatter":[[297,6],[190,11],[250,0],[331,0],[134,9],[218,0],[122,5],[129,0],[191,14],[243,9],[341,0],[278,0],[222,14],[191,0],[332,0],[268,19],[310,0],[233,7],[306,0],[222,5],[101,29],[118,5],[106,128],[101,12],[120,3],[101,3],[101,2],[109,3],[119,6],[101,9],[114,8],[121,6],[123,3],[101,8],[111,3],[101,9],[101,6],[120,4],[100,7],[106,4],[101,5],[101,8],[123,2],[102,6],[114,6],[106,2],[117,6],[102,2],[109,5],[107,2],[119,6],[117,5],[120,1],[101,4],[118,1],[101,1],[103,7],[102,6],[119,1],[103,4],[101,5],[100,2],[101,2],[102,5],[101,8],[116,5],[109,6],[100,9],[123,5],[119,4],[100,5],[100,8],[100,7],[100,1],[118,3],[124,5],[101,4],[101,3],[263,3],[107,3],[100,4],[125,3],[121,3],[123,3],[123,2],[101,5],[101,2],[104,1],[121,12],[113,7],[101,9],[112,6],[119,6],[122,6],[124,4],[101,3],[121,3],[120,3],[121,3],[100,4],[101,2],[119,2],[106,4],[123,2],[101,3],[103,2],[101,8],[101,2],[120,2],[101,1],[102,1],[101,1],[124,1],[124,1],[106,1],[99,6],[99,2],[98,6],[98,3],[99,5],[99,3],[99,6],[98,2]],"scatterStats":{"n":123,"maxw":341,"maxc":128},"confHist":[["Nobody yet",13],["1 or 2",29],["3 to 5",43],["6 to 19",40],["20 or more",2]],"confStats":{"sum":697,"median":4,"max":128},"areaFunnel":[["All in Mount Lebanon",58],["Past approve",17],["Past scope",10],["Past price",3],["Past bid",2],["Past fund",1],["Past fix",0],["Past sign off",0]],"queues":{"municipality":[["Approve",69],["Scope",7],["Price",5],["Choose Expert Bidder",1],["Projects in Funding",8],["No template fits",5],["Sign off",2],["Council action",12],["Your own crew",2],["Certified",32],["Closing this season",2],["Staged",22],["Bundles",13]],"expert":[["Open to bids",7],["My projects",4],["Project requests",15],["Most wanted by experts",6],["Delivered",7],["Closing this season",2],["Staged",22],["Bundles",13]],"sponsor":[["Open for funding",8],["My pledges",13],["Verified outcomes",7],["Closing this season",2],["Staged",22],["Bundles",13]],"verifier":[["Sign the price",1],["To check",1],["Disputed",1],["Signed off",1],["Closing this season",2],["Staged",22],["Bundles",13]],"resident":[["Filed by you",24],["Confirmed by you",22],["Near you",54],["Confirm it is fixed",2],["Closing this season",2],["Staged",22],["Bundles",13]]},"stats":{"municipality":[["7","Fixed and signed off",null,"with photographs and a signature"],["43 days","Report to delivered",null,"the whole journey, median"],["106 days","Median wait to approve",null,"against a 14-day goal","bad"],["12","Answered by a notice",null,"fixed with no budget at all"]],"expert":[["7","Open for bids","new","priced and opened to bids"],["15","Asked for","watch","no council answer yet"],["4","Under way","mine","won and being built"],["$49,900","Delivered value",null,"paid against signed milestones"]],"sponsor":[["8","Open for funding","open","short of target"],["13","You are backing","pledged","open, with your money in"],["$143,900","Pledged into escrow","pledged","released milestone by milestone"],["7","Verified and closed","done","evidenced outcomes"]],"verifier":[["9","Staged work on the register",null,"over $10,000, run in stages"],["1","Prices to sign","price","a council figure to agree"],["1","To check on site","check","$350 a visit, fixed"],["118","Basic jobs you never see",null,"closed by the council and its residents"]],"resident":[["24","Filed by you","mine","and where each one got to"],["697","Confirmations given","conf","this is what moves a report up"],["2","Waiting on you","done","say it is actually fixed"],["7","Fixed and verified",null,"finished and on the record"]]},"stages":[["Approve",83],["Scope",10],["Price",14],["Bid",1],["Fund",8],["Fix",2],["Sign off",2],["Completed",7]],"enforce":12,"total":127,"uncertified":107,"pastGoal":103,"orgCount":79,"topConf":[["Fanar",128,"Scope",106],["Beirut",29,"Price",101],["Bint Jbeil",19,"Fund",268],["Anfeh, Koura",14,"Sign off",191],["Tyre",14,"Fix",222],["Baalbek",12,"Price",101],["Jbeil",12,"Scope",null],["Baabda",12,"Price",121],["Wadi Faara, Aley",11,"Fix",190],["Bourj Hammoud",9,"Fund",134]],"openBoard":[["Bebnine",1600,1400,3000,47],["Nabatieh",2600,2600,5200,50],["Bourj Hammoud",2700,1100,3800,29],["Beit Mery",3600,2400,6000,40],["Halba, Akkar",5000,9000,14000,64],["Britel, Baalbek",5800,4200,10000,42],["Bint Jbeil",7000,6000,13000,46],["Rmeish",8800,9200,18000,51]],"bigJobs":[["Bhamdoun, Aley",339945,"Electricity · Public Land & Pavements","Approve"],["Byblos",52000,"Electricity","Bid"],["Choueifat",38608,"Electricity","Price"],["Faraya",38000,"Roads & Traffic","Approve"],["Wadi Faara, Aley",24000,"Roads & Traffic","Fix"],["Rmeish",18000,"Electricity","Fund"],["Baalbek",16000,"Public Land & Pavements","Sign off"],["Chekka",15000,"Electricity","Completed"],["Halba, Akkar",14000,"Water","Fund"],["Bint Jbeil",13000,"NGOs & Initiatives","Fund"]]};
+
+/* ================================================================ findings */
+var FINDS = [
+  ['Every number is a bar', 'Sixteen of the twenty charts are the same horizontal bar. ' +
+    'HubSpot’s own chart-type table matches the form to the job: funnel for conversion, ' +
+    'line for time, bar only for comparing like with like.', 'funnel · line · histogram'],
+  ['Nothing is measured against a target', 'The 14-day goal is on the page as a bucket ' +
+    'count. Salesforce puts actual-against-target on every dashboard it describes, as one ' +
+    'bar with the target marked on it.', 'bullet · gauge'],
+  ['No number carries a direction', 'HubSpot says to pair a figure with its trend. ' +
+    'Every tile here is a standing figure — it cannot say whether the queue is growing ' +
+    'or clearing.', 'kpi + sparkline'],
+  ['Nothing ranks', 'Both products lead with a leaderboard and let you change the ranking ' +
+    'metric. There is no list on Manāra that answers “which town is worst served”.',
+    'leaderboard'],
+  ['Where the register leaks is not shown', 'The donut says where everything sits. It ' +
+    'cannot say where things stop — that needs a funnel, which is HubSpot’s ' +
+    'first named dashboard.', 'funnel'],
+  ['Money has no running total', 'Escrow is two bars. A waterfall says pledged, released ' +
+    'and still held as one movement, which is the platform’s whole claim.',
+    'waterfall · coverage gauge'],
+  ['Small-job economics are invisible', 'The median job is $742 and a verifier visit is ' +
+    '$350. Nothing on any dashboard puts those two numbers in the same frame.',
+    'histogram with a threshold'],
+  ['Three or four metrics, not nine', 'Salesforce caps a dashboard at three or four ' +
+    'metrics per goal. Four a seat is already right — the fix is which four, not how ' +
+    'many.', 'keep four']
+];
+
+var TODAY = [
+  ['Council', [['Where the register stands', 'donut'], ['Organised, and still waiting', 'bar'],
+    ['Against the 14-day goal', 'bar'], ['What a job costs alone, and on a run', 'bar']]],
+  ['Expert', [['Your pipeline', 'bar'], ['Open for bids, by field', 'bar'],
+    ['You have asked, and are waiting', 'bar'], ['Won against lost', 'bar · illustrative']]],
+  ['Sponsor', [['Held against released', 'bar'], ['Yours could be the one that finishes it', 'bar'],
+    ['Open in the fields you fund', 'bar'], ['Where the money has gone', 'bar']]],
+  ['Verifier', [['Waiting on you', 'bar'], ['Your queue, by task', 'bar'],
+    ['Days to decide', 'bar · illustrative'], ['Overturned against upheld', 'bar · illustrative']]],
+  ['Resident', [['Near you, and short of confirmations', 'bar'], ['What you filed', 'donut'],
+    ['Confirmations your reports gathered', 'bar'], ['Where your area stands', 'donut']]]
+];
+
+/* ================================================================ catalogue */
+var SEATS = [
+{ k:'council', n:'Council', sub:'127 requests on the register, 32 certified, 95 pending. ' +
+  'The seat that has to get things moving.', cards:[
+
+  { frm:'Funnel', t:'Where the register leaks', wide:1,
+    q:'Of everything filed, how many got past each step — and where do they stop?',
+    src:'real', verd:'add',
+    b:function(){ return rFunnel(F.councilFunnel); },
+    note:'The eight steps are mutually exclusive, so these add up to ' + 127 + '. ' +
+      '<b>83 of 127 never got past approve.</b> That one number is the whole state of the ' +
+      'platform and no chart on the dashboards says it today.' },
+
+  { frm:'Bullet', t:'Median wait against the 14-day goal',
+    q:'Are we anywhere near the goal, and by how far are we out?',
+    src:'real', verd:'rep', verdT:'Against the 14-day goal',
+    b:function(){ var g = F.goalBullet;
+      return rBullet([['Median wait to approve', g.value, g.target, g.max,
+        [[14,'ok'],[90,'warn'],[180,'bad']], g.value + ' days', 'goal ' + g.target]]) +
+        '<p class="note">The band the marker sits in is the verdict: <b>green to 14 days, ' +
+        'amber to 90, red past that.</b> The chart it replaces splits the same wait into ' +
+        'buckets, and 102 of 107 land in one bucket — so it draws a single bar and ' +
+        'says nothing.</p>'; } },
+
+  { frm:'Histogram', t:'What a job on the register costs',
+    q:'Is this register mostly big projects or mostly small repairs?',
+    src:'real', verd:'add',
+    b:function(){ return rHist(F.priceHist.map(function(r, i){
+        return [r[0], r[1], i < 2 ? '' : (i < 4 ? 'warn' : 'bad')]; })) +
+      '<p class="note"><b>' + F.priceStats.n + ' of 127 have a price. 66 of them are ' +
+      'under $1,000</b> and the median is ' + usd(F.priceStats.median) + '. The register ' +
+      'is small repairs with a handful of large projects on top — ' +
+      usd(F.priceStats.max) + ' is the largest. ' + F.priceStats.unpriced +
+      ' have no price yet.</p>'; } },
+
+  { frm:'Treemap', t:'The register by kind of problem',
+    q:'What is this town actually asking for, by weight?',
+    src:'real', verd:'rep', verdT:'Where the register stands (donut)',
+    b:function(){ return rTree(F.typeTree) +
+      '<p class="note">Roads are 60 of 127 on their own. A donut can show that; a treemap ' +
+      'shows it <b>and</b> keeps the small categories legible instead of collapsing them ' +
+      'into slivers.</p>'; } },
+
+  { frm:'Leaderboard', t:'Which towns are worst served', wide:1,
+    q:'Where should the next week go? Rank by whichever column answers that today.',
+    src:'real', verd:'add',
+    b:function(){ return rBoard({ cols:['Reporting community', 'Requests', 'Certified',
+        'Median wait', 'Confirmations'], rows:F.councilBoard, sort:1, max:10,
+        fmt:[null, num, num, function(v){ return v == null ? '—' : v + 'd'; }, num],
+        hi:function(r, i){ return i === 2 && r[2] === 0; } }) +
+      '<p class="note">' + F.orgCount + ' reporting communities on the register. ' +
+      '<b>Beirut has 29 requests and 2 certified.</b> Rank by Certified and the ' +
+      'zero rows are the work list. Both HubSpot and Salesforce lead with this and both ' +
+      'say the ranking metric has to be switchable — hence the clickable headers.</p>'; } },
+
+  { frm:'Slope', t:'A job alone, and the same job on a run',
+    q:'What does turning up separately actually cost?',
+    src:'real', verd:'rep', verdT:'What a job costs alone, and on a run',
+    b:function(){ var s = F.runSlope;
+      return rSlope({ a:['One at a time', usd(s.alone) + ' a job'],
+        b:['On one run', usd(s.together) + ' a job'],
+        mid:'−' + usd(s.alone - s.together) + ' a job' }) +
+      '<p class="note">Call-out only, across ' + s.groups + ' groups and ' + s.jobs +
+      ' jobs. <b>' + usd(s.saved) + ' of the register is just turning up more than ' +
+      'once.</b> Two bars make you compare lengths; two numbers and a gap make you read ' +
+      'the saving.</p>'; } },
+
+  { frm:'Stacked band', t:'Certified against pending, in one line',
+    q:'One glance: how much of the register has been dealt with?',
+    src:'real', verd:'add',
+    b:function(){ return rBand([['Certified', F.certBand[0][1], 'var(--ok)'],
+        ['Still pending', F.certBand[1][1], 'var(--warn)']]) +
+      '<div style="height:14px"></div>' +
+      rBand([['From Baladi Map', F.sourceBand[0][1], 'var(--accent)'],
+        ['Filed here', F.sourceBand[1][1], 'var(--faint)']]) +
+      '<p class="note">A strip, not a chart — it belongs above the four charts, not ' +
+      'among them. 104 of 127 came in from Baladi Map, which is worth saying out loud ' +
+      'somewhere on the page.</p>'; } },
+
+  { frm:'Cohort grid', t:'Stuck, and how long it has been stuck', wide:1,
+    q:'Which step is holding old work, as opposed to just holding work?',
+    src:'real', verd:'later',
+    b:function(){ return rCohort(F.cohort) +
+      '<p class="note">Honest result: <b>it is a flat wall.</b> Almost the whole register ' +
+      'was filed in one go in August, so nearly everything is 91–180 days old whatever ' +
+      'step it is on. The form is right and the data cannot use it yet — park it until ' +
+      'reports arrive over time.</p>'; } },
+
+  { frm:'Line / area', t:'Reports filed, by month',
+    q:'Is the register growing, and how fast?',
+    src:'real', verd:'later',
+    b:function(){ return rLine(F.months) +
+      '<p class="note">Real dates off each report, and <b>96 of 127 are August</b> — ' +
+      'the Baladi Map import. The line is true and tells you nothing about intake. It ' +
+      'earns its place the first month residents file here directly.</p>'; } },
+
+  { frm:'KPI + sparkline', t:'The four numbers, with a direction',
+    q:'Not just where we stand — which way is it going?',
+    src:'ill', verd:'later',
+    b:function(){ return rKpi([
+        { v:'107', l:'Waiting to be certified', d:'→ no history', dir:'dn',
+          spark:[101, 104, 103, 106, 107, 107], tone:'bad' },
+        { v:'109d', l:'Median wait to approve', d:'→ no history', dir:'dn',
+          spark:[88, 92, 99, 103, 106, 109], tone:'bad' },
+        { v:'32', l:'Certified', d:'→ no history', dir:'up',
+          spark:[22, 25, 27, 29, 31, 32], tone:'ok' },
+        { v:'12', l:'Answered by a notice', d:'→ no history', dir:'up',
+          spark:[4, 6, 8, 9, 11, 12], tone:'accent' }]) +
+      '<p class="note">The big numbers are real. <b>The six-point lines are invented</b> ' +
+      '— the demo holds one snapshot, so there is no previous week to compare to. ' +
+      'This is the form HubSpot insists on and the one thing the data genuinely cannot ' +
+      'support yet; it needs the figures written down once a week.</p>'; } }
+]},
+
+{ k:'expert', n:'Expert', sub:'Seven open to bids, fifteen asked for, four under way. ' +
+  'The seat with the least to look at and the most to chase.', cards:[
+
+  { frm:'Funnel', t:'Your pipeline, as a funnel', wide:1,
+    q:'Of everything you asked for, how much did you win?',
+    src:'real', verd:'rep', verdT:'Your pipeline',
+    b:function(){ return rFunnel(F.expertFunnel) +
+      '<p class="note"><b>This draws a bug.</b> Paid shows 7 and Delivered shows 1, so the ' +
+      'five columns are not a sequence and a funnel exposes it immediately — the ' +
+      'bar chart on the dashboard today hides it. Worth fixing in the data before shipping ' +
+      'this form.</p>'; } },
+
+  { frm:'Gauge', t:'How much of the register you can bid on',
+    q:'Is there enough work here to be worth watching?',
+    src:'real', verd:'add',
+    b:function(){ return rGauge({ value:7, max:127, maxLabel:'127', big:'7 of 127',
+        tone:'warn', label:'open to bids right now. <b>6%</b> of the register. Everything ' +
+        'else is waiting on a council.' }) +
+      '<p class="note">The hardest number for this seat and the one it most needs: nothing ' +
+      'can be bid on until a council has priced it. Salesforce’s pipeline-coverage ' +
+      'idea, pointed at the supply side instead of the target.</p>'; } },
+
+  { frm:'Leaderboard', t:'Bundles ranked by what one trip saves', wide:1,
+    q:'Which group of jobs is worth bidding for as one?',
+    src:'real', verd:'add',
+    b:function(){ return rBoard({ cols:['Group', 'Jobs', 'Alone', 'On one run',
+        'Saved a job', 'Agreed'], rows:F.bundleBoard, sort:4, max:12,
+        fmt:[function(v){ return 'Bundle ' + v; }, num, usd, usd, usd,
+          function(v){ return v ? 'yes' : '—'; }] }) +
+      '<p class="note">Call-out figures only. ' + F.runSlope.agreed + ' of ' +
+      F.runSlope.groups + ' groups are agreed; the rest are the opportunity. Ranking by ' +
+      '<b>saved a job</b> rather than by size is what turns this from a list into a ' +
+      'decision.</p>'; } },
+
+  { frm:'Scatter', t:'Does a bigger group save more?',
+    q:'Is it worth holding out for a large bundle, or do small ones pay too?',
+    src:'real', verd:'add',
+    b:function(){ return rScatter({ pts:F.bundleScatter.map(function(b){ return [b[0], b[1]]; }),
+        maxX:16, maxY:6000, x:'jobs in the group', y:'call-out saved' }) +
+      '<p class="note">Twelve groups. The relationship is close to straight, which is the ' +
+      '<b>useful answer: a three-job bundle is worth bidding for.</b> Twelve points is ' +
+      'thin, but a scatter is the only form that can answer this at all.</p>'; } },
+
+  { frm:'Bullet', t:'Asked for, allowed to bid, won',
+    q:'Where in your own pipeline is the loss — asking, or winning?',
+    src:'real', verd:'add',
+    b:function(){ return rBullet([
+        ['Asked for', 15, 15, 15, [[15,'ok']], '15', 'all of them'],
+        ['Allowed to bid', 7, 15, 15, [[7,'warn'],[15,'bad']], '7 of 15', 'if all opened'],
+        ['Won', 2, 7, 15, [[2,'ok'],[7,'warn'],[15,'bad']], '2 of 7', 'if all won']]) +
+      '<p class="note">Read down: <b>you asked for 15, 7 opened, you won 2.</b> The loss is ' +
+      'at the council, not at the bid. A pipeline bar cannot show that because it has no ' +
+      'notion of what each step could have been.</p>'; } },
+
+  { frm:'Treemap', t:'Where the money on the register is',
+    q:'Which field is worth building a crew for?',
+    src:'real', verd:'rep', verdT:'Open for bids, by field',
+    b:function(){ return rTree(F.typeMoney.map(function(r){
+        return [r[0].split(' · ')[0], r[1], usd(r[1])]; })) +
+      '<p class="note">By priced value, not by count. <b>One Bhamdoun project is ' +
+      usd(339945) + ' of it</b> — the single combined tile at the top. Counting ' +
+      'requests says roads; counting money says electricity.</p>'; } },
+
+  { frm:'Stacked band', t:'Your queue mix, in one line',
+    q:'At a glance: is your work mostly waiting on others or on you?',
+    src:'real', verd:'add',
+    b:function(){ return rBand(F.expertQueues.map(function(r, i){
+        return [r[0], r[1], COL[i]]; })) +
+      '<p class="note">Compact enough to sit in the header rather than take a chart slot.</p>'; } }
+]},
+
+{ k:'sponsor', n:'Sponsor', sub:usd(143900) + ' pledged, ' + usd(49900) + ' released, ' +
+  usd(606245) + ' of target on the register. The seat where the money story has to be ' +
+  'legible in one look.', cards:[
+
+  { frm:'Gauge', t:'How far the money covers the register',
+    q:'Is there anywhere near enough money here?',
+    src:'real', verd:'add',
+    b:function(){ var m = F.money;
+      return rGauge({ value:m.pledged, max:m.goal, maxLabel:usd(m.goal),
+        big:m.coverage + '%', tone:'warn',
+        label:usd(m.pledged) + ' pledged against ' + usd(m.goal) + ' of target across the ' +
+        'whole register.' }) +
+      '<p class="note">Salesforce’s pipeline-to-target idea, straight across: it ' +
+      'quotes 3:1 as the rule of thumb for having enough in the pipe. <b>This is 0.24:1.</b> ' +
+      'Nothing on any dashboard says that today.</p>'; } },
+
+  { frm:'Waterfall', t:'Pledged, released, still held', wide:1,
+    q:'Where is the money right now, as one movement?',
+    src:'real', verd:'rep', verdT:'Held against released',
+    b:function(){ return rWaterfall(F.moneyWaterfall) +
+      '<p class="note">The platform’s whole claim in three rows: money goes in, ' +
+      'comes out only against a signature, and <b>' + usd(F.money.held) + ' is still ' +
+      'held.</b> Two separate bars make you do that subtraction yourself.</p>'; } },
+
+  { frm:'Bullet', t:'Every open request against its target', wide:1,
+    q:'Which one does my next pledge actually finish?',
+    src:'real', verd:'rep', verdT:'Yours could be the one that finishes it',
+    b:function(){ return rBullet(F.openBullets.slice(0, 8).map(function(r){
+        return [r[0], r[1], r[2], r[2], [[r[2],'ok']],
+          usd(r[1]) + ' of ' + usd(r[2]), usd(r[2] - r[1]) + ' to go']; })) +
+      '<p class="note">Same data as the percentage bars on the dashboard today, but the ' +
+      'target is drawn, so <b>the gap is a length you can see</b> rather than a number you ' +
+      'have to work out. A request that misses its target returns every pledge in it, ' +
+      'which is why the gap is the thing that matters.</p>'; } },
+
+  { frm:'Line / area', t:'Money in, month by month',
+    q:'Is funding building or stalling?',
+    src:'real', verd:'add',
+    b:function(){ return rLine(F.cumMoney, { fmt:function(v){ return usd(v); } }) +
+      '<p class="note">Cumulative, off the real dates on each of the 63 donations on the ' +
+      'record. <b>It is the one genuinely real trend line on this whole page.</b> It stops ' +
+      'in June because the pledges on the demo do.</p>'; } },
+
+  { frm:'Treemap', t:'Where the money has gone',
+    q:'Is the money spread across the country or pooled in one place?',
+    src:'real', verd:'rep', verdT:'Where the money has gone',
+    b:function(){ return rTree(F.moneyGov.map(function(r){
+        return [r[0], r[1], usd(r[1])]; })) +
+      '<p class="note">Six governorates have money in them. A treemap makes the ' +
+      'concentration a shape; the bar chart it replaces makes it a ranking, which is a ' +
+      'weaker point.</p>'; } },
+
+  { frm:'Leaderboard', t:'Closest to closing', wide:1,
+    q:'Rank by the gap, not by the age — where does the next dollar finish something?',
+    src:'real', verd:'add',
+    b:function(){ return rBoard({ cols:['Request', 'Still needed', 'Raised', 'Target',
+        'Share'], rows:F.openBoard, sort:1, asc:[1], max:8,
+        fmt:[null, usd, usd, usd, function(v){ return v + '%'; }] }) +
+      '<p class="note">Eight open. Ranked by what is missing, so the top row is the one ' +
+      'a pledge actually completes.</p>'; } },
+
+  { frm:'Donut', t:'Held against released, as a share',
+    q:'What proportion of my money is still waiting on a signature?',
+    src:'real', verd:'add',
+    b:function(){ var m = F.money;
+      return rDonut([['Released on signed work', m.released, 'var(--ok)'],
+        ['Still held in escrow', m.held, 'var(--warn)']], usd(m.pledged), 'pledged') +
+      '<p class="note">Keeps one donut on the page, which is the right number for a part-' +
+      'of-whole with two slices. Everything with more than four slices should be a treemap ' +
+      'or a bar.</p>'; } }
+]},
+
+{ k:'verifier', n:'Verifier', sub:'One price to sign, one site to check. Nine staged jobs ' +
+  'of 127. The seat with almost nothing in its queues — which is itself the finding.',
+  cards:[
+
+  { frm:'Histogram', t:'A $350 visit against what the job is worth', wide:1,
+    q:'On how much of this register does an independent check cost more than it can justify?',
+    src:'real', verd:'add',
+    b:function(){ var f = F.feeShare;
+      return rHist(F.priceHist.map(function(r, i){
+        return [r[0], r[1], i < 1 ? 'bad' : (i < 2 ? 'warn' : '')]; })) +
+      '<div style="height:16px"></div>' +
+      '<div class="kick">The same 110 jobs, split by what one visit costs them</div>' +
+      rBand([['Visit is over a fifth of the job', f.feeOver20pc, 'var(--bad)'],
+        ['Visit is under a fifth', f.n - f.feeOver20pc, 'var(--ok)']]) +
+      '<p class="note">The columns are the register by price; the strip under them is the ' +
+      'same jobs split by what a ' + usd(f.fee) + ' visit costs them. <b>On ' +
+      f.feeOver20pc + ' of ' + f.n + ' priced requests the visit is more than a fifth of ' +
+      'the whole job</b>, and ' + f.under1k + ' cost under $1,000 in total. This is the ' +
+      'chart behind the verifier-friction question that is parked — it makes the ' +
+      'case in one picture.</p>'; } },
+
+  { frm:'Gauge', t:'How much of the register you ever see',
+    q:'Is this seat on the critical path, or beside it?',
+    src:'real', verd:'add',
+    b:function(){ var v = F.verifReach;
+      return rGauge({ value:v.staged, max:v.total, maxLabel:'127',
+        big:v.staged + ' of ' + v.total, tone:'accent',
+        label:'staged jobs over $10,000 — <b>' + v.pct + '%</b> of the register. The ' +
+        'other 118 are closed by the council and its residents.' }) +
+      '<p class="note">By design, after the logic change. Saying it as a share stops the ' +
+      'empty queues reading as a fault.</p>'; } },
+
+  { frm:'Bullet', t:'The visit fee against a typical job',
+    q:'Is the fee proportionate to the work it signs off?',
+    src:'real', verd:'add',
+    b:function(){ var p = F.priceStats;
+      return rBullet([
+        ['Median job on the register', p.median, 350, 3000, [[350,'bad'],[1750,'warn'],[3000,'ok']],
+          usd(p.median), 'visit ' + usd(350)],
+        ['A job at the $10,000 staging line', 10000, 350, 12000,
+          [[350,'bad'],[1750,'warn'],[12000,'ok']], usd(10000), 'visit ' + usd(350)]]) +
+      '<p class="note">Two rows, same scale logic: the marker is the fee, the bar is the ' +
+      'job. On the median job <b>the fee is 47% of the whole thing.</b> On a staged job it ' +
+      'is 3.5%. That ratio is the argument for the $10,000 line existing.</p>'; } },
+
+  { frm:'Slope', t:'Visits a bundle saves you',
+    q:'How many trips does agreeing a group actually remove?',
+    src:'real', verd:'rep', verdT:'Your queue, by task',
+    b:function(){ var s = F.runSlope;
+      return rSlope({ a:['One visit a job', s.jobs + ' visits'],
+        b:['One visit a group', s.visits + ' visits'],
+        mid:'−' + (s.jobs - s.visits) + ' trips' }) +
+      '<p class="note">Across all ' + s.groups + ' groups on the register. The queue bar it ' +
+      'replaces holds four queues of one item each — a chart that draws four bars of ' +
+      'the same length is not earning its slot.</p>'; } },
+
+  { frm:'Leaderboard', t:'The jobs that will reach you', wide:1,
+    q:'What is coming, in value order, so the week can be planned?',
+    src:'real', verd:'add',
+    b:function(){ return rBoard({ cols:['Request', 'Price', 'Field', 'Step'],
+        rows:F.bigJobs, sort:1, max:10,
+        fmt:[null, usd, function(v){ return v.split(' · ')[0]; }, null] }) +
+      '<p class="note">Everything over the $10,000 line ends up here. ' +
+      '<b>Bhamdoun at ' + usd(339945) + ' is 46% of the priced register on its own</b> ' +
+      'and is still at approve — so the one job that will take the most verifying has ' +
+      'not started moving.</p>'; } },
+
+  { frm:'Cohort grid', t:'Stuck, and how long', wide:1,
+    q:'Is anything ageing in front of this desk specifically?',
+    src:'real', verd:'later',
+    b:function(){ return rCohort(F.cohort) +
+      '<p class="note">Same flat wall as on the council page, same reason. Park it.</p>'; } }
+]},
+
+{ k:'resident', n:'Resident', sub:'24 filed, 697 confirmations given, 54 nearby. The seat ' +
+  'that needs to know whether any of it works.', cards:[
+
+  { frm:'Scatter', t:'Does organising actually move it?', wide:1,
+    q:'Do requests with more neighbours behind them wait less?',
+    src:'real', verd:'add',
+    b:function(){ var s = F.scatterStats;
+      return rScatter({ pts:F.scatter, maxX:s.maxw, maxY:s.maxc,
+        x:'days waiting', y:'confirmations' }) +
+      '<p class="note">All ' + s.n + ' requests with a date. <b>The cloud is flat: ' +
+      'confirmations and waiting time have almost nothing to do with each other on this ' +
+      'register.</b> That is an uncomfortable answer and it is the honest one — the ' +
+      'platform promises confirmations decide what a council sees first, and the data does ' +
+      'not show it yet. Worth putting on the page precisely because it holds the promise ' +
+      'to account.</p>'; } },
+
+  { frm:'Funnel', t:'Where your area’s requests stop', wide:1,
+    q:'In Mount Lebanon, how far does a report actually get?',
+    src:'real', verd:'add',
+    b:function(){ return rFunnel(F.areaFunnel) +
+      '<p class="note">58 requests in Mount Lebanon. The two donuts on this dashboard ' +
+      'today say where things sit; this says where they <b>stop</b>, which is what a ' +
+      'resident is really asking.</p>'; } },
+
+  { frm:'Histogram', t:'How much backing a request has',
+    q:'Is my report unusually ignored, or is everything?',
+    src:'real', verd:'rep', verdT:'Near you, and short of confirmations',
+    b:function(){ return rHist(F.confHist.map(function(r, i){
+        return [r[0], r[1], i < 1 ? 'bad' : (i < 2 ? 'warn' : '')]; })) +
+      '<p class="note">Median backing is ' + F.confStats.median + ' confirmations; the ' +
+      'best-supported has ' + F.confStats.max + '. <b>13 have nobody at all.</b> Columns ' +
+      'rather than bars because the buckets are an ordered scale, not a list of ' +
+      'categories.</p>'; } },
+
+  { frm:'Leaderboard', t:'Best-backed requests near you', wide:1,
+    q:'What have my neighbours already got behind?',
+    src:'real', verd:'add',
+    b:function(){ return rBoard({ cols:['Request', 'Confirmations', 'Step', 'Days waiting'],
+        rows:F.topConf, sort:1, max:10,
+        fmt:[null, num, null, function(v){ return v == null ? '—' : v + 'd'; }] }) +
+      '<p class="note">Fanar has 128 confirmations and is still at scope after 106 days. ' +
+      'Put that row in front of a resident and the ask writes itself.</p>'; } },
+
+  { frm:'Gauge', t:'How much of your area is finished',
+    q:'Does anything on here actually get done?',
+    src:'real', verd:'add',
+    b:function(){ return rGauge({ value:7, max:127, maxLabel:'127', big:'7 of 127',
+        tone:'ok', label:'fixed, signed off and on the record. <b>6%</b> — small, and ' +
+        'the only honest answer to the question a resident asks first.' }) +
+      '<p class="note">A gauge is the right form for one share against one whole. Do not ' +
+      'let it carry two numbers.</p>'; } },
+
+  { frm:'Stacked band', t:'Your area, certified against pending',
+    q:'One line: how is my area doing?',
+    src:'real', verd:'add',
+    b:function(){ return rBand([['Certified', F.certBand[0][1], 'var(--ok)'],
+        ['Still pending', F.certBand[1][1], 'var(--warn)']]) +
+      '<p class="note">Header strip rather than a chart slot.</p>'; } }
+]}
+];
+
+/* =================================================================== render */
+var SRCN = { real:'Real', ill:'Illustrative' };
+var VERDN = { add:'Add', rep:'Replace', later:'For later' };
+var CARDS = {};
+
+function cardHTML(sk, c, i){
+  var id = sk + '-' + i;
+  CARDS[id] = { seat:sk, t:c.t, frm:c.frm, verd:c.verd, verdT:c.verdT };
+  return '<article class="card' + (c.wide ? ' span' : '') + '" id="c-' + id + '">' +
+    '<div class="chd"><span class="frm">' + esc(c.frm) + '</span>' +
+      '<h3>' + esc(c.t) + '</h3>' +
+      '<button type="button" class="pick" data-pick="' + id + '" ' +
+        'aria-label="Pick this chart" title="Pick this chart">+</button></div>' +
+    '<p class="cq">' + c.q + '</p>' +
+    '<div class="cbody">' + c.b() + '</div>' +
+    '<div class="cfoot"><span class="verd ' + c.verd + '">' + VERDN[c.verd] + '</span>' +
+      (c.verdT ? '<span>in place of “' + esc(c.verdT) + '”</span>' : '') +
+      '<span class="sp" style="flex:1"></span>' +
+      '<span class="srcb ' + c.src + '">' + SRCN[c.src] + '</span></div>' +
+  '</article>';
+}
+
+function boot(){
+  /* today's charts */
+  document.getElementById('todayblock').innerHTML = TODAY.map(function(s){
+    return '<div style="margin-top:16px"><div class="kick">' + esc(s[0]) + '</div>' +
+      '<div class="today">' + s[1].map(function(c){
+        return '<span>' + esc(c[0]) + '<em>' + esc(c[1]) + '</em></span>'; }).join('') +
+      '</div></div>'; }).join('');
+
+  /* findings */
+  document.getElementById('findblock').innerHTML = FINDS.map(function(f){
+    return '<div class="find"><b>' + esc(f[0]) + '</b><p>' + f[1] + '</p>' +
+      '<span class="frm">' + esc(f[2]) + '</span></div>'; }).join('');
+
+  /* seats */
+  document.getElementById('seats').innerHTML = SEATS.map(function(s){
+    var adds = s.cards.filter(function(c){ return c.verd === 'add'; }).length;
+    var reps = s.cards.filter(function(c){ return c.verd === 'rep'; }).length;
+    var lat  = s.cards.filter(function(c){ return c.verd === 'later'; }).length;
+    return '<section id="' + s.k + '"><div class="wrap">' +
+      '<div class="kick">Seat</div><h2>' + esc(s.n) + '</h2>' +
+      '<p class="lede">' + s.sub + '</p>' +
+      '<p class="note" style="margin-top:10px">' + s.cards.length + ' options — ' +
+        adds + ' to add, ' + reps + ' that would replace a chart that is there now, ' +
+        lat + ' to park until the data can carry them.</p>' +
+      '<div class="grid">' + s.cards.map(function(c, i){
+        return cardHTML(s.k, c, i); }).join('') + '</div>' +
+    '</div></section><div class="hr"></div>'; }).join('');
+
+  /* a wide card takes two columns where there is room */
+  var st = document.createElement('style');
+  st.textContent = '@media(min-width:900px){.card.span{grid-column:span 2}}';
+  document.head.appendChild(st);
+}
+
+/* ==================================================================== picks */
+var PICKS = [];
+function syncPicks(){
+  document.getElementById('pn').textContent = PICKS.length;
+  document.getElementById('tray').classList.toggle('on', PICKS.length > 0);
+  if (!PICKS.length) { document.getElementById('out').hidden = true; }
+}
+document.addEventListener('click', function(e){
+  var p = e.target.closest('[data-pick]');
+  if (p) {
+    var id = p.getAttribute('data-pick');
+    var at = PICKS.indexOf(id);
+    if (at >= 0) PICKS.splice(at, 1); else PICKS.push(id);
+    var card = document.getElementById('c-' + id);
+    card.classList.toggle('picked', PICKS.indexOf(id) >= 0);
+    p.textContent = PICKS.indexOf(id) >= 0 ? '✓' : '+';
+    syncPicks();
+    if (!document.getElementById('out').hidden) writeOut();
+    return;
+  }
+  var b = e.target.closest('[data-bds]');
+  if (b) {
+    var parts = b.getAttribute('data-bds').split('|');
+    var host = document.getElementById(parts[0]);
+    host.innerHTML = boardInner(parts[0], window['BD_' + parts[0]], Number(parts[1]));
+    return;
+  }
+  if (e.target.id === 'clear') {
+    PICKS.slice().forEach(function(id){
+      document.getElementById('c-' + id).classList.remove('picked');
+      var btn = document.querySelector('[data-pick="' + id + '"]');
+      if (btn) btn.textContent = '+'; });
+    PICKS.length = 0; syncPicks(); return;
+  }
+  if (e.target.id === 'show') {
+    var o = document.getElementById('out');
+    o.hidden = !o.hidden;
+    if (!o.hidden) writeOut();
+  }
+});
+function writeOut(){
+  var byseat = {};
+  PICKS.forEach(function(id){ var c = CARDS[id];
+    (byseat[c.seat] = byseat[c.seat] || []).push(c); });
+  var lines = ['Charts picked for the Manāra dashboards', ''];
+  SEATS.forEach(function(s){
+    var l = byseat[s.k]; if (!l) return;
+    lines.push(s.n.toUpperCase());
+    l.forEach(function(c){
+      lines.push('  - ' + c.t + '  [' + c.frm + ']  ' +
+        (c.verd === 'rep' ? 'replaces: ' + c.verdT
+          : c.verd === 'later' ? 'park for later' : 'add')); });
+    lines.push('');
+  });
+  lines.push('(' + PICKS.length + ' picked · written from dashboard-gallery.html)');
+  document.getElementById('outtx').value = lines.join('\n');
+}
+boot();
+</script>
+</body>
+</html>
