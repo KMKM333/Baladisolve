@@ -2728,6 +2728,8 @@ button.cn:hover{border-color:var(--accent)}
 .mgcd{margin:5px 0 0;font-size:12.5px;line-height:1.5;color:var(--faint)}
 .mgcm{display:block;margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--faint)}
 .mgcm b{color:#b4452f;font-weight:600}
+.mgwarn{margin:7px 0 0;padding:6px 9px;border-left:2px solid #b4452f;
+  font-size:11.5px;line-height:1.45;color:var(--faint)}
 .mgc > .btn{flex:0 0 auto;margin-top:2px}
 .whobox{display:flex;gap:13px;align-items:flex-start;border:1px solid var(--line);
   border-radius:12px;padding:13px 15px;margin:0 0 20px}
@@ -3697,6 +3699,26 @@ function dupeShared(a, b){
   for(var w in wa) if(wb[w]){ n++; if(hit.length < 4) hit.push(w); }
   return { n:n, words:hit };
 }
+/* How far apart in time the two reports were filed, off the real dates in
+   each record rather than the synthetic "days at this step". Never a filter:
+   one pothole can be reported in March and again in November, and that is
+   still one pothole. It ranks, it is shown, and a long gap carries its own
+   warning, because a job reported twice half a year apart may well have been
+   fixed in between and come back. */
+function daysApart(a, b){
+  var x = waitDays(a), y = waitDays(b);
+  return (x == null || y == null) ? null : Math.abs(x - y);
+}
+function gapWords(n){
+  if(n == null) return '';
+  if(n === 0) return 'filed the same day';
+  if(n <= 7) return 'filed ' + num(n) + ' day' + (n === 1 ? '' : 's') + ' apart';
+  if(n <= 45) return 'filed ' + num(Math.round(n / 7)) + ' weeks apart';
+  return 'filed ' + num(Math.round(n / 30)) + ' months apart';
+}
+/* Four bands rather than raw metres, so the sort cannot be swung by a
+   twenty-metre difference that means nothing on the ground. */
+function dBand(d){ return d < 40 ? 0 : d < 100 ? 1 : d < 175 ? 2 : 3; }
 function metresBetween(a, b){
   if(!a || !b) return null;
   var dy = (a[0] - b[0]) * 111000;
@@ -3711,12 +3733,18 @@ function mergeCandidates(p){
   }).map(function(x){
     x.__d = metresBetween(p.coords, x.coords);
     x.__w = dupeShared(p, x);
+    x.__g = daysApart(p, x);
     return x;
   }).filter(function(x){ return x.__d !== null && x.__d <= DUPE_M; })
     .sort(function(a, b){
-      /* Shared wording breaks a tie, because two reports of one pothole
-         tend to use the same handful of words about it. */
-      if(b.__w.n !== a.__w.n && Math.abs(a.__d - b.__d) < 60) return b.__w.n - a.__w.n;
+      /* Distance first, in bands. Then how close in time, because two
+         people reporting one hole tend to do it in the same few weeks.
+         Then shared wording, which two reports of one job usually share. */
+      var ba = dBand(a.__d), bb = dBand(b.__d);
+      if(ba !== bb) return ba - bb;
+      var ga = a.__g == null ? 9999 : a.__g, gb = b.__g == null ? 9999 : b.__g;
+      if(ga !== gb) return ga - gb;
+      if(b.__w.n !== a.__w.n) return b.__w.n - a.__w.n;
       return a.__d - b.__d;
     }).slice(0, 4);
 }
@@ -7793,8 +7821,9 @@ function mergePanelHTML(p){
     ? '<div class="kick' + (kids.length ? ' mgk2' : '') + '">Could any of these ' +
         'be the same job?</div>' +
       '<p class="cstnote">Same kind of problem, within ' + num(DUPE_M) + ' metres ' +
-        'of this one\u2019s pin. Nearness is not proof \u2014 open each one and read it ' +
-        'before you fold it in.</p>' +
+        'of this one\u2019s pin. Closest first, then whichever was filed nearest ' +
+        'in time, then shared wording. None of that is proof \u2014 open each one ' +
+        'and read it before you fold it in.</p>' +
       '<ul class="mgcand">' + cands.map(function(c){
         var d = c.__d, w = c.__w;
         return '<li class="mgc">' +
@@ -7806,9 +7835,15 @@ function mergePanelHTML(p){
             '<span class="mgcm">' + esc(c.bm || '#' + c.id) + ' \u00b7 ' +
               num(c.conf || 0) + ' confirmed \u00b7 ' +
               (d < 40 ? '<b>the same spot</b>' : '<b>' + num(d) + ' m away</b>') +
+              (c.__g == null ? '' : ' \u00b7 ' + esc(gapWords(c.__g))) +
               (w.n ? ' \u00b7 both say ' + w.words.map(function(x){
                 return '\u201c' + esc(x) + '\u201d'; }).join(', ') : '') +
             '</span>' +
+            (c.__g != null && c.__g > 180
+              ? '<p class="mgwarn">Half a year apart. Check this one was not ' +
+                'fixed and the problem has come back \u2014 that is new work, ' +
+                'not a duplicate.</p>'
+              : '') +
           '</div>' +
           '<button type="button" class="btn gh sm" data-dupe="' + c.id + '|' + p.id +
             '">Fold in</button>' +
