@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chain link — options 2 and 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --paper:#f6f7f9; --card:#ffffff; --ink:#0b0f19; --dim:#4b5566; --faint:#8b95a3;
+  --line:#e2e6ec; --line2:#eef1f5;
+  --accent:#0369A1; --accent-soft:rgba(3,105,161,.08);
+  --ext:#7C61D2; --ext-soft:rgba(124,97,210,.10);
+  --ok:#16A34A; --warn:#D97706; --bad:#B91C1C;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --toph:74px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);
+  font-family:'Atkinson Hyperlegible Next','Public Sans',system-ui,sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+
+/* ---------- the top bar, as v6 has it ---------- */
+.top{height:var(--toph);background:var(--card);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:18px;padding:0 20px;position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:800;
+  letter-spacing:-.02em}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--accent);
+  display:inline-block}
+.topnav{display:flex;gap:4px;margin:0 auto}
+.topnav span{font-size:13.5px;font-weight:600;color:var(--dim);padding:6px 11px;
+  border-radius:8px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid var(--line);
+  border-radius:999px;padding:4px 11px 4px 5px}
+.chip i{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);
+  color:var(--accent);font-size:10px;font-weight:700;font-style:normal;
+  display:flex;align-items:center;justify-content:center}
+.chip b{font-size:12.5px;font-weight:700;display:block;line-height:1.2}
+.chip em{font-style:normal;font-size:10px;color:var(--faint);display:block;line-height:1.2}
+
+/* ---------- the app frame ---------- */
+.app{display:grid;grid-template-columns:252px 1fr;background:var(--paper);
+  align-items:start}
+.rail{border-right:1px solid var(--line);background:var(--card);
+  position:sticky;top:var(--toph);height:calc(100vh - var(--toph));
+  display:flex;flex-direction:column;overflow:hidden}
+.railtop{display:flex;gap:9px;align-items:center;padding:13px 13px 11px;
+  flex:none;border-bottom:1px solid var(--line)}
+.railtop i{width:34px;height:34px;border-radius:9px;background:var(--line2);
+  color:var(--dim);font-style:normal;font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.railtop b{display:block;font-size:15px;font-weight:800;letter-spacing:-.2px}
+.railtop span{font-size:11px;color:var(--faint)}
+.railscroll{flex:1 1 auto;overflow-y:auto;padding:12px 10px 16px}
+
+.ri{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;
+  background:transparent;border:0;cursor:pointer;padding:7px 9px;font-size:14px;
+  font-weight:600;line-height:1.3;border-radius:8px;color:var(--dim)}
+.ri:hover{background:var(--line2);color:var(--ink)}
+.ri.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.ri.on.x{background:var(--ext-soft);color:var(--ext)}
+.ri.l2{padding-left:20px}
+.ri.l3{padding-left:33px;font-weight:400;font-size:13.5px}
+.ri .n{margin-left:auto;font-size:11.5px;color:var(--faint);
+  font-variant-numeric:tabular-nums}
+.ri.on .n{color:inherit}
+.ri .wth{font-size:11px;color:var(--faint);font-weight:400;margin-left:5px}
+
+.rgrpb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;
+  background:transparent;border:0;cursor:pointer;padding:7px 9px;font-size:14px;
+  font-weight:600;line-height:1.3;border-radius:8px;color:var(--dim)}
+.rgrpb:hover{background:var(--line2);color:var(--ink)}
+.rgrpb.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.rgrpb.on.x{background:var(--ext-soft);color:var(--ext)}
+.rgrpb .n{margin-left:auto;font-size:11.5px;color:var(--faint);
+  font-variant-numeric:tabular-nums}
+.rgrpb.on .n{color:inherit}
+.rgrpb .car{font-size:9px;color:var(--faint);width:9px}
+
+/* option 4's step headers */
+.stephd{display:flex;align-items:center;gap:7px;padding:14px 9px 5px;
+  font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint)}
+.stephd b{font-family:var(--mono);font-weight:500;color:var(--faint);opacity:.75}
+.stephd .n{margin-left:auto;letter-spacing:0;font-size:11.5px;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.stephd.lit{color:var(--accent)} .stephd.lit b,.stephd.lit .n{color:var(--accent);opacity:1}
+.stephd.off{color:var(--faint)}
+.rdiv{border-top:1px solid var(--line);margin:13px 9px 3px}
+
+/* ---------- the page ---------- */
+.main{min-width:0;background:var(--paper);display:flex;flex-direction:column}
+.ph{display:flex;align-items:baseline;gap:11px;padding:14px 16px 8px;flex-wrap:wrap}
+.ph h3{margin:0;font-size:23px;font-weight:800;letter-spacing:-.018em}
+.ph .side{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint)}
+.tabs{display:flex;gap:16px;padding:0 16px;border-bottom:1px solid var(--line)}
+.tabs span{font-size:14px;font-weight:700;color:var(--faint);padding:7px 0 9px;
+  border-bottom:2px solid transparent}
+.tabs span.on{color:var(--ink);border-bottom-color:var(--ink)}
+.mbody{padding:14px 16px 40px}
+
+/* ---------- the chain strip (option 2) ---------- */
+.chain{background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:0;margin:0 0 14px;overflow:hidden}
+.chfold{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  font:inherit;background:transparent;border:0;cursor:pointer;padding:11px 14px}
+.chfold .cf-l{font-size:14px;font-weight:800}
+.chfold .cf-s{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--faint)}
+.chfold .cf-t{margin-left:auto;font-family:var(--mono);font-size:10px;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.cbody{padding:0 14px 13px;border-top:1px solid var(--line2)}
+.cseg{display:inline-flex;border:1px solid var(--line);border-radius:8px;
+  overflow:hidden;margin:11px 0 11px}
+.cseg button{font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;padding:4px 13px;border:0;cursor:pointer;
+  background:var(--card);color:var(--faint)}
+.cseg button.on{background:var(--accent-soft);color:var(--accent)}
+.cseg button.on.x{background:var(--ext-soft);color:var(--ext)}
+.crail{display:flex;gap:9px}
+.cstep{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);
+  border-radius:11px;padding:11px 10px 12px;text-align:center;cursor:pointer;
+  transition:border-color .12s,box-shadow .12s}
+.cstep:hover{border-color:var(--faint)}
+.cstep .cn{display:block;font-family:var(--mono);font-size:10px;color:var(--faint)}
+.cstep .ct{display:block;font-size:16px;font-weight:800;margin:3px 0 1px;
+  letter-spacing:-.01em}
+.cstep .cw{display:block;font-family:var(--mono);font-size:10px;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.cstep.lit{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.cstep.lit.x{border-color:var(--ext);box-shadow:0 0 0 3px var(--ext-soft)}
+.cstep.lit .ct{color:var(--accent)} .cstep.lit.x .ct{color:var(--ext)}
+.cstep .tagin{display:block;margin-top:6px;font-size:11px;font-weight:700;
+  color:var(--accent);border-top:1px solid var(--accent-soft);padding-top:5px}
+.cnote{font-size:12px;color:var(--faint);margin:10px 0 0}
+
+/* ---------- dashboard stand-in ---------- */
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dbx{background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:13px 14px 14px}
+.dbxk{margin:0 0 9px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--faint);font-weight:400}
+.dbx.w2{grid-column:span 2}
+.dbx .big{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.dbx ul{margin:0;padding:0;list-style:none}
+.dbx li{padding:6px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.dbx li:last-child{border-bottom:0}
+.dbx li b{display:block;font-weight:600}
+.dbx li span{font-size:11px;color:var(--faint)}
+.ghost{height:118px;border-radius:9px;background:
+  repeating-linear-gradient(135deg,var(--line2) 0 9px,transparent 9px 18px)}
+.standin{font-size:11.5px;color:var(--faint);margin:14px 0 0;text-align:center}
+
+/* ---------- the pager ---------- */
+.pager{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;
+  display:flex;align-items:center;gap:4px;background:var(--card);
+  border:1px solid var(--line);border-radius:999px;padding:5px 6px;
+  box-shadow:0 6px 22px rgba(11,15,25,.13)}
+.pager button{font:inherit;font-size:13px;font-weight:700;border:0;cursor:pointer;
+  background:transparent;color:var(--dim);border-radius:999px;padding:6px 13px;
+  display:flex;align-items:center;gap:6px}
+.pager button:hover{background:var(--line2);color:var(--ink)}
+.pager .who{font-size:12.5px;font-weight:700;color:var(--ink);padding:0 12px;
+  border-left:1px solid var(--line);border-right:1px solid var(--line);
+  text-align:center;min-width:186px;line-height:1.25}
+.pager .who em{display:block;font-style:normal;font-family:var(--mono);font-size:9px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:500}
+
+.hint{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:11px;padding:11px 13px;margin:0 0 14px;font-size:13px;color:var(--dim)}
+.hint b{color:var(--ink)}
+.hint.x{border-left-color:var(--ext)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand"><i></i>BaladiSolve</div>
+  <div class="topnav"><span>Home</span><span>Projects</span><span>Map</span>
+    <span>Network</span><span>How it works</span></div>
+  <div class="chip"><i>RH</i><div><b>Beirut</b><em>Municipality</em></div></div>
+</div>
+
+<div class="app">
+  <aside class="rail">
+    <div class="railtop"><i>BE</i><div><b>Beirut</b>
+      <span>Municipality · demo</span></div></div>
+    <div class="railscroll" id="rail"></div>
+  </aside>
+  <div class="main">
+    <div class="ph"><h3>Dashboard</h3><span class="side">29 on the register</span></div>
+    <div class="tabs"><span class="on">Dashboard data</span>
+      <span>Shortcut features</span></div>
+    <div class="mbody" id="body"></div>
+  </div>
+</div>
+
+<div class="pager">
+  <button type="button" id="prev">&#8592; Back</button>
+  <div class="who" id="who"></div>
+  <button type="button" id="next">Next &#8594;</button>
+</div>
+
+<script>
+/* Every label and every number below was read off the live council page at
+   #/role/municipality on 29 Dec — nothing invented, nothing rounded. */
+var RAIL = [
+  { g:'internal', n:'Internal', c:22, step:'certify', rows:[
+    { k:'approve',  n:'Approve',         c:20, step:'certify' },
+    { k:'press',    n:'One press',       c:18, step:'certify', l:3 },
+    { k:'phases',   n:'Built in phases', c:2,  step:'certify', l:3 },
+    { k:'scope',    n:'Scope',           c:2,  step:'certify' },
+    { k:'price',    n:'Price',           c:0,  step:'certify' },
+    { k:'certified',n:'Certified',       c:0,  step:'certify' },
+    { k:'fixcrew',  n:'Fix', w:'Your own crew', c:0, step:'fix' }
+  ]},
+  { g:'external', n:'External', c:0, step:'certify', ext:1, rows:[
+    { k:'bid',     n:'Bid',  w:'Experts',   c:0, step:'bid' },
+    { k:'fixexp',  n:'Fix',  w:'Experts',   c:0, step:'fix' },
+    { k:'fixboth', n:'With your own crew too', c:0, step:'fix', l:3 },
+    { k:'fund',    n:'Fund', w:'Sponsors',  c:0, step:'fund' },
+    { k:'verify',  n:'Verify', w:'Verifiers', c:2, step:'fix' },
+    { k:'major',   n:'Major works',          c:0, step:'fix', l:3 },
+    { k:'maybe',   n:'Could cross the limit',c:2, step:'fix', l:3 }
+  ]},
+  { g:'completed', n:'Completed', c:0, step:'done', rows:[
+    { k:'signwait', n:'Waiting for your sign-off', c:0, step:'done' },
+    { k:'signed',   n:'Signed off',                c:0, step:'done' }
+  ]},
+  { g:'tools', n:'Tools', c:'overlaps', step:null, rows:[
+    { k:'bundles', n:'Bundles',           c:15, step:null },
+    { k:'season',  n:'In season',         c:0,  step:null },
+    { k:'nophoto', n:'No photograph yet', c:7,  step:null }
+  ]},
+  { g:'off', n:'Off the chain', c:7, step:null, rows:[
+    { k:'enf',   n:'Answered by a notice',          c:5, step:null },
+    { k:'notpl', n:'Nothing in the catalogue fits', c:2, step:null }
+  ]}
+];
+var CHAIN = {
+  internal:[ {k:'report',n:'Report',w:'Residents · 29'},
+             {k:'certify',n:'Certify',w:'You · 22'},
+             {k:'fix',n:'Fix',w:'You · 0'},
+             {k:'done',n:'Completed',w:'You · 0'} ],
+  external:[ {k:'report',n:'Report',w:'Residents · 29'},
+             {k:'certify',n:'Certify',w:'You · 22'},
+             {k:'bid',n:'Bid',w:'Experts · 0'},
+             {k:'fund',n:'Fund',w:'Sponsors · 0'},
+             {k:'fix',n:'Fix',w:'You · 0'},
+             {k:'done',n:'Completed',w:'You · 0'} ]
+};
+/* Option 4's rail: the four steps ARE the headers. Report has no queue of
+   yours — residents file those — so it is shown and left empty rather than
+   quietly dropped. Where the sidings go is still your call; here they sit
+   under one header at the bottom. */
+var MERGED = [
+  { step:'report',  n:'Report',   num:'01', c:29, empty:'Residents file these. No queue of yours.' },
+  { step:'certify', n:'Certify',  num:'02', c:22 },
+  { step:'fix',     n:'Fix',      num:'03', c:0 },
+  { step:'done',    n:'Completed',num:'04', c:0 },
+  { step:null,      n:'Not on the chain', c:null, off:1 }
+];
+
+var OPT = 0;                       /* 0 = option 2, 1 = option 4 */
+var PICK = 'approve', VIEW = 'internal', VIA = 0, OPEN = { internal:1 };
+
+function allRows(){
+  var o = [];
+  RAIL.forEach(function(g){ g.rows.forEach(function(r){ o.push({ r:r, g:g }); }); });
+  return o;
+}
+function sel(){
+  var h = allRows().filter(function(x){ return x.r.k === PICK; })[0];
+  return h || null;
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+/* ---------------- option 2: the rail as v6 has it ---------------- */
+function rail2(){
+  var s = sel();
+  return RAIL.map(function(g){
+    var open = !!OPEN[g.g], x = !!g.ext;
+    /* arriving from the chain lights the GROUP, because more than one row
+       under it sits on that step and the chain cannot know which. */
+    var glit = VIA && s && s.g === g;
+    var out = '<button type="button" class="rgrpb' + (glit ? ' on' + (x ? ' x' : '') : '') +
+      '" data-g="' + g.g + '"><span class="car">' + (open ? '\u25be' : '\u25b8') +
+      '</span>' + g.n + '<span class="n">' + g.c + '</span></button>';
+    if(open) out += g.rows.map(function(r){
+      var on = !VIA && s && s.r === r;
+      return '<button type="button" class="ri l' + (r.l || 2) +
+        (on ? ' on' + (x ? ' x' : '') : '') + '" data-r="' + r.k + '">' + esc(r.n) +
+        (r.w ? '<span class="wth">' + esc(r.w) + '</span>' : '') +
+        '<span class="n">' + r.c + '</span></button>'; }).join('');
+    return out;
+  }).join('');
+}
+function chain2(){
+  var s = sel(), view = VIEW;
+  if(s && s.g.ext) view = 'external';
+  if(s && !s.g.ext && s.g.step) view = 'internal';
+  var want = s ? s.r.step : null;
+  if(want && view === 'internal' && (want === 'bid' || want === 'fund'))
+    want = 'certify';
+  var x = view === 'external';
+  var steps = CHAIN[view].map(function(c, i){
+    var lit = want === c.k;
+    return '<button type="button" class="cstep' + (lit ? ' lit' + (x ? ' x' : '') : '') +
+      '" data-s="' + c.k + '">' +
+      '<span class="cn">0' + (i + 1) + '</span>' +
+      '<span class="ct">' + c.n + '</span>' +
+      '<span class="cw">' + c.w + '</span></button>'; }).join('');
+  return '<div class="chain">' +
+    '<button type="button" class="chfold"><span class="cf-l">The whole chain</span>' +
+      '<span class="cf-s">3 of 4 steps are yours \u00b7 22 waiting on you</span>' +
+      '<span class="cf-t">Hide \u2212</span></button>' +
+    '<div class="cbody"><div class="cseg">' +
+      ['internal','external'].map(function(v){
+        return '<button type="button" data-v="' + v + '" class="' +
+          (view === v ? 'on' + (v === 'external' ? ' x' : '') : '') + '">' +
+          v + '</button>'; }).join('') + '</div>' +
+      '<div class="crail">' + steps + '</div>' +
+      '<p class="cnote">' + (s
+        ? (s.r.step
+            ? (VIA
+                ? 'You pressed a step, so the rail opened <b>' + s.g.n + '</b> \u2014 ' +
+                  'the group, not a row, because more than one row sits on it.'
+                : 'You are on <b>' + esc(s.r.n) + '</b>, so the chain rings <b>' +
+                  (CHAIN[view].filter(function(c){ return c.k === want; })[0] || {}).n +
+                  '</b>.')
+            : '<b>' + esc(s.r.n) + '</b> is on no step, so nothing is ringed. ' +
+              'What should happen here is one of the three questions for you.')
+        : '') + '</p></div></div>';
+}
+
+/* ---------------- option 4: the rail IS the chain ---------------- */
+function rail4(){
+  var s = sel();
+  return MERGED.map(function(m){
+    var rows = [];
+    RAIL.forEach(function(g){ g.rows.forEach(function(r){
+      /* A four-step rail has no Bid and no Fund, exactly as the four-step
+         chain has none: they fold into Certify. Without this they match no
+         header and drop off the rail entirely — two rows gone silently. */
+      var st = (r.step === 'bid' || r.step === 'fund') ? 'certify' : r.step;
+      if(st === m.step) rows.push({ r:r, g:g }); }); });
+    var selStep = s ? ((s.r.step === 'bid' || s.r.step === 'fund')
+      ? 'certify' : s.r.step) : null;
+    var lit = selStep === m.step;
+    var out = (m.off ? '<div class="rdiv"></div>' : '') +
+      '<div class="stephd' + (lit ? ' lit' : '') + (m.off ? ' off' : '') + '">' +
+      (m.num ? '<b>' + m.num + '</b>' : '') + m.n +
+      (m.c != null ? '<span class="n">' + m.c + '</span>' : '') + '</div>';
+    if(!rows.length && m.empty)
+      out += '<p style="margin:0;padding:1px 9px 4px;font-size:11.5px;' +
+        'color:var(--faint)">' + m.empty + '</p>';
+    out += rows.map(function(h){
+      var on = s && s.r === h.r;
+      return '<button type="button" class="ri l' + (h.r.l || 2) +
+        (on ? ' on' : '') + '" data-r="' + h.r.k + '">' + esc(h.r.n) +
+        (h.r.w ? '<span class="wth">' + esc(h.r.w) + '</span>' : '') +
+        '<span class="n">' + h.r.c + '</span></button>'; }).join('');
+    return out;
+  }).join('');
+}
+
+/* ---------------- the page body ---------------- */
+function bodyHTML(){
+  var s = sel();
+  var head = OPT === 0
+    ? '<div class="hint"><b>Option 2 \u2014 both ways.</b> Pick a row and the ' +
+      'chain rings its step, switching side if the row is External. Press a ' +
+      'step and the rail opens the group it belongs to.</div>' + chain2()
+    : '<div class="hint x"><b>Option 4 \u2014 the rail is the chain.</b> There ' +
+      'is no strip. The rail\u2019s own headers are the four steps, so the ' +
+      'thing you press and the thing that lights are the same thing.' +
+      (s ? ' You are on <b>' + esc(s.r.n) + '</b>.' : '') + '</div>';
+  return head +
+    '<div class="dgrid">' +
+      '<div class="dbx w2"><p class="dbxk">Your whole register \u00b7 29 requests</p>' +
+        '<div class="ghost"></div></div>' +
+      '<div class="dbx"><p class="dbxk">How long they have waited</p>' +
+        '<div class="big">29</div><p class="dbxk" style="margin:2px 0 0">90+ days</p></div>' +
+      '<div class="dbx"><p class="dbxk">Median wait against the 14-day goal</p>' +
+        '<div class="big">129</div><p class="dbxk" style="margin:2px 0 0">days</p></div>' +
+      '<div class="dbx"><p class="dbxk">Reported this week</p>' +
+        '<div class="big">0</div><p class="dbxk" style="margin:2px 0 0">this week</p></div>' +
+      '<div class="dbx"><p class="dbxk">Waiting longest</p><ul>' +
+        '<li><b>Pothole on Arab University street</b><span>Beirut \u00b7 144 days</span></li>' +
+        '<li><b>Pothole on the street</b><span>Beirut \u00b7 143 days</span></li>' +
+        '<li><b>Pothole in Harati Street</b><span>Beirut \u00b7 143 days</span></li>' +
+        '</ul></div>' +
+      '<div class="dbx w2"><p class="dbxk">Start here</p>' +
+        '<ul><li><b>Public garden very uncleaned</b><span>Beirut \u00b7 $680</span></li>' +
+        '<li><b>Waste within residential area</b><span>Beirut \u00b7 $742</span></li>' +
+        '<li><b>Pothole in street (Hawd al wilaya)</b><span>Beirut \u00b7 $498</span></li>' +
+        '</ul></div>' +
+    '</div>' +
+    '<p class="standin">The boxes above are a stand-in, so the rail and the ' +
+      'chain are at the size you would really see them. Only the rail and the ' +
+      'chain are the thing being decided.</p>';
+}
+
+function draw(){
+  document.getElementById('rail').innerHTML = OPT === 0 ? rail2() : rail4();
+  document.getElementById('body').innerHTML = bodyHTML();
+  document.getElementById('who').innerHTML =
+    '<em>Option ' + (OPT + 1) + ' of 2</em>' +
+    (OPT === 0 ? 'Both ways, chain opens the group' : 'The rail is the chain');
+}
+function flip(d){ OPT = (OPT + d + 2) % 2; VIA = 0; draw(); }
+document.getElementById('next').onclick = function(){ flip(1); };
+document.getElementById('prev').onclick = function(){ flip(-1); };
+document.addEventListener('keydown', function(e){
+  if(e.key === 'ArrowRight') flip(1);
+  if(e.key === 'ArrowLeft')  flip(-1);
+});
+document.addEventListener('click', function(e){
+  var t = e.target.closest('[data-r],[data-g],[data-s],[data-v]');
+  if(!t) return;
+  if(t.getAttribute('data-r')){ PICK = t.getAttribute('data-r'); VIA = 0; }
+  else if(t.getAttribute('data-g')){
+    var g = t.getAttribute('data-g'); OPEN[g] = !OPEN[g]; VIA = 0;
+  }
+  else if(t.getAttribute('data-v')) VIEW = t.getAttribute('data-v');
+  else if(t.getAttribute('data-s')){
+    if(OPT !== 0) return;
+    var want = t.getAttribute('data-s'), hit = null;
+    allRows().forEach(function(h){ if(!hit && h.r.step === want) hit = h; });
+    if(hit){ PICK = hit.r.k; VIA = 1; OPEN[hit.g.g] = 1; }
+  }
+  draw();
+});
+draw();
+</script>
+</body>
+</html>
