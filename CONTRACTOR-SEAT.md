@@ -65,11 +65,17 @@ register, not reports, not certified work a council is keeping in-house.
 **This kills Most wanted by experts on its own** — those jobs are uncertified,
 so they were never put up for bidding.
 
-**And it puts a question on Project requests.** That list is work the
-contractor **asked the council for, before the council decided how to do it**.
-By the rule, that work is not up for bidding, so they should not see it — but
-they raised it themselves. **Unresolved: can a contractor ask for work at all,
-or only answer what is offered?**
+**REVISED BY HIM, and this is the precise form of the rule:**
+
+> *"they can see all, request all, but only work on approved bids"*
+
+So **seeing is open, acting is not.** A contractor may look at the whole
+register and ask for anything on it. What they cannot do is **work** on
+anything until a council has opened it to bids and accepted theirs.
+
+That keeps **Project requests**. **Most wanted still goes** — not for
+visibility now, but for his original reason: it shows what competitors are
+chasing, which is the least likely route to success.
 
 ### 4. The "142 days" box — explained, awaiting his answer
 
@@ -99,7 +105,22 @@ The council dashboard carries the same box, reading 129 days.
 waiting since they were first reported. Nothing else changes.
 
 **Option B — rebuild it** to measure the reply speed the title promises.
-**Checked: the data does not exist.** The record holds only `tl.start` (the
-report date), `tl.target` and `tl.schedule`. **There is no date for when a job
-was opened to bids, and none for when a contractor replied.** So B means first
-recording those dates — new data work, not a relabel.
+**HIS CHOICE:** *"it would be more interesting to see reply speed than how long
+it's been in their inbox, since they are bidding."*
+
+**The honest problem.** The record holds only `tl.start` (the report date),
+`tl.target` and `tl.schedule`. **There is no date for when a job was opened to
+bids, and none for when a contractor replied.** Nothing real can be derived
+from what exists.
+
+So B needs two new dates per request: **opened to bids**, and **replied**.
+Two ways to get them for the demo, and the difference matters because of
+`waitDays`, which was a hash of the request id dressed up as a measurement:
+
+1. **Generate them once, into the data file**, each derived from that
+   request's own real report date so the ordering is plausible and stable, and
+   say plainly in the box's footnote that the bid timings are demo data while
+   the report dates are real.
+2. **Leave the box out** until real bidding happens.
+
+**Not decided.** Option 1 is only acceptable if the box says what it is.
