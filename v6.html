@@ -4986,8 +4986,16 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .ri.on.l3,
 .seat6 .ri.on.l4{color:var(--accent)}
 /* who you are dealing with, on the External lines */
-/* The line now does two things, so the word says it is the link. */
-.seat6 .ri:hover .riname{text-decoration:underline;text-underline-offset:2px}
+/* HIS CALL, 29 Dec: the blue underline is the promise that THIS click
+   opens the page. So it appears under the word when the cursor is on
+   the word — and on a line with nothing under it, anywhere on the bar,
+   because there the whole bar opens the page. Hovering the empty space
+   beside a word that has sub-items gives no underline: that press
+   folds, it does not open. */
+.seat6 .ri .riname:hover,
+.seat6 .ri:not(.haskids):hover .riname{text-decoration:underline;
+  text-decoration-color:var(--accent);text-decoration-thickness:1.5px;
+  text-underline-offset:2px}
 .seat6 .ri .wth{font-size:11px;color:var(--faint);font-weight:400;white-space:nowrap}
 .seat6 .ri .n{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--faint);
   font-variant-numeric:tabular-nums;flex:none}
