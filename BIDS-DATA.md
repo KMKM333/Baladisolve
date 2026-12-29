@@ -138,4 +138,7 @@ Two of the six needed nothing: the **map of work open nearby** and the
 2. Open more of the 108 `proposed` requests to bids first, which is a change to
    `bs4-assign.js`, not to this file.
 
-**Not decided.**
+**DECIDED, 29 Dec — option 1, thin and honest.** His words: *"thin and honest
+for now, focus is logic and page layouts for now even if empty — we will
+populate way later when there are no more logic red flags."* So the seat is
+built on the 18 and is allowed to look quiet. Nothing is padded to fill a page.
