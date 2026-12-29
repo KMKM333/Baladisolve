@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linking the sidebar to the chain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --paper:#f6f7f9; --card:#ffffff; --ink:#0b0f19; --dim:#4b5566; --faint:#8b95a3;
+  --line:#e2e6ec; --line2:#eef1f5;
+  --accent:#0369A1; --accent-soft:rgba(3,105,161,.08);
+  --ok:#16A34A; --warn:#D97706; --bad:#B91C1C;
+  --ext:#7C61D2;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Atkinson Hyperlegible Next','Public Sans',system-ui,sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:30px 22px 90px}
+h1{font-size:23px;font-weight:800;letter-spacing:-.018em;margin:0 0 4px}
+.sub{color:var(--faint);font-size:13px;margin:0 0 26px}
+h2{font-size:17px;font-weight:800;letter-spacing:-.01em;margin:0 0 3px}
+.k{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--faint);font-weight:400;margin:0 0 9px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:14px 15px 15px;margin:0 0 14px}
+p{margin:0 0 9px}
+.note{font-size:13px;color:var(--dim)}
+b.n{font-variant-numeric:tabular-nums}
+
+/* ---- the findings table ---- */
+table{border-collapse:collapse;width:100%;font-size:13px;margin:4px 0 0}
+th{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint);font-weight:500;
+  padding:0 10px 6px 0;border-bottom:1px solid var(--line)}
+td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line2);vertical-align:top}
+td.num{font-variant-numeric:tabular-nums;color:var(--dim)}
+.none{color:var(--bad);font-weight:600}
+
+/* ---- the four option panels ---- */
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.opts{grid-template-columns:1fr}}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:14px 15px 15px;display:flex;flex-direction:column}
+.opt h3{margin:0 0 2px;font-size:15px;font-weight:800}
+.opt .lede{font-size:13px;color:var(--dim);margin:0 0 12px}
+
+/* ---- the miniature ---- */
+.mini{display:grid;grid-template-columns:150px 1fr;gap:0;border:1px solid var(--line);
+  border-radius:10px;overflow:hidden;background:var(--card);margin:0 0 11px}
+.mrail{border-right:1px solid var(--line);padding:8px 7px;background:var(--card)}
+.mgrp{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);padding:7px 6px 3px}
+.mrow{display:block;width:100%;text-align:left;font:inherit;font-size:11.5px;
+  font-weight:600;color:var(--dim);background:transparent;border:0;cursor:pointer;
+  padding:4px 7px;border-radius:6px;line-height:1.35}
+.mrow.sub{padding-left:16px;font-weight:400;font-size:11px}
+.mrow:hover{background:var(--line2);color:var(--ink)}
+.mrow.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.mrow.on.x{background:rgba(124,97,210,.1);color:var(--ext)}
+.mrow .dot{display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:var(--faint);margin-right:5px;vertical-align:1px;opacity:.5}
+.mrow.nostep .dot{background:var(--bad);opacity:.85}
+
+.mmain{padding:10px 11px 11px;background:var(--paper)}
+.mseg{display:inline-flex;border:1px solid var(--line);border-radius:7px;
+  overflow:hidden;margin:0 0 9px;background:var(--card)}
+.mseg button{font:inherit;font-size:10px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;padding:3px 9px;border:0;cursor:pointer;
+  background:var(--card);color:var(--faint)}
+.mseg button.on{background:var(--accent-soft);color:var(--accent)}
+.mseg button.on.x{background:rgba(124,97,210,.1);color:var(--ext)}
+.mseg.locked{opacity:.55}
+.mchain{display:flex;gap:5px;align-items:stretch}
+.mstep{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);
+  border-radius:8px;padding:7px 6px;text-align:center;cursor:pointer;
+  transition:box-shadow .12s,border-color .12s}
+.mstep .mn{display:block;font-family:var(--mono);font-size:8.5px;color:var(--faint)}
+.mstep .mt{display:block;font-size:11.5px;font-weight:700;margin:1px 0 0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mstep .mc{display:block;font-size:10px;color:var(--faint);
+  font-variant-numeric:tabular-nums}
+.mstep.lit{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.mstep.lit.x{border-color:var(--ext);box-shadow:0 0 0 2px rgba(124,97,210,.12)}
+.mstep .tagin{display:block;font-size:9.5px;font-weight:700;color:var(--accent);
+  margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mstep .tagin.x{color:var(--ext)}
+.msay{font-size:11.5px;color:var(--dim);margin:9px 0 0;min-height:30px}
+.msay em{font-style:normal;color:var(--bad);font-weight:600}
+
+.gl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;
+  padding-top:11px;border-top:1px solid var(--line2);font-size:12px}
+.gl b{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;font-weight:500;margin:0 0 3px}
+.gl .g b{color:var(--ok)} .gl .l b{color:var(--warn)}
+.gl p{margin:0;color:var(--dim);line-height:1.45}
+
+.ask{background:#fff7ed;border:1px solid #f3d8ae;border-radius:13px;
+  padding:14px 15px;margin:18px 0 0}
+.ask h2{color:#9a3412}
+.ask ol{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--dim)}
+.ask li{margin:0 0 7px}
+.ask li b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Linking the sidebar to the chain</h1>
+<p class="sub">Four options, and what the data says before you pick one.
+  Nothing here is built into v6 — this page is the drawing.</p>
+
+<!-- ============ THE ANALYSIS ============ -->
+<div class="box">
+  <p class="k">What is actually there</p>
+  <p>The sidebar and the chain are <b>not two views of the same list</b>. The
+    sidebar has 21 rows. The chain has 4 steps, or 6 when you switch it to
+    External. So they cannot light up one-for-one, and three things get in
+    the way.</p>
+
+  <p class="note" style="margin-top:13px"><b>1. Five sidebar rows land on one
+    chain step.</b> Approve, One press, Built in phases, Scope and Price are
+    all <b>Certify</b>. Pick any of them and the chain lights the same box.
+    Going the other way — press Certify, and the chain cannot tell you which
+    of the five you meant.</p>
+
+  <p class="note"><b>2. Switching the chain to External moves the target.</b>
+    Bid and Fund are folded inside Certify on the four-step chain, but they
+    are steps of their own on the six-step one. So the same sidebar row
+    lights a different box depending on which chain is showing. The highlight
+    has to be worked out after the view is chosen, not before.</p>
+
+  <p class="note"><b>3. Five rows are on no step at all.</b> Tools and Off the
+    chain are the sidings — deliberately not part of the chain. There is
+    nothing for them to light.</p>
+
+  <p class="k" style="margin:18px 0 0">Beirut's 29 requests, by step</p>
+  <table>
+    <thead><tr><th>Where they sit</th><th>Chain step</th><th>Requests</th></tr></thead>
+    <tbody>
+      <tr><td>Approve</td><td>Certify</td><td class="num">20</td></tr>
+      <tr><td>Scope</td><td>Certify</td><td class="num">2</td></tr>
+      <tr><td>Answered by a notice</td><td class="none">no step</td><td class="num">5</td></tr>
+      <tr><td>Nothing in the catalogue fits</td><td class="none">no step</td><td class="num">2</td></tr>
+    </tbody>
+  </table>
+  <p class="note" style="margin-top:11px">So today <b class="n">22</b> of
+    <b class="n">29</b> sit on Certify and <b class="n">7</b> sit on no step.
+    Fix and Completed are empty. Whichever option you pick, most of the time
+    the chain will be lighting the same one box — worth knowing before
+    spending much on it.</p>
+</div>
+
+<!-- ============ THE FOUR OPTIONS ============ -->
+<div class="opts" id="opts"></div>
+
+<!-- ============ WHAT I NEED FROM YOU ============ -->
+<div class="ask">
+  <h2>Three things I could not decide for you</h2>
+  <ol>
+    <li><b>Tools and Off the chain have no step.</b> When you are on one of
+      those five rows, does the chain go blank, stay on the last step, or
+      grey out completely?</li>
+    <li><b>Completed sits in both chains.</b> Internal and External both end
+      on it, so it has no view to default to. Keep whichever view you had?</li>
+    <li><b>Does pressing a chain step change the sidebar?</b> Option 1 and 3
+      say no, 2 and 4 say yes. That is the real fork.</li>
+  </ol>
+</div>
+
+</div>
+
+<script>
+/* The real names, taken from v6's own TREE and CSTEPS — nothing invented.
+   step: which chain box this row lights. null = a siding, no step at all.
+   view: which chain this row belongs to. */
+var RAIL = [
+  { g:'Internal', view:'internal', rows:[
+    { k:'approve',   n:'Approve',        step:'certify' },
+    { k:'press',     n:'One press',      step:'certify', sub:1 },
+    { k:'phases',    n:'Built in phases',step:'certify', sub:1 },
+    { k:'scope',     n:'Scope',          step:'certify' },
+    { k:'price',     n:'Price',          step:'certify' },
+    { k:'certified', n:'Certified',      step:'certify' },
+    { k:'fixcrew',   n:'Fix',            step:'fix' }
+  ]},
+  { g:'External', view:'external', rows:[
+    { k:'bid',    n:'Bid',    step:'bid' },
+    { k:'fix',    n:'Fix',    step:'fix' },
+    { k:'fund',   n:'Fund',   step:'fund' },
+    { k:'verify', n:'Verify', step:'fix' }
+  ]},
+  { g:'Completed', view:null, rows:[
+    { k:'signwait', n:'Waiting for your sign-off', step:'done' },
+    { k:'signed',   n:'Signed off',                step:'done' }
+  ]},
+  { g:'Tools', view:null, rows:[
+    { k:'bundles', n:'Bundles',          step:null },
+    { k:'season',  n:'In season',        step:null },
+    { k:'nophoto', n:'No photograph yet', step:null }
+  ]},
+  { g:'Off the chain', view:null, rows:[
+    { k:'enf',   n:'Answered by a notice',          step:null },
+    { k:'notpl', n:'Nothing in the catalogue fits', step:null }
+  ]}
+];
+var CHAIN = {
+  internal:[ {k:'report',n:'Report',c:29},{k:'certify',n:'Certify',c:22},
+             {k:'fix',n:'Fix',c:0},{k:'done',n:'Completed',c:0} ],
+  external:[ {k:'report',n:'Report',c:29},{k:'certify',n:'Certify',c:22},
+             {k:'bid',n:'Bid',c:0},{k:'fund',n:'Fund',c:0},
+             {k:'fix',n:'Fix',c:0},{k:'done',n:'Completed',c:0} ]
+};
+function rowOf(k){
+  for(var i=0;i<RAIL.length;i++)
+    for(var j=0;j<RAIL[i].rows.length;j++)
+      if(RAIL[i].rows[j].k===k) return { r:RAIL[i].rows[j], g:RAIL[i] };
+  return null;
+}
+
+var OPTS = [
+  { id:'a', n:'1 · The chain follows the rail',
+    lede:'Pick a row; the chain switches to its side and rings its step. ' +
+         'Pressing the chain does nothing new.',
+    twoWay:false, movesView:true, marks:'step',
+    gain:'Never ambiguous. The chain is a readout, so it can never be wrong ' +
+         'about where you are.',
+    lose:'One-way. The chain cannot take you to a row, because five rows ' +
+         'share Certify.' },
+  { id:'b', n:'2 · Both ways, chain opens the group',
+    lede:'As above, and pressing a chain step opens the group it belongs to ' +
+         '— the group, not a row.',
+    twoWay:true, movesView:true, marks:'group',
+    gain:'The chain becomes a way to move, not just a picture. Honest about ' +
+         'the five-to-one.',
+    lose:'Pressing Certify lands you on Internal with nothing chosen. One ' +
+         'more press to get anywhere.' },
+  { id:'c', n:'3 · The chain holds still, and names the row',
+    lede:'The chain never switches by itself. The ringed step carries the ' +
+         'row you are on underneath it.',
+    twoWay:false, movesView:false, marks:'label',
+    gain:'The chain does not jump under you. You keep the view you chose, ' +
+         'and you still see exactly where you are.',
+    lose:'If you are on an External row while the chain shows Internal, the ' +
+         'step is folded inside Certify and the ring is coarse.' },
+  { id:'d', n:'4 · The rail is the chain',
+    lede:'No separate strip. The rail\u2019s group headers become the four ' +
+         'steps, with their rows underneath.',
+    twoWay:true, movesView:false, marks:'merged',
+    gain:'One highlight, so nothing can disagree. No syncing at all, and the ' +
+         'dashboard gets its height back.',
+    lose:'Loses the left-to-right reading of a chain. A bigger change, and ' +
+         'the sidings have to live somewhere.' }
+];
+
+var ST = {};
+OPTS.forEach(function(o){ ST[o.id] = { pick:'approve', view:'internal' }; });
+
+function miniHTML(o){
+  var st = ST[o.id], sel = rowOf(st.pick), view = st.view;
+  if(o.movesView && sel && sel.g.view) view = sel.g.view;
+  if(o.marks === 'merged') return mergedHTML(o, sel);
+
+  /* the rail */
+  var rail = RAIL.map(function(g){
+    /* Option 2 lights the GROUP when you arrive from the chain, because the
+       chain cannot know which of the group's rows you meant. The header is
+       what lights — lighting every row inside it would claim all five. */
+    var viaGroup = o.marks === 'group' && st.viaChain && sel && sel.g === g;
+    var x = g.view === 'external';
+    return '<div class="mgrp"' +
+        (viaGroup ? ' style="color:var(--' + (x ? 'ext' : 'accent') + ')"' : '') +
+        '>' + g.g + '</div>' +
+      g.rows.map(function(r){
+        var on = !(o.marks === 'group' && st.viaChain) && sel && sel.r === r;
+        return '<button type="button" class="mrow' + (r.sub ? ' sub' : '') +
+          (r.step ? '' : ' nostep') + (on ? ' on' + (x ? ' x' : '') : '') +
+          '" data-o="' + o.id + '" data-r="' + r.k + '">' +
+          (r.step ? '' : '<i class="dot"></i>') + r.n + '</button>';
+      }).join('');
+  }).join('');
+
+  /* which box lights */
+  var want = sel ? sel.r.step : null;
+  if(want && view === 'internal' && (want === 'bid' || want === 'fund'))
+    want = 'certify';          /* folded on the four-step chain */
+
+  var steps = CHAIN[view].map(function(s, i){
+    var lit = want === s.k, x = (view === 'external');
+    return '<div class="mstep' + (lit ? ' lit' + (x ? ' x' : '') : '') +
+      '" data-o="' + o.id + '" data-s="' + s.k + '">' +
+      '<span class="mn">0' + (i + 1) + '</span>' +
+      '<span class="mt">' + s.n + '</span>' +
+      '<span class="mc">' + s.c + '</span>' +
+      (lit && o.marks === 'label'
+        ? '<span class="tagin' + (sel.g.view === 'external' ? ' x' : '') + '">' +
+            sel.r.n + '</span>' : '') +
+      '</div>';
+  }).join('');
+
+  var lock = !o.movesView;
+  var seg = '<div class="mseg' + (lock ? '' : ' locked') + '">' +
+    ['internal','external'].map(function(v){
+      return '<button type="button" ' + (lock ? 'data-o="' + o.id + '" data-v="' + v + '"' : 'disabled') +
+        ' class="' + (view === v ? 'on' + (v === 'external' ? ' x' : '') : '') + '">' +
+        v + '</button>'; }).join('') + '</div>';
+
+  return '<div class="mini"><div class="mrail">' + rail + '</div>' +
+    '<div class="mmain">' + seg +
+    '<div class="mchain">' + steps + '</div>' +
+    '<p class="msay">' + sayFor(o, sel, want, view, st.viaChain) +
+    '</p></div></div>';
+}
+
+function mergedHTML(o, sel){
+  /* option 4: the four steps ARE the groups */
+  var MG = [
+    { n:'02 Certify', step:'certify', rows:RAIL[0].rows.concat(RAIL[1].rows.filter(
+        function(r){ return r.step === 'bid' || r.step === 'fund'; })) },
+    { n:'03 Fix', step:'fix', rows:RAIL[1].rows.filter(
+        function(r){ return r.step === 'fix'; }) },
+    { n:'04 Completed', step:'done', rows:RAIL[2].rows },
+    { n:'Not on the chain', step:null, rows:RAIL[3].rows.concat(RAIL[4].rows) }
+  ];
+  var rail = MG.map(function(g){
+    var lit = sel && g.rows.indexOf(sel.r) >= 0;
+    return '<div class="mgrp"' + (lit ? ' style="color:var(--accent)"' : '') + '>' +
+      g.n + '</div>' +
+      g.rows.map(function(r){
+        return '<button type="button" class="mrow' + (r.sub ? ' sub' : '') +
+          (r.step ? '' : ' nostep') + (sel && sel.r === r ? ' on' : '') +
+          '" data-o="' + o.id + '" data-r="' + r.k + '">' +
+          (r.step ? '' : '<i class="dot"></i>') + r.n + '</button>';
+      }).join('');
+  }).join('');
+  return '<div class="mini"><div class="mrail">' + rail + '</div>' +
+    '<div class="mmain"><p class="msay" style="min-height:0">' +
+      'There is no strip. The rail\u2019s headers are the steps, so the thing ' +
+      'you press and the thing that lights are the same thing. ' +
+      (sel ? 'You are on <b>' + sel.r.n + '</b>, under <b>' +
+        (MG.filter(function(g){ return g.rows.indexOf(sel.r) >= 0; })[0] || {n:'\u2014'}).n +
+        '</b>.' : '') +
+      '</p></div></div>';
+}
+
+function sayFor(o, sel, want, view, viaChain){
+  if(!sel) return '';
+  if(!sel.r.step)
+    return '<em>' + sel.r.n + ' is on no step.</em> Nothing lights \u2014 ' +
+      'this is the case I need your call on.';
+  var s = CHAIN[view].filter(function(x){ return x.k === want; })[0];
+  var nm = s ? s.n : '\u2014';
+  if(o.marks === 'group' && viaChain)
+    return 'Pressed <b>' + nm + '</b> \u2192 it opened <b>' + sel.g.g + '</b>, ' +
+      'the group, not a row \u2014 because more than one row sits on that step.';
+  var folded = sel.r.step !== want;
+  return 'On <b>' + sel.r.n + '</b> \u2192 the chain rings <b>' + nm + '</b>' +
+    (folded ? ', because ' + sel.r.n + ' is folded inside it on the ' +
+      'four-step chain.' : '.');
+}
+
+function draw(){
+  document.getElementById('opts').innerHTML = OPTS.map(function(o){
+    return '<div class="opt"><p class="k">Option ' + o.id.toUpperCase() + '</p>' +
+      '<h3>' + o.n + '</h3><p class="lede">' + o.lede + '</p>' +
+      miniHTML(o) +
+      '<div class="gl"><div class="g"><b>What you get</b><p>' + o.gain + '</p></div>' +
+      '<div class="l"><b>What it costs</b><p>' + o.lose + '</p></div></div></div>';
+  }).join('');
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest('[data-o]');
+  if(!t) return;
+  var id = t.getAttribute('data-o'), st = ST[id],
+      o = OPTS.filter(function(x){ return x.id === id; })[0];
+  if(t.getAttribute('data-r')){ st.pick = t.getAttribute('data-r'); st.viaChain = 0; }
+  else if(t.getAttribute('data-v')) st.view = t.getAttribute('data-v');
+  else if(t.getAttribute('data-s')){
+    if(!o.twoWay) return;                       /* chain is a readout only */
+    var want = t.getAttribute('data-s'), hit = null;
+    RAIL.forEach(function(g){ g.rows.forEach(function(r){
+      if(!hit && r.step === want) hit = r.k; }); });
+    if(hit){ st.pick = hit; st.viaChain = 1; }
+  }
+  draw();
+});
+draw();
+</script>
+</body>
+</html>
