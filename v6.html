@@ -5039,15 +5039,12 @@ button.cn:hover{border-color:var(--accent)}
 
 /* Map / Board, two buttons now */
 .seat6 .vrow{display:flex;align-items:center;gap:7px;padding:0 16px 11px;flex-wrap:wrap}
+.seat6 .vrow:has(+ .brow){padding-bottom:9px}
 .seat6 .vt{font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--dim);
   background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 13px}
 .seat6 .vt.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .seat6 .vt:focus-visible{outline:2px solid var(--internal);outline-offset:2px}
 .seat6 .vrow .sp{flex:1}
-.seat6 .vrow .alleb{font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
-  color:var(--internal);background:#fff;border:1px solid #bcd9ee;border-radius:7px;
-  padding:5px 11px}
-
 .seat6 .list{border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seat6 .r{display:flex;align-items:center;gap:10px;padding:7px 10px;background:#fff;border:0;
   border-bottom:1px solid var(--hair);border-left:3px solid transparent;cursor:pointer;
@@ -5147,15 +5144,22 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .mlist{max-height:430px;overflow-y:auto}
 
 /* which chain the board is showing */
-.seat6 .bswitch{display:flex;gap:0;border:1px solid var(--line);border-radius:7px;
-  overflow:hidden;margin-left:14px}
-.seat6 .bswitch button{font:inherit;font-size:12.5px;font-weight:700;color:var(--dim);
-  background:#fff;border:0;cursor:pointer;padding:5px 12px;display:flex;gap:7px;
+/* Its own row under the view buttons, and deliberately NOT the chain
+   toggle's segmented box: two pills in the chains' own colours. */
+/* The same 16px gutter .vrow uses, so the pills start where Map does. */
+.seat6 .brow{display:flex;align-items:center;gap:9px;padding:0 16px 12px;
+  margin-top:-4px;flex-wrap:wrap}
+.seat6 .bnote2{font-size:11px;color:var(--faint)}
+.seat6 .bswitch{display:flex;gap:7px}
+.seat6 .bswitch button{font:inherit;font-size:12.5px;font-weight:700;
+  color:var(--bc);background:var(--card);border:1.5px solid var(--bc);
+  border-radius:999px;cursor:pointer;padding:4px 13px;display:flex;gap:7px;
   align-items:center}
-.seat6 .bswitch button+button{border-left:1px solid var(--line)}
-.seat6 .bswitch button.on{background:var(--ink);color:#fff}
-.seat6 .bswitch button:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
-.seat6 .bswitch em{font-style:normal;font-family:var(--mono);font-size:11px;opacity:.6}
+.seat6 .bswitch button:hover{background:color-mix(in srgb,var(--bc) 9%,#fff)}
+.seat6 .bswitch button.on{background:var(--bc);color:#fff}
+.seat6 .bswitch button.on:hover{background:var(--bc)}
+.seat6 .bswitch button:focus-visible{outline:2px solid var(--bc);outline-offset:2px}
+.seat6 .bswitch em{font-style:normal;font-family:var(--mono);font-size:11px;opacity:.65}
 .seat6 .bwho{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.09em;
   text-transform:uppercase;color:var(--faint);font-weight:600;margin-top:1px}
 .seat6 .belse{padding:8px 11px;font-size:12px;color:var(--faint);background:#fbfcfd;
@@ -20389,20 +20393,32 @@ function surfaceHTML(rs, act){
     : mapPageHTML(rs, act);
 }
 function viewRowHTML(rs){
+  /* HIS CALL, 29 Dec. Two things here.
+
+     "All of Lebanon" is gone. It had no handler at all — nothing in the
+     click listener ever read .alleb — so it was a dead button, and
+     removing it costs nothing that worked.
+
+     Internal/External drops to a row of its own under Map/Board/List,
+     and stops looking like the chain's own toggle on the dashboard.
+     That one (.cseg) is a grey segmented box that fills navy; this one
+     is two pills carrying the chains' OWN colours — the blue and the
+     purple already used for the rail's left edges, the map legend and
+     the step circles. So the colour is not decoration: it is the same
+     colour that means the same thing everywhere else in the seat. */
   return '<div class="vrow">' +
     [['map', 'Map'], ['board', 'Board'], ['list', 'List']].map(function(v){
       return '<button type="button" class="vt' + (VIEW === v[0] ? ' on' : '') +
         '" data-s6view="' + v[0] + '">' + v[1] + '</button>'; }).join('') +
-    (VIEW === 'board' ? '<span class="bswitch">' +
+    '</div>' +
+    (VIEW === 'board' ? '<div class="brow"><span class="bswitch">' +
       ['internal', 'external'].map(function(c){
         var n = colRows2(BOARDC[c], rs);
-        return '<button type="button" class="' + (BCHAIN === c ? 'on' : '') +
-          '" data-s6bchain="' + c + '">' + esc(BOARDC[c].n) +
-          '<em>' + n + '</em></button>'; }).join('') + '</span>' +
-      '<span style="font-size:11px;color:var(--faint);margin-left:4px">' +
-        esc(BOARDC[BCHAIN].w) + '</span>' : '') +
-    '<span class="sp"></span>' +
-    '<button type="button" class="alleb">All of Lebanon →</button></div>';
+        return '<button type="button" style="--bc:var(--' + c + ')" class="' +
+          (BCHAIN === c ? 'on' : '') + '" data-s6bchain="' + c + '">' +
+          esc(BOARDC[c].n) + '<em>' + n + '</em></button>'; }).join('') +
+      '</span><span class="bnote2">' + esc(BOARDC[BCHAIN].w) +
+      '</span></div>' : '');
 }
 function colRows2(ch, rs){
   var seen = {};
