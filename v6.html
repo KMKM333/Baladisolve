@@ -815,6 +815,29 @@ a.qthumb:hover{outline:2px solid var(--accent);outline-offset:1px}
 /* The council's own rate card, at the top of the templates page.
    Built on .prov's expandable idiom — same summary, same "More info +"
    affordance — so it reads as part of the site, not bolted on. */
+/* "How a template works" — deliberately NOT a card grid. The card grid
+   on this page is for links; this is an explanation, so it is a numbered
+   list that opens instead, and the two can no longer be confused. */
+.tplhow{list-style:none;margin:0 0 30px;padding:0;border:1px solid var(--line);
+  border-radius:12px;background:var(--card);overflow:hidden}
+.tplhow > li + li{border-top:1px solid var(--line2)}
+.tplhow summary{display:flex;align-items:center;gap:13px;padding:12px 16px;
+  cursor:pointer;list-style:none}
+.tplhow summary::-webkit-details-marker{display:none}
+.tplhow summary i{flex:0 0 auto;width:23px;height:23px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-style:normal;
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  background:var(--accent-soft);color:var(--accent)}
+.tplhow summary b{font-size:14.5px;font-weight:700}
+.tplhow summary::after{content:'+';margin-left:auto;flex:0 0 auto;
+  font-family:var(--mono);font-size:15px;font-weight:600;color:var(--faint);
+  line-height:1}
+.tplhow details[open] summary::after{content:'\2212'}
+.tplhow summary:hover b{color:var(--accent)}
+.tplhow details[open] summary i{background:var(--accent);color:#fff}
+.tplhow p{margin:0;padding:0 16px 15px 52px;font-size:13.5px;color:var(--dim);
+  line-height:1.65}
+@media (max-width:620px){ .tplhow p{padding-left:16px} }
 .cown{border:1px solid var(--line);border-radius:12px;background:var(--card);
   margin-bottom:18px;overflow:hidden}
 .cown > summary{display:flex;align-items:center;gap:14px;padding:15px 18px;
@@ -20220,14 +20243,26 @@ VIEWS.templates = function(parts){
       /* HIS PLACEMENT, 29 Dec: between the figures and the groups. The six
          are TPLGUIDE, the same list the council's own Templates page reads,
          so the public explanation and the staff one cannot drift. */
-      '<h2 class="h2" style="margin-bottom:16px">How a template works</h2>' +
-      '<div class="grid g3" style="margin-bottom:30px">' +
+      /* HIS CALL, 29 Dec: these were .card in a .grid, THE SAME BOX as
+         "Most reported projects" directly below — but those cards are
+         links and these are an explanation, so the page taught the
+         reader that a box of this shape is clickable and then gave them
+         six that were not.
+
+         Now a numbered list that opens, which is a different shape and
+         an honestly numbered one: a template really does work in this
+         order, so the numbers carry information rather than decoration.
+         Shut by default, so the six lines read as a contents page. */
+      '<h2 class="h2" style="margin-bottom:7px">How a template works</h2>' +
+      '<p class="sub" style="margin-bottom:14px">Six parts, in the order ' +
+        'they happen. Open any one to see what it means.</p>' +
+      '<ol class="tplhow">' +
         TPLGUIDE.map(function(g, i){
-          return '<div class="card"><div class="kick">Step ' + (i + 1) + '</div>' +
-            '<div class="h3">' + esc(g[0]) + '</div>' +
-            '<p class="sub" style="margin-top:7px">' + g[1] + '</p></div>';
+          return '<li><details><summary>' +
+            '<i>' + (i + 1) + '</i><b>' + esc(g[0]) + '</b></summary>' +
+            '<p>' + g[1] + '</p></details></li>';
         }).join('') +
-      '</div>' +
+      '</ol>' +
       /* HIS WORDING, 29 Dec. The kicker and the sub-line both said the same
          thing the card's own "N requests" already says, so both are gone. */
       '<h2 class="h2" style="margin-bottom:16px">Most reported projects</h2>' +
