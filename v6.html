@@ -5034,11 +5034,22 @@ button.cn:hover{border-color:var(--accent)}
 /* ---- Map page: map on top, list under it, hover-linked ---- */
 .seat6 .mapwrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;
   margin-bottom:10px}
-.seat6 .map{position:relative;background:linear-gradient(#f6f9fb,#eef3f7);
-  height:clamp(340px,40vw,520px)}
-.seat6 .map svg{position:absolute;inset:0;width:100%;height:100%}
-.seat6 .map circle{cursor:pointer;transition:r .12s}
-.seat6 .map circle.lit{stroke:var(--ink);stroke-width:3}
+/* Leaflet paints its own tiles into this box, so the old painted-on sky
+   gradient would show through only while they load. */
+/* `isolation` keeps Leaflet's own pane stack (tiles 200, markers 600,
+   popups 700) inside this box instead of letting it fight the page.
+   Flattening the panes to z-index:auto, which was the first attempt,
+   let the tile pane paint OVER all 29 pins: they were in the document,
+   in view, fully opaque, and invisible. */
+.seat6 .map{position:relative;background:#eef3f7;
+  height:clamp(340px,40vw,520px);isolation:isolate}
+.seat6 .mapoff{margin:0;padding:22px;font-size:13px;color:var(--dim)}
+/* The stand-in's three rules, deleted. The first was the bug: Leaflet's
+   overlay SVG sits inside a pane div of zero size, so "width:100%" sized
+   it to 100% OF ZERO. All 29 pins were in the document, in view and fully
+   opaque, inside a 0x0 canvas. Sizing Leaflet's own elements from CSS is
+   the mistake; it sets them itself from the map's measured box. */
+.seat6 .map .leaflet-interactive{cursor:pointer}
 .seat6 .maplab{position:absolute;left:10px;top:9px;font-family:var(--mono);font-size:9px;
   letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
   background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;
@@ -5190,9 +5201,13 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .big.z{color:var(--faint)}
 .seat6 .dbxw{margin:8px 0 0;font-size:11px;color:var(--faint);line-height:1.45}
 .seat6 .pie{display:flex;gap:12px;align-items:center}
-.seat6 .pie.col{flex-direction:column;gap:9px;align-items:stretch}
-.seat6 .pie.col svg{align-self:center;flex:none}
-.seat6 .pie.col .plegend{width:100%;align-content:start}
+/* HIS MARK-UP, 29 Dec: the donut belongs in the left half of the box and
+   the colour key in the right half. It was a small centred donut with the
+   key stacked underneath, which left the whole left side of a double-width
+   box empty and squeezed the key into eight short rows. */
+.seat6 .pie.col{flex-direction:row;gap:22px;align-items:center}
+.seat6 .pie.col svg{flex:none;align-self:center}
+.seat6 .pie.col .plegend{flex:1;min-width:0;align-content:center}
 /* his split: records on the left, numbers on the right */
 /* The gutter between Lists and Stats has to sit on the SAME x as the
    gutter between the map and the register above it, or the page reads as
@@ -5216,11 +5231,11 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .pair>*{height:100%}
 @media (max-width:1150px){ .dsplit{grid-template-columns:1fr} }
 .seat6 .pie svg{flex:none}
-.seat6 .plegend{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:1px 10px}
-.seat6 .plegend span{display:flex;align-items:center;gap:5px;font-size:10.5px;
+.seat6 .plegend{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.seat6 .plegend span{display:flex;align-items:center;gap:6px;font-size:12px;
   color:var(--dim);min-width:0}
-.seat6 .plegend i{width:8px;height:8px;border-radius:2px;flex:none}
-.seat6 .plegend b{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--faint)}
+.seat6 .plegend i{width:9px;height:9px;border-radius:2px;flex:none}
+.seat6 .plegend b{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
 .seat6 .plegend span.z{opacity:.45}
 .seat6 .plegend em{font-style:normal;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap}
@@ -20054,13 +20069,11 @@ function mapPageHTML(rs, act){
   var byB = PICK === 'bundles' || PICK === 'tools', bk = {}, bn = 0;
   if(byB) rs.forEach(function(r){
     if(r.b && bk[r.b] == null) bk[r.b] = bn++; });
-  var pins = rs.map(function(r){
-    var a = (r.i * 2654435761) % 1000 / 1000, b = (r.i * 40503) % 997 / 997;
-    var col = (byB && r.b != null && bk[r.b] != null)
-      ? BCOL[bk[r.b] % BCOL.length] : (byB ? '#cbd5e1' : MAPC[gOf(r)]);
-    return '<circle data-s6lid="' + r.i + '" cx="' + (7 + a * 86).toFixed(2) +
-      '%" cy="' + (10 + b * 78).toFixed(2) + '%" r="6" fill="' + col +
-      '" fill-opacity=".85" stroke="#fff" stroke-width="1.6"></circle>'; }).join('');
+  /* The pin colours, worked out here and drawn by buildS6Map on the real
+     map after the page is in the document. */
+  S6PINS = rs.map(function(r){
+    return { id:r.i, c:(byB && r.b != null && bk[r.b] != null)
+      ? BCOL[bk[r.b] % BCOL.length] : (byB ? '#cbd5e1' : MAPC[gOf(r)]) }; });
   var seen = {}; rs.forEach(function(r){ seen[gOf(r)] = 1; });
   var key = byB
     ? Object.keys(bk).map(function(b){
@@ -20073,12 +20086,76 @@ function mapPageHTML(rs, act){
         return '<span' + (seen[k] ? '' : ' style="opacity:.4"') +
           '><i style="background:' + MAPC[k] + '"></i>' + esc(MAPN[k]) +
           '</span>'; }).join('');
-  return '<div class="mapwrap"><div class="map"><svg>' + pins + '</svg>' +
-      '<span class="maplab">Stand-in map \u00b7 ' + rs.length + ' pins</span></div>' +
+  return '<div class="mapwrap"><div class="map" id="s6map"></div>' +
     '<div class="mapkey">' + key +
       '<span style="margin-left:auto">Hover a pin to light its row, and a row ' +
         'to light its pin.</span></div></div>' +
     '<div class="mlist">' + listHTML(rs, act) + '</div>';
+}
+/* ---- THE REAL MAP ------------------------------------------------
+   It was a scatter of circles at positions hashed from the request id:
+   a picture of a map, with every pin in the wrong place. v6 already
+   carries Leaflet, the tile layer the project settled on, and
+   projLatLon(), so the seat uses those rather than keeping a drawing.
+
+   projLatLon scatters a coordinate-less request onto its governorate
+   FROM ITS INDEX IN THE WHOLE POOL, so the index must come from pool()
+   and never from the filtered rows — filtering first moves those pins
+   every time a chip is pressed. Same rule buildSeatMap follows. */
+var S6PINS = [], S6MAP = null, S6LAYER = null, S6MK = {};
+function buildS6Map(){
+  var host = document.getElementById('s6map');
+  if(!host) return;
+  if(!window.L){
+    host.innerHTML = '<p class="mapoff">The map library did not load, so ' +
+      'the pins cannot be drawn. The list below is the same work.</p>';
+    return;
+  }
+  if(S6MAP){ try { S6MAP.remove(); } catch(e){} S6MAP = null; }
+  S6MK = {};
+  S6MAP = L.map('s6map', { scrollWheelZoom:false }).setView(LB, 8);
+  L.tileLayer(TILE_URL, TILE_OPTS).addTo(S6MAP);
+  S6LAYER = L.layerGroup().addTo(S6MAP);
+  var all = pool(), at = {}, pts = 0, bounds = [];
+  all.forEach(function(p, i){ at[p.id] = i; });
+  S6PINS.forEach(function(pin){
+    var i = at[pin.id];
+    if(i == null) return;
+    var p = all[i], ll = projLatLon(p, i);
+    if(!ll) return;
+    bounds.push(ll); pts++;
+    var m = L.circleMarker(ll, { radius:7, color:'#fff', weight:2,
+      fillColor:pin.c, fillOpacity:.95 });
+    S6MK[pin.id] = m;
+    /* Both ends of the hover link, same as the list rows. */
+    m.on('mouseover', function(){ s6Light(pin.id, true); });
+    m.on('mouseout',  function(){ s6Light(pin.id, false); });
+    var pr = projPrice(p), img = imgOf(p, 320);
+    m.bindPopup('<div class="pop">' +
+      (img ? '<img src="' + esc(img) + '" alt="">' : '') +
+      '<a class="popt" href="#/work/' + p.id + '">' +
+        esc(p.t || '(untitled report)') + '</a>' +
+      '<span>' + esc(p.loc || '') + ' \u00b7 ' + esc(tyLabel(p)) + '<br>' +
+      (pr && pr.v ? money(pr.v) : 'No template fits \u2014 not priced') +
+      '</span><a class="btn" href="#/work/' + p.id + '">Open the file</a></div>');
+    m.addTo(S6LAYER);
+  });
+  if(bounds.length){
+    try { S6MAP.fitBounds(L.latLngBounds(bounds).pad(.25), { maxZoom:14 }); }
+    catch(e){ S6MAP.setView(bounds[0], 13); }
+  }
+  /* The map is built into a container the browser has only just laid out,
+     so Leaflet measures it as zero and paints one tile in the corner. */
+  setTimeout(function(){ try { S6MAP.invalidateSize(); } catch(e){} }, 60);
+  if(pts !== S6PINS.length && window.console)
+    console.warn('seat map: ' + (S6PINS.length - pts) + ' of ' +
+      S6PINS.length + ' rows have no position');
+}
+/* A pin lights from a row as well, so the marker has to be reachable by id. */
+function s6Light(id, on){
+  var m = S6MK[id];
+  if(m) m.setStyle({ radius:on ? 11 : 7, color:on ? '#0b0f19' : '#fff',
+    weight:on ? 3 : 2 });
 }
 /* His change: the board is a CHAIN, not four piles. One toggle picks
    which chain — the council's own steps, or the ones somebody outside
@@ -20270,7 +20347,9 @@ function dashPieHTML(hero){
   var zero = keys.filter(function(k){ return !by[k]; }).length;
   var priced = rs.filter(function(r){ return r.v; });
   var worth = priced.reduce(function(s, r){ return s + r.v; }, 0);
-  var R = hero ? 168 : 124;
+  /* Bigger, his word. The viewBox is fixed at 124, so this is the drawn
+     size only — the geometry above does not change. */
+  var R = hero ? 236 : 124;
   return '<section class="dbx' + (hero ? ' hero' : '') + '">' +
     '<p class="dbxk">Your whole register \u00b7 ' + rs.length + ' requests, ' +
       'by field</p><div class="pie' + (hero ? ' col' : '') + '">' +
@@ -20521,9 +20600,9 @@ function dashHTML(){
       /* This line used to say the opposite \u2014 "they overlap, and they
          never add up to the register" \u2014 which was true of the eleven
          cards and is exactly what the bands were drawn to fix. */
-      ? '<div class="hint">Six places, in three bands. A request has ' +
-          '<b>one</b> place, so the bands add up to your register. The three ' +
-          'tools below cut across all of them and are counted apart.</div>' +
+      ? '<div class="hint">Three tools first — ways of working a pile, ' +
+          'counted apart. Then six places in three bands: a request has ' +
+          '<b>one</b> place, so the bands add up to your register.</div>' +
         featCardsHTML()
       : dashDataHTML()) + '</div>';
 }
@@ -20597,11 +20676,15 @@ function featCardsHTML(){
       '<i>' + esc(bd.w) + '</i><em>' + tot + '</em></div>' +
       cardGrid(cards, per);
   }).join('');
-  return out +
-    '<div class="fam"><b>Tools</b><i>Ways of working a pile. Not places a ' +
-      'request stands — they cut across every band above.</i>' +
+  /* HIS CALL, 29 Dec: tools at the top. They are the ways of working a
+     pile — bundle it, take what is in season, take what is urgent — so
+     they are what you reach for before you start, not a footnote after
+     three bands of places. "below" in their own line had to go with them. */
+  return '<div class="fam"><b>Tools</b><i>Ways of working a pile. Not places a ' +
+      'request stands — they cut across the three bands under them.</i>' +
       '<em>' + STOOL.length + '</em></div>' +
     cardGrid(STOOL.map(featBy).filter(Boolean)) +
+    out +
     '<p class="olap">The three bands are exclusive and add up to the ' +
       'register: ' + SBAND.map(function(bd){ return esc(bd.n) + ' ' +
         bd.of.reduce(function(t, k){ return t + per[k].length; }, 0); })
@@ -20691,6 +20774,9 @@ function go(){
     '<div class="main">' + pageHTML() + '</div></div>';
   [].slice.call(host.querySelectorAll('[data-s6scope]')).forEach(function(b){
     b.classList.toggle('on', b.getAttribute('data-s6scope') === SCOPE); });
+  /* The map only exists after the page is in the document, and go() runs
+     on every rail click, so it is rebuilt here rather than once at load. */
+  if(document.getElementById('s6map')) buildS6Map();
   if(sumTop() !== rows().length)
     console.error('SEAT TREE DOES NOT CLOSE: ' + sumTop() + ' vs ' + rows().length);
 }
@@ -20715,6 +20801,7 @@ function focusPage(){
    lights BOTH ends from either end: that is the whole point of merging
    the map and the list into one page. */
 function light(id, on){
+  s6Light(id, on);
   [].slice.call(document.querySelectorAll('[data-s6lid="' + id + '"]'))
     .forEach(function(e){ e.classList.toggle('lit', on);
       if(e.tagName.toLowerCase() !== 'circle') return;
