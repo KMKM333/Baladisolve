@@ -8229,7 +8229,7 @@ function caroCardHTML(p, i){
 }
 /* How the figure was arrived at, in the words the rest of the app uses. */
 var CARO_PKIND = { est:'Measured on site', scoped:'Measured on site',
-  forecast:'Forecast from the template', goal:'Set by the council',
+  forecast:'Template price', goal:'Set by the council',
   none:'No figure yet' };
 /* The homepage carousel's facts grid and cast list, pulled out so the
    request's own page shows the same six boxes and the same four names
@@ -12479,7 +12479,7 @@ function featureCards(rk, d){
       w:'The template cannot put a figure on these from a photograph. An ' +
         'engineer has to look before anything can be costed.',
       empty:'Nothing here needs an engineer before it can be priced.' },
-    { k:'forecast', n:'Priced from a forecast', list:fcast, tab:null,
+    { k:'forecast', n:'Template price', list:fcast, tab:null,
       v:fcast.length, u:'carry a guess',
       s:'Taken from a typical job on the same template',
       w:'A bracket so the queue can be ordered and planned. It is not a ' +
@@ -12494,10 +12494,10 @@ function featureCards(rk, d){
       empty:'Every request here is work you can price and build.' },
     { k:'noprice', n:'No figure at all', list:noprice, tab:null,
       v:noprice.length, u:'carry no price',
-      s:'Not even a forecast \u2014 the template cannot reach them',
+      s:'Not even a template price \u2014 no template reaches them',
       w:'Nothing can be funded, bid for or planned against a request with no ' +
         'number on it. These are the ones holding the register up.',
-      empty:'Every request here carries at least a forecast.' },
+      empty:'Every request here carries at least a template price.' },
     { k:'ceiling', n:'Over the invoice limit', list:ceiling, tab:null,
       v:ceiling.length, u:'major works',
       s:'A verifier signs these, and the law sets how they are bought',
@@ -12685,7 +12685,7 @@ function dashQueueHTML(rk, d, key){
       return '<div class="qeq">' + (tab.row || dashRow)(x, tab.act, null) + '</div>';
     }).join('');
 }
-var PKIND = { goal:'certified price', est:'agreed price', forecast:'forecast', none:'no price yet' };
+var PKIND = { goal:'certified price', est:'agreed price', forecast:'template price', none:'no price yet' };
 /* A forecast is a band, not a figure. Printing its middle value alone made a
    guess look like a quotation \u2014 $498 reads as measured, $277\u2013$884 reads as
    what it is. The middle is still what sums and charts use; this only
@@ -12985,7 +12985,7 @@ function sizePickHTML(p, pr){
 var PBADGE = {
   goal:     ['Measured',  'Costed against this job, and certified.'],
   est:      ['Estimated', 'Agreed with whoever will do the work.'],
-  forecast: ['Forecast',  'Our arithmetic from the template, not a quotation.'],
+  forecast: ['Template',  'Our arithmetic from the template, not a quotation.'],
   none:     ['',          '']
 };
 function priceBadge(pr){
@@ -14490,7 +14490,7 @@ function netLead(bk, id){
       recAssoc([
         ['Requests filed', f.list.length, 'in this town'],
         ['Money on the record', f.money ? usd(f.money) : 0,
-          f.soft ? num(f.soft) + ' of them forecast' : 'published goals'],
+          f.soft ? num(f.soft) + ' of them a template price' : 'published goals'],
         ['Certified by them', f.cert, f.list.length && !f.cert ? 'nothing signed yet' : ''],
         ['Verified outcomes', f.done, ''],
         ['Open bundles', f.bundles, f.bundles ? 'cheaper done together' : ''],
@@ -14615,7 +14615,7 @@ function colMoney(col){
   var soft = (kinds.forecast || 0) + (kinds.est || 0);
   var label = !soft ? 'funding goals'
     : soft === col.length ? 'forecast'
-    : 'goals and forecast';
+    : 'goals and template prices';
   return '<div class="bcf"><b>' + usd(Math.round(sum)) + '</b><span>' + label + '</span></div>';
 }
 /* Step 8. Once a council has agreed a group it is one piece of work, so the
@@ -15409,7 +15409,7 @@ function vcheckHTML(p){
             '<button type="button" data-vcband="hi">High</button>' +
           '</div>'
         : '')
-    : '<p class="vc-nop">No price and no template to forecast from, so the schedule ' +
+    : '<p class="vc-nop">No price and no template to price from, so the schedule ' +
       'can only be shown as percentages.</p>';
   var tot = rel.reduce(function(a, r){ return a + r[0]; }, 0) || 100;
   /* Share the money out slice by slice and give the last one the remainder,
@@ -15527,7 +15527,7 @@ function vcheckHTML(p){
     '<div class="vc-right">' + toggle + '</div>' +
     '</div>' +
     (PRICE.kind === 'forecast'
-      ? '<p class="vc-estnote"><b>Forecast, not a price.</b> Nobody has costed this request, ' +
+      ? '<p class="vc-estnote"><b>A template price, not a price.</b> Nobody has costed this request, ' +
         'so the figures are what this template says a typical job comes to \u2014 ' +
         esc(PRICE.est.note || '') + '. Band ' + usd(PRICE.est.low) + ' to ' +
         usd(PRICE.est.high) + '. A verifier\u2019s bracket replaces it.</p>'
@@ -15941,7 +15941,7 @@ function phaseBody(x, i, n, ph){
     : '<p class="phcost">' + (x.cost ? money(x.cost) : x.pc + '%') + '</p>' +
       '<p class="phnote">' + x.pc + '% of the ' +
         (!ph.total ? 'price, once the council sets one'
-         : ph.firm ? 'certified price' : 'template forecast') +
+         : ph.firm ? 'certified price' : 'template price') +
         '. Phase ' + (i + 1) + ' of ' + n + '. Nothing is released until a verifier has ' +
         'signed this phase off.</p>';
   return '<div class="phgrid">' +
@@ -15961,7 +15961,7 @@ function phasesHTML(p){
         ' phases, excluding VAT</span>'
     : '<b>' + (ph.total ? money(ph.total) : '\u2014') + '</b><span>' + num(list.length) +
         ' phases \u00b7 ' + (!ph.total ? 'not priced yet'
-          : ph.firm ? 'the certified price' : 'a template forecast') + '</span>';
+          : ph.firm ? 'the certified price' : 'a template price') + '</span>';
   return '<div class="phases">' +
       '<div class="ph-head">' +
         '<div><div class="kick">Delivered in phases</div>' +
@@ -16924,7 +16924,7 @@ function workPriceHTML(p){
   var big = priceCell(pr), isRange = big.indexOf('\u2013') > 0;
   return '<div class="wprice">' +
     '<div class="kick">' + (firm ? 'Price'
-      : pr && pr.v ? 'Forecast, not a price' : 'No price yet') + '</div>' +
+      : pr && pr.v ? 'Template price, not a price' : 'No price yet') + '</div>' +
     '<div class="wp-big">' + big + priceBadge(pr) + '</div>' +
     /* The big figure is now the band itself on a forecast, so repeating it
        underneath said the same thing twice. */
@@ -16937,7 +16937,7 @@ function workPriceHTML(p){
     '<span class="wp-pill ' + (firm ? 'ok' : 'fore') + '">' +
       (p.certSt === 'certified' && firm ? 'Certified by the council'
         : p.certSt === 'certified' ? 'Scope certified \u2014 no figure on it yet'
-        : firm ? 'Priced' : 'Template forecast, not a price') + '</span>' +
+        : firm ? 'Priced' : 'Template price, not a price') + '</span>' +
     (mv ? '<button class="btn" type="button" data-act="' + mv[3] + '">' + esc(mv[2]) +
       '</button>' : '<button class="btn gh" type="button" disabled>Nothing for you here' +
       '</button>') +
@@ -17071,7 +17071,7 @@ function recAboutHTML(p){
   add('Template', t ? esc(t.t) : 'None fits');
   add('Work shape', t ? esc(t.shape) : '');
   add('Price', pr && pr.v ? money(pr.v) : '',
-    pr && !pr.firm ? 'forecast, not a price' : '');
+    pr && !pr.firm ? 'template price, not a price' : '');
   add('Bracket', pr && pr.est && pr.est.low
     ? money(pr.est.low) + ' \u2013 ' + money(pr.est.high) : '');
   add('Who does the work', routeOf(p) ? esc(ROUTE[routeOf(p)].n) : 'Not decided');
@@ -18604,7 +18604,7 @@ document.addEventListener('click', function(ev){
     if(sizeOf(spp) !== sp[1]){
       setSize(spid, sp[1]);
       logAuto(spp, 'Marked ' + sizeLabel(sp[1]).toLowerCase() +
-        ' \u2014 the forecast moved to ' + priceCell(projPrice(spp)));
+        ' \u2014 the template price moved to ' + priceCell(projPrice(spp)));
     }
     route();
     return;
@@ -19663,7 +19663,7 @@ var FEATS = [
    why:'One row. Nothing to see on a map.',
    
    f:function(r){ return !!r.np; },
-   w:'Not even a forecast \u2014 no template fits well enough.' }
+   w:'Not even a template price \u2014 no template fits well enough.' }
 ];
 function featRows(f){ return rows().filter(f.f); }
 var SITES = BUNDLE_SITES;
