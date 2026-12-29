@@ -815,6 +815,22 @@ a.qthumb:hover{outline:2px solid var(--accent);outline-offset:1px}
 /* The council's own rate card, at the top of the templates page.
    Built on .prov's expandable idiom — same summary, same "More info +"
    affordance — so it reads as part of the site, not bolted on. */
+/* The two figures at the top of the templates page. Two of them, so
+   they are centred and sized up rather than left as two narrow boxes in
+   a four-wide grid. Sizes are a step up from .stat, not a new scale. */
+.tplstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;max-width:660px;margin:30px auto 0}
+.tplstat{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:24px 18px 22px;text-align:center}
+.tplstat .v{font-size:44px;font-weight:800;letter-spacing:-.035em;line-height:1;
+  font-variant-numeric:tabular-nums}
+.tplstat .l{font-size:15px;font-weight:700;margin-top:9px}
+.tplstat .n{font-size:12.5px;color:var(--faint);margin-top:4px}
+@media (max-width:560px){
+  .tplstats{grid-template-columns:1fr;gap:11px}
+  .tplstat{padding:18px 16px}
+  .tplstat .v{font-size:36px}
+}
 /* "How a template works" — deliberately NOT a card grid. The card grid
    on this page is for links; this is an explanation, so it is a numbered
    list that opens instead, and the two can no longer be confused. */
@@ -846,18 +862,38 @@ a.qthumb:hover{outline:2px solid var(--accent);outline-offset:1px}
 @media (max-width:620px){ .tplhow p{padding-left:16px} }
 .cown{border:1px solid var(--line);border-radius:12px;background:var(--card);
   margin-bottom:18px;overflow:hidden}
-.cown > summary{display:flex;align-items:center;gap:14px;padding:15px 18px;
-  cursor:pointer;list-style:none}
+.cown > summary{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:16px 30px;padding:20px 22px;cursor:pointer;list-style:none;align-items:center}
 .cown > summary::-webkit-details-marker{display:none}
-.cown > summary::after{content:'See the figures +';margin-left:auto;flex:0 0 auto;
-  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;
-  text-transform:uppercase;color:var(--accent)}
-.cown[open] > summary::after{content:'Close \2212'}
 .cown[open] > summary{border-bottom:1px solid var(--line)}
 .cown > summary:hover b{color:var(--accent)}
-.cown > summary b{display:block;font-size:15px}
-.cown > summary em{display:block;margin-top:3px;font-size:13px;color:var(--dim);
-  font-style:normal;line-height:1.5}
+.cown-h b{display:block;font-size:19px;font-weight:800;letter-spacing:-.015em}
+.cown-h em{display:block;margin-top:5px;font-size:13.5px;color:var(--dim);
+  font-style:normal;line-height:1.55;max-width:56ch}
+.cown-h .kick{margin-bottom:7px}
+/* The finding, visible without opening: three turn-outs, ours against theirs. */
+.cown-pk{font-size:12.5px;min-width:252px}
+.cown-pk > div{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px;
+  gap:8px;padding:5px 0;border-top:1px solid var(--line2);align-items:baseline}
+.cown-pkh{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px;gap:8px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--faint);padding-bottom:4px}
+.cown-pk b{font-weight:400;color:var(--dim);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.cown-pk .own,.cown-pkh .own{text-align:right;font-weight:700;color:var(--ok);
+  font-variant-numeric:tabular-nums}
+.cown-pk .buy,.cown-pkh .buy{text-align:right;color:var(--faint);
+  font-variant-numeric:tabular-nums}
+.cown-pkh .own,.cown-pkh .buy{font-weight:600}
+.cown-cta{grid-column:1/-1;display:flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent);padding-top:3px}
+.cown-cta::before{content:'See all six, and what is not priced +'}
+.cown[open] .cown-cta::before{content:'Close \2212'}
+@media (max-width:760px){
+  .cown > summary{grid-template-columns:1fr;padding:17px 16px}
+  .cown-pk{min-width:0}
+}
 .cown-b{padding:17px 18px 19px}
 .cown-t{width:100%;border-collapse:collapse;font-size:13px}
 .cown-t th{text-align:left;padding:0 10px 8px 0;font-family:var(--mono);font-size:10px;
@@ -10399,12 +10435,27 @@ function cRateHTML(){
       '<td class="n">$' + t[3] + '</td></tr>';
   }).join('');
 
+  /* HIS CALL, 29 Dec: bigger. Shut, it was a thin strip with a heading
+     and one line, which gave no reason to open it. Now the shut state
+     carries the finding itself — the three turn-outs and the gap — so
+     the box is worth its room whether or not anybody clicks it. */
+  var peek = CRATE.turnouts.slice(0, 3).map(function(t){
+    return '<div><b>' + esc(t[0]) + '</b>' +
+      '<span class="own">$' + Math.round(t[1] * day + t[2]) + '</span>' +
+      '<span class="buy">$' + t[3] + '</span></div>';
+  }).join('');
+
   return '<details class="cown"><summary>' +
-      /* HIS NAME, 29 Dec. "What it costs the council to do it itself"
-         described the box; this names it, so it can be referred to. */
-      '<span><b>Municipality Rate Card</b>' +
-      '<em>Every price on this page is what a contractor charges. ' +
-        'This is what your own crew costs.</em></span>' +
+      '<div class="cown-h">' +
+        '<div class="kick">The council\u2019s own costs</div>' +
+        '<b>Municipality Rate Card</b>' +
+        '<em>Every price on this page is what a contractor charges. ' +
+          'This is what your own crew costs.</em>' +
+      '</div>' +
+      '<div class="cown-pk"><div class="cown-pkh">' +
+        '<span></span><span class="own">Costs you</span>' +
+        '<span class="buy">To buy in</span></div>' + peek + '</div>' +
+      '<span class="cown-cta"></span>' +
     '</summary><div class="cown-b">' +
 
     '<table class="cown-t"><thead><tr>' +
@@ -20223,18 +20274,30 @@ VIEWS.templates = function(parts){
         '<span class="btn">Open the review \u2192</span>' +
         '<span class="tc-priv">Private \u00b7 opens in a new tab</span></a>' +
       '</div>' +
-      '<div class="stats" style="grid-template-columns:repeat(4,1fr);margin-top:26px">' +
-        '<div class="stat"><div class="v">' + num(TPL.length) + '</div><div class="l">Templates</div>' +
+      /* HIS CALL, 29 Dec: four stats down to two, and both about the
+         TEMPLATES THEMSELVES — how many there are, and how many steps
+         they hold between them. The two that went:
+
+           "Requests under roads & traffic" said the same thing as Most
+           reported projects further down the page, which is the whole
+           point of that row. The top of the page is now about the
+           templates; the bottom row is about how often each is reported.
+
+           "Still to confirm" is still on the page — the draft banner
+           immediately below already gives the same figure in a sentence
+           that explains it, which a bare number never did.
+
+         Two of them, so they are centred and given real size rather than
+         left as two quarter-width boxes with half a row of air beside. */
+      '<div class="tplstats">' +
+        '<div class="tplstat"><div class="v">' + num(TPL.length) + '</div>' +
+          '<div class="l">Templates</div>' +
           /* Counted, not typed. It read "8 expert types, 10 each", which
              stopped being true the moment the ninth group arrived. */
-          '<div class="n">' + num(gcount) + ' groups</div></div>' +
-        '<div class="stat"><div class="v">' + num(ms) + '</div><div class="l">Milestones</div>' +
-          '<div class="n">Each with a pass mark</div></div>' +
-        '<div class="stat"><div class="v">' + num(prev[ranked[0][0]]) + '</div>' +
-          '<div class="l">Requests under ' + esc(ranked[0][1].toLowerCase()) + '</div>' +
-          '<div class="n">Most reported here</div></div>' +
-        '<div class="stat"><div class="v">' + num(tc) + '</div><div class="l">Still to confirm</div>' +
-          '<div class="n">Marked, not hidden</div></div>' +
+          '<div class="n">across ' + num(gcount) + ' groups</div></div>' +
+        '<div class="tplstat"><div class="v">' + num(ms) + '</div>' +
+          '<div class="l">Milestones</div>' +
+          '<div class="n">each with a pass mark</div></div>' +
       '</div>' +
     '</div></section>' +
 
