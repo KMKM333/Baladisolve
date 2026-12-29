@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six ways to draw the four</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Tokens copied out of v6.html, not eyeballed. */
+:root{
+  --paper:#f6f7f9; --card:#ffffff; --ink:#0b0f19; --dim:#4b5566; --faint:#8b95a3;
+  --line:#e2e6ec; --line2:#eef1f5;
+  --accent:#0369A1; --accent-soft:rgba(3,105,161,.08);
+  --ok:#16A34A; --warn:#D97706; --warn-soft:rgba(217,119,6,.08);
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --wrap:1330px;
+}
+@media (prefers-color-scheme:dark){ :root{
+  --paper:#0d1117; --card:#161d27; --ink:#e7edf5; --dim:#9aa8ba; --faint:#6c7a8c;
+  --line:#242e3b; --line2:#1c242f;
+  --accent:#6AA5FF; --accent-soft:rgba(106,165,255,.14);
+  --ok:#4ED08A; --warn:#EBA23C; --warn-soft:rgba(235,162,60,.14);
+} }
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'Atkinson Hyperlegible Next','Public Sans',system-ui,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.h1{font-size:clamp(26px,3.4vw,38px);font-weight:800;margin:0;letter-spacing:-.015em}
+.h2{font-size:clamp(21px,2.6vw,27px);font-weight:800;margin:0;text-wrap:balance}
+.h3{font-size:17px;font-weight:700}
+.kick{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+.sub{color:var(--dim);font-size:14.5px;max-width:66ch;margin-top:7px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px}
+
+header.top{border-bottom:1px solid var(--line);background:var(--card);padding:30px 0 26px}
+.lede{color:var(--dim);font-size:16.5px;max-width:70ch;margin:12px 0 0}
+.warnbar{margin:18px 0 0;padding:11px 14px;border:1px solid var(--warn);
+  border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13.5px}
+.warnbar b{font-weight:800}
+.band{padding:36px 0 10px}
+.opt{margin:24px 0 0;border:1px solid var(--line);border-radius:14px;
+  background:var(--card);overflow:hidden}
+.opt > h4{margin:0;padding:13px 18px;border-bottom:1px solid var(--line);
+  display:flex;align-items:baseline;gap:12px;font-size:15px;font-weight:700}
+.opt > h4 i{font-style:normal;font-family:var(--mono);font-size:11px;font-weight:600;
+  letter-spacing:.1em;color:var(--accent)}
+.opt > h4 em{font-style:normal;margin-left:auto;font-size:12.5px;font-weight:400;
+  color:var(--faint);text-align:right;max-width:56ch}
+.opt > .in{padding:24px 18px 28px;background:var(--paper)}
+.live{background:var(--ok);color:#fff;font-family:var(--mono);font-size:9.5px;
+  font-weight:600;letter-spacing:.08em;padding:2px 6px;border-radius:4px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:980px){ .four{grid-template-columns:repeat(2,1fr)} }
+.four a{text-decoration:none;color:inherit;display:block}
+
+/* ---- 0. what is live now, for comparison ---- */
+.c0 a{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px}
+.c0 a:hover{border-color:var(--accent)}
+.c0 .k{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:10px}
+.c0 .h{font-size:17px;font-weight:700}
+.c0 .s{font-size:14.5px;color:var(--dim);margin-top:7px}
+
+/* ---- 1. the number leads ---- */
+.c1 a{background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:18px 18px 17px}
+.c1 a:hover{border-color:var(--accent)}
+.c1 .v{font-size:40px;font-weight:800;line-height:.95;letter-spacing:-.025em;
+  font-variant-numeric:tabular-nums}
+.c1 .v u{text-decoration:none;font-size:12px;font-weight:600;color:var(--faint);
+  margin-left:7px;letter-spacing:0}
+.c1 .h{font-size:16px;font-weight:700;margin-top:11px}
+.c1 .s{font-size:13px;color:var(--faint);margin-top:4px}
+
+/* ---- 2. no box at all, a rule on top ---- */
+.c2 a{padding:14px 0 0;border-top:3px solid var(--accent)}
+.c2 a:nth-child(2){border-top-color:#0E7490}
+.c2 a:nth-child(3){border-top-color:#15803D}
+.c2 a:nth-child(4){border-top-color:#B45309}
+.c2 .v{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--faint)}
+.c2 .h{font-size:19px;font-weight:700;margin-top:6px;letter-spacing:-.01em}
+.c2 a:hover .h{color:var(--accent)}
+.c2 .s{font-size:13px;color:var(--dim);margin-top:6px;line-height:1.5}
+
+/* ---- 3. tinted fill, no border ---- */
+.c3 a{border-radius:13px;padding:17px 18px;background:var(--accent-soft)}
+.c3 a:nth-child(2){background:rgba(14,116,144,.10)}
+.c3 a:nth-child(3){background:rgba(21,128,61,.10)}
+.c3 a:nth-child(4){background:rgba(180,83,9,.10)}
+.c3 a:hover{filter:brightness(.97)}
+.c3 .top{display:flex;align-items:baseline;gap:9px}
+.c3 .v{font-size:25px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.c3 .h{font-size:16px;font-weight:700}
+.c3 .s{font-size:13px;color:var(--dim);margin-top:9px}
+
+/* ---- 4. the card, plus a bar ---- */
+.c4 a{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px 18px}
+.c4 a:hover{border-color:var(--accent)}
+.c4 .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.c4 .h{font-size:16px;font-weight:700}
+.c4 .v{font-family:var(--mono);font-size:15px;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.c4 .bar{height:7px;border-radius:4px;background:var(--line2);margin:11px 0 10px;
+  overflow:hidden}
+.c4 .bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.c4 .s{font-size:13px;color:var(--faint)}
+
+/* ---- 5. two-tone, split ---- */
+.c5 a{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--card)}
+.c5 a:hover{border-color:var(--accent)}
+.c5 .cap{background:var(--accent);color:#fff;padding:13px 17px;display:flex;
+  align-items:baseline;gap:8px}
+.c5 a:nth-child(2) .cap{background:#0E7490}
+.c5 a:nth-child(3) .cap{background:#15803D}
+.c5 a:nth-child(4) .cap{background:#B45309}
+.c5 .v{font-size:24px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.c5 .cap u{text-decoration:none;font-size:11.5px;font-weight:600;opacity:.8}
+.c5 .bod{padding:14px 17px 16px}
+.c5 .h{font-size:16px;font-weight:700}
+.c5 .s{font-size:13px;color:var(--dim);margin-top:5px}
+
+/* ---- 6. the template leads, not the group ---- */
+.c6 a{background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:17px 18px;display:flex;flex-direction:column;min-height:132px}
+.c6 a:hover{border-color:var(--accent)}
+.c6 .k{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint)}
+.c6 .h{font-size:17px;font-weight:700;margin-top:7px;letter-spacing:-.01em;
+  text-wrap:balance}
+.c6 .foot{margin-top:auto;padding-top:12px;display:flex;align-items:baseline;
+  justify-content:space-between;gap:10px;border-top:1px solid var(--line2);
+  font-size:12.5px;color:var(--faint)}
+.c6 .foot b{font-family:var(--mono);font-size:13.5px;font-weight:600;color:var(--ink)}
+
+footer{margin:50px 0 0;border-top:1px solid var(--line);background:var(--card);
+  padding:24px 0 40px;font-size:13.5px;color:var(--dim)}
+</style></head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="kick">Draft · 29 December 2026</div>
+  <h1 class="h1">Six ways to draw the four</h1>
+  <p class="lede">Four across, as you chose. What changes is the card itself —
+    what it leads with, whether it is a box at all, and whether the four numbers
+    can be compared. Real groups and real counts.</p>
+  <div class="warnbar"><b>Nothing is applied.</b> Say a number and I will build it.
+    The live page still has the first one.</div>
+</div></header>
+
+<section class="band"><div class="wrap">
+
+  <div class="opt"><h4><i>0</i> What is there now <span class="live">LIVE NOW</span>
+    <em>The count is the smallest thing on it, in grey, above the name.</em></h4>
+    <div class="in"><div class="four c0" id="c0"></div></div></div>
+
+  <div class="opt"><h4><i>1</i> The number leads
+    <em>Says at a glance that roads is three times waste. Same box, flipped order.</em></h4>
+    <div class="in"><div class="four c1" id="c1"></div></div></div>
+
+  <div class="opt"><h4><i>2</i> No box, a rule on top
+    <em>Nothing left to mistake for a card. Lightest on the page by far.</em></h4>
+    <div class="in"><div class="four c2" id="c2"></div></div></div>
+
+  <div class="opt"><h4><i>3</i> Tinted fill, no border
+    <em>Softer and more distinct from the white cards elsewhere. Colour means nothing yet.</em></h4>
+    <div class="in"><div class="four c3" id="c3"></div></div></div>
+
+  <div class="opt"><h4><i>4</i> The card, plus a bar
+    <em>Keeps the shape and makes the four comparable. The only one where 60 and 12 look different.</em></h4>
+    <div class="in"><div class="four c4" id="c4"></div></div></div>
+
+  <div class="opt"><h4><i>5</i> Two-tone, split
+    <em>Boldest. Four strong colours is a lot for a section nobody came here for.</em></h4>
+    <div class="in"><div class="four c5" id="c5"></div></div></div>
+
+  <div class="opt"><h4><i>6</i> The template leads, not the group
+    <em>Leads with the thing you can act on. The group becomes the label.</em></h4>
+    <div class="in"><div class="four c6" id="c6"></div></div></div>
+
+</div></section>
+
+<footer><div class="wrap">Draft only — local, never deployed. Counts read out of the
+  running app; tokens and type copied from v6.html.</div></footer>
+
+<script>
+var R = [
+ ['roads','Roads & traffic',60,'Potholes'],
+ ['waste','Waste',24,'Open dumps'],
+ ['publicland','Public land',23,'Blocked sidewalks'],
+ ['electricity','Electricity',12,'Few hours of grid power']
+];
+var MAX = 60;
+var E = function(s){ return String(s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+var $ = function(i){ return document.getElementById(i); };
+var req = function(n){ return n + ' request' + (n === 1 ? '' : 's'); };
+
+$('c0').innerHTML = R.map(function(r){ return '<a href="#">'+
+  '<div class="k">'+req(r[2])+'</div><div class="h">'+E(r[1])+'</div>'+
+  '<div class="s">Top template: '+E(r[3])+'</div></a>'; }).join('');
+
+$('c1').innerHTML = R.map(function(r){ return '<a href="#">'+
+  '<div class="v">'+r[2]+'<u>requests</u></div><div class="h">'+E(r[1])+'</div>'+
+  '<div class="s">Top template: '+E(r[3])+'</div></a>'; }).join('');
+
+$('c2').innerHTML = R.map(function(r){ return '<a href="#">'+
+  '<div class="v">'+req(r[2])+'</div><div class="h">'+E(r[1])+'</div>'+
+  '<div class="s">Top template: '+E(r[3])+'</div></a>'; }).join('');
+
+$('c3').innerHTML = R.map(function(r){ return '<a href="#">'+
+  '<div class="top"><span class="v">'+r[2]+'</span><span class="h">'+E(r[1])+'</span></div>'+
+  '<div class="s">Top template: '+E(r[3])+'</div></a>'; }).join('');
+
+$('c4').innerHTML = R.map(function(r){ return '<a href="#">'+
+  '<div class="top"><span class="h">'+E(r[1])+'</span><span class="v">'+r[2]+'</span></div>'+
+  '<div class="bar"><i style="width:'+(r[2]/MAX*100)+'%"></i></div>'+
+  '<div class="s">Top template: '+E(r[3])+'</div></a>'; }).join('');
+
+$('c5').innerHTML = R.map(function(r){ return '<a href="#">'+
+  '<div class="cap"><span class="v">'+r[2]+'</span><u>'+(r[2]===1?'request':'requests')+'</u></div>'+
+  '<div class="bod"><div class="h">'+E(r[1])+'</div>'+
+  '<div class="s">Top template: '+E(r[3])+'</div></div></a>'; }).join('');
+
+$('c6').innerHTML = R.map(function(r){ return '<a href="#">'+
+  '<div class="k">'+E(r[1])+'</div><div class="h">'+E(r[3])+'</div>'+
+  '<div class="foot"><span>Most reported here</span><b>'+r[2]+'</b></div></a>'; }).join('');
+</script>
+</body></html>
