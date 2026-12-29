@@ -4941,18 +4941,30 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .ri.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .seat6 .ri.on .n,
 .seat6 .ri.on .wth{color:var(--accent)}
-.seat6 .ri.l2{padding-left:26px}
-.seat6 .ri.l3{padding-left:40px}
+.seat6 .ri.l2{padding-left:34px}
+.seat6 .ri.l3{padding-left:48px}
 /* The caret is pulled into the row's left padding and the text keeps its
    place, so a row with children and one without still line up. */
-.seat6 .ri .rcar{width:13px;height:13px;flex:none;margin-left:-15px;
+/* His call, 29 Dec: the five steps carry their number, in the chain's own
+   mono numeral so rail and strip count the same way. Number and caret share
+   ONE gutter that hangs in the row's left padding, and every line reserves
+   it whether or not it has either — otherwise a numbered line and a plain
+   one start their text at different places and the numbers stop reading as
+   a column. */
+.seat6 .ri .rgut{display:flex;align-items:center;gap:3px;flex:none;
+  width:24px;margin-left:-25px}
+.seat6 .ri .rnum{font-family:var(--mono);font-size:10px;color:var(--faint);
+  flex:none;width:9px;text-align:right}
+.seat6 .ri.on .rnum{color:var(--accent)}
+.seat6 .ri .rcar{width:12px;height:12px;flex:none;
   display:flex;align-items:center;justify-content:center;border-radius:3px;
   color:var(--faint);cursor:pointer}
+.seat6 .ri .rcar.blank{cursor:default}
 .seat6 .ri .rcar:hover{background:var(--line);color:var(--ink)}
 .seat6 .ri .rcar .car{width:8px;height:8px;flex:none;transition:transform .15s}
 .seat6 .ri .rcar.open .car{transform:rotate(90deg)}
 .seat6 .ri.on .rcar{color:var(--accent)}
-.seat6 .ri.l4{padding-left:54px;font-size:11.5px;color:var(--dim);font-weight:400}
+.seat6 .ri.l4{padding-left:62px;font-size:11.5px;color:var(--dim);font-weight:400}
 .seat6 .ri.l4::before{content:'';width:8px;height:1px;background:var(--line);
   margin-left:-14px;margin-right:6px;flex:none}
 .seat6 .ri.on.l3,
@@ -19852,7 +19864,7 @@ var TREE = [
        Certify node, which is that step. Certified comes out to sit
        beside it, because it is not a step you do: it is the state a
        request is in once the three are done. */
-    { k:'certify', n:'Certify', q:'Is it real, how big, and what is it worth?',
+    { k:'certify', n:'Certify', num:'1', q:'Is it real, how big, and what is it worth?',
       f:function(r){ return r.s === 'approve' || r.s === 'scope' ||
         r.s === 'price'; },
       kids:[
@@ -19866,43 +19878,54 @@ var TREE = [
        { k:'scope', n:'Scope', f:has('scope'), q:'How big is it?', act:'Measure it' },
        { k:'price', n:'Price', f:has('price'), q:'What does it cost?',
          act:'Put a figure on it' }]},
-    { k:'certified', n:'Certified', f:has('certified'), act:'Send it out',
-      q:'Signed off, ready to go out',
-      note:'Empty everywhere, and that is the finding: 28 requests carry a ' +
-        'certified flag, but nothing in the app sets one.' },
-    /* Missing until 29 Dec, and it is the commonest case. Every job at Fix
-       was filed External, the ones the council's own works team is doing
-       included \u2014 the only ones with nobody outside to wait on, and the
-       very jobs the One press card promises go straight to your own crew. */
-    { k:'fixcrew', n:'Fix', wth:'Your own crew', act:'Chase it',
-      q:'Your own works team is doing it \u2014 nobody outside to wait on',
-      f:function(r){ return r.s === 'fix' && routeSide(r.rt) === 'internal'; } }]},
+    /* HIS CALL, 29 Dec: Certified and "Fix, your own crew" were two lines
+       that said the same thing \u2014 the council is doing this itself \u2014 and
+       both read 0. They are one line now, and it holds BOTH tests, so a
+       job cannot fall between them: certified and not yet started, or
+       started by your own team. For an internal job there is no bid and
+       no funding round, so certifying it IS handing it to your crew. */
+    { k:'fixcrew', n:'Fix', num:'2', wth:'Internal Team', act:'Chase it',
+      q:'Certified, and your own works team has it \u2014 nobody outside to ' +
+        'wait on',
+      f:function(r){ return r.s === 'certified' ||
+        (r.s === 'fix' && routeSide(r.rt) === 'internal'); } }]},
  { k:'external', n:'External', g:'external', w:'somebody outside',
    q:'An expert or a sponsor holds it \u2014 you can chase, and that is all',
    kids:[
-    { k:'bid', n:'Bid', wth:'Experts', f:has('bid'), act:'Choose the bidder',
+    { k:'bid', n:'Bid', num:'3', wth:'Experts', f:has('bid'),
+      act:'Choose the bidder',
       q:'An organisation has bid against your bracket' },
     /* HIS CALL, 29 Dec: Fund sits above Fix, because the money is settled
        before the work starts \u2014 the rail reads in the order the steps
        actually happen. */
-    { k:'fund', n:'Fund', wth:'Sponsors', f:has('fund'), act:'Open the file',
+    { k:'fund', n:'Fund', num:'4', wth:'Sponsors', f:has('fund'),
+      act:'Open the file',
       q:'Sponsors are pledging against the target' },
     /* "With your own crew too" was a node under Fix. His call: it is not
        a place a request stands, it is something TRUE OF a request that is
        at Fix \u2014 the council doing part of it while a firm does the rest.
        So it is a tag on the row (bothFlagHTML), and the rail is one line
        shorter. Same test the node used, r.rt === 'both'. */
-    { k:'fix', n:'Fix', wth:'Experts', act:'Chase it',
+    { k:'fix', n:'Fix', num:'5', wth:'External Contractor', act:'Chase it',
       q:'A contractor has it \u2014 appointed, or the winner of a bid',
       f:function(r){ return r.s === 'fix' && routeSide(r.rt) !== 'internal'; } },
-    { k:'verify', n:'Verify', wth:'Verifiers', over:1, act:'Open the file',
-      q:'Priced high enough that somebody outside signs the finished work',
-      f:function(r){ return !!(r.mv || r.mb); },
-      kids:[
-       { k:'major', n:'Major works', f:function(r){ return !!r.mv; },
-         q:'Over ~$16,760 \u2014 quotations, not an invoice' },
-       { k:'maybe', n:'Could cross the limit', f:function(r){ return !!r.mb; },
-         q:'Under it today, but the range reaches above' }]}]},
+    ]},
+ /* HIS CALL, 29 Dec: Verify is a page of its own in the rail, above
+    Completed. It was a line under External, but it is not one of the
+    three things somebody outside does for you \u2014 it cuts ACROSS them,
+    which is why it was already flagged an overlap and already drew in
+    the overlap colour. over:1 keeps it out of the register's sum, so
+    its 2 are not counted twice; cnt:1 lets it still show that 2 rather
+    than the word "overlaps", because the number is the point here. */
+ { k:'verify', n:'Verify', g:'tools', w:'somebody outside signs it off',
+   over:1, cnt:1, wth:'Verifiers', act:'Open the file',
+   q:'Priced high enough that somebody outside signs the finished work',
+   f:function(r){ return !!(r.mv || r.mb); },
+   kids:[
+    { k:'major', n:'Major works', f:function(r){ return !!r.mv; },
+      q:'Over ~$16,760 \u2014 quotations, not an invoice' },
+    { k:'maybe', n:'Could cross the limit', f:function(r){ return !!r.mb; },
+      q:'Under it today, but the range reaches above' }]},
  /* Two states, one step. "Fixed" drops a job here and the council's tick
     closes it \u2014 sign-off was never a step of its own, it is this step's
     checklist, the way Approve/Scope/Price are three questions inside
@@ -20386,12 +20409,15 @@ function railLine(n, cls){
     (n.over ? 'tools' : (n.g || 'all')) + (n.over ? ' olp' : '') +
     (kids ? ' haskids' : '') + (PICK === n.k ? ' on' : '') +
     '" data-s6pick="' + n.k + '">' +
-    (kids
-      ? '<span class="rcar' + (open ? ' open' : '') + '" data-s6kfold="' + n.k +
-          '" role="button" tabindex="-1" aria-label="' +
-          (open ? 'Hide' : 'Show') + ' what is under ' + esc(n.n) + '">' +
-          caret() + '</span>'
-      : '') +
+    '<span class="rgut">' +
+      '<span class="rnum">' + (n.num || '') + '</span>' +
+      (kids
+        ? '<span class="rcar' + (open ? ' open' : '') + '" data-s6kfold="' + n.k +
+            '" role="button" tabindex="-1" aria-label="' +
+            (open ? 'Hide' : 'Show') + ' what is under ' + esc(n.n) + '">' +
+            caret() + '</span>'
+        : '<span class="rcar blank"></span>') +
+    '</span>' +
     '<span>' + esc(n.n) + '</span>' +
     (n.wth && n.lvl === 2 ? '<span class="wth">' + esc(n.wth) + '</span>' : '') +
     '<span class="n' + (n.v ? '' : ' z') + '">' + n.v + '</span></button>';
@@ -20430,7 +20456,7 @@ function railHTML(){
     var open = groupOpen(g.k);
     out += '<button type="button" class="rgrpb' + (open ? ' open' : '') +
       '" data-s6fold="' + g.k + '">' + caret() + '<span>' + esc(g.n) + '</span>' +
-      '<em>' + (g.over ? 'overlaps' : g.v) + '</em></button>';
+      '<em>' + ((g.over && !g.cnt) ? 'overlaps' : g.v) + '</em></button>';
     /* Was two hardcoded levels (l2 then l3), which capped the tree at a
        depth the new Certify node breaks: Internal > Certify > Approve >
        One press is four. Walking it instead of unrolling it means the
