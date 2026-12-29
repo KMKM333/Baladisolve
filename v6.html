@@ -5370,6 +5370,16 @@ button.cn:hover{border-color:var(--accent)}
    box per cell. Every edge is a grid line, so every rule runs the full
    width and the corners are square whatever the content does. Nothing
    here is allowed to size itself from its own content. */
+/* The contractor's five steps. Every value here is the council seat's own,
+   measured in SEAT-SPEC.md: the 10px mono eyebrow is .dbxk, the 21px number
+   is .dbxn em, 11px gap and 1px --line are the grid's. Nothing invented. */
+.seat6 .x7steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.seat6 .x7st{padding:2px 11px 2px 0;border-right:1px solid var(--line2)}
+.seat6 .x7st:last-child{border-right:0}
+.seat6 .x7st b{display:block;font-size:21px;font-weight:800;letter-spacing:-.035em}
+.seat6 .x7st span{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--dim)}
+.seat6 .x7st i{display:block;margin-top:4px;font-style:normal;font-size:11.5px;
+  color:var(--faint);line-height:1.35}
 .seat6 .dgrid{display:grid;gap:11px;grid-template-columns:repeat(4,minmax(0,1fr));
   align-items:stretch;margin-bottom:11px}
 .seat6 .cell{min-width:0;display:grid}
@@ -21617,7 +21627,138 @@ function xRailHTML(){
     '<div class="railscroll">' + out + '</div></aside>';
 }
 
-/* ---- the pages (filled in next) ---- */
+/* ---- rows ---- */
+
+/* The council's own cell() lives inside its IIFE, so it is not visible
+   here \u2014 which is what the first render of this dashboard found out.
+   Same two lines, same four-column grid-area. */
+function xCell(area, html){
+  return '<div class="cell" style="grid-area:' + area + '">' + html + '</div>';
+}
+
+/* The council seat's rowHTML reads a normalised row it builds itself, with
+   its own chain group on it. A contractor has no chain group, so this
+   renders the same .r markup off the request. Same classes, same measured
+   sizes \u2014 nothing new is styled. */
+function xRowHTML(p){
+  var pr = projPrice(p) || {};
+  return '<button type="button" class="r" data-x7row="' + esc(p.id) + '">' +
+    '<span class="id">#' + esc(p.id) + '</span>' +
+    '<span class="t">' + esc(p.t) + '</span>' +
+    '<span class="l">' + esc(townOf(p)) + '</span>' +
+    '<span class="st"><span class="pill">' + esc(xStepOf(p)) + '</span></span>' +
+    '<span class="v">' + (pr.v ? money(pr.v) : '\u2014') + '</span>' +
+    '<span class="go">Open</span></button>';
+}
+function xListHTML(rs, n, emptyWhy){
+  if(!rs.length) return '<div class="empty">' + esc(emptyWhy) + '</div>';
+  return rs.slice(0, n || rs.length).map(xRowHTML).join('');
+}
+
+/* ---- the dashboard ---- */
+
+/* A number with its label under it. Same .dbx shell as the council's. */
+function xNumHTML(kick, big, label, warn){
+  return '<section class="dbx"><p class="dbxk">' + esc(kick) + '</p>' +
+    '<p class="dbxn"><em>' + big + '</em> ' + label + '</p>' +
+    (warn ? '<p class="dbxw">' + warn + '</p>' : '') + '</section>';
+}
+function xBoxHTML(kick, inner, warn){
+  return '<section class="dbx"><p class="dbxk">' + esc(kick) + '</p>' + inner +
+    (warn ? '<p class="dbxw">' + warn + '</p>' : '') + '</section>';
+}
+
+/* HIS "yes", 29 Dec: the strip shows the CONTRACTOR's steps, not the
+   council's four. It is not a new chain invented here \u2014 EXPCOLS is the
+   app's own definition of an expert's five, hint text and all.
+
+   IT IS NOT A FUNNEL. The first build drew it with rFunnel, the charts
+   page's component, and the result was nonsense on its face: 7 paid
+   against 2 delivered read as "350%" and "\u2193 -5 stopped here". A funnel
+   measures ONE batch of work falling away as it moves. These five are
+   independent states of different jobs, counted today \u2014 the 7 already
+   paid are not the 2 now delivered. So: five counts, no percentages, no
+   drop-offs, nothing claimed about flow between them. */
+function xStepOf(p){
+  for(var i = 0; i < EXPCOLS.length; i++) if(EXPCOLS[i].of(p)) return EXPCOLS[i].n;
+  return 'Not open';
+}
+function xStepsHTML(){
+  return xBoxHTML('Your five steps',
+    '<div class="x7steps">' + EXPCOLS.map(function(c){
+      return '<div class="x7st"><b>' + num(pool().filter(c.of).length) + '</b>' +
+        '<span>' + esc(c.n) + '</span><i>' + esc(c.hint) + '</i></div>';
+    }).join('') + '</div>',
+    'Where every job in the register stands with you today. These are five ' +
+    'separate piles, not one job moving along \u2014 so they are counted, never ' +
+    'compared.');
+}
+
+function xDashHTML(){
+  var open = xOpenToBids(), cur = xCurrent(), done = xCompleted();
+
+  var band =
+    xCell('1/1/2/2', xNumHTML('Open to bids', num(open.length),
+      'you could bid on now',
+      'Priced by a council and opened. Everything else is waiting on one.')) +
+    xCell('1/2/2/3', xNumHTML('Bids submitted', '0',
+      'waiting on a decision',
+      'Nothing in the record says who bid on what yet.')) +
+    xCell('1/3/2/4', xNumHTML('Win rate', '\u2014',
+      'of the bids you made',
+      'Needs the bids data before it can say anything.')) +
+    xCell('1/4/2/5', xNumHTML('Money waiting on you', '\u2014',
+      'held until the proof is in',
+      'Needs the bids data before it can say anything.'));
+
+  var mapbox = xBoxHTML('Where your work is',
+    '<div class="empty">The map goes here \u2014 your office, the ' +
+      'municipalities, and the jobs around them.</div>',
+    'And what else is open to bids near the one you are looking at: ' +
+    'the margin is in the journey not made twice.');
+
+  var openbox = xBoxHTML('Open to bids',
+    xListHTML(open, 5, 'No council has opened a job to bids right now.'),
+    'The price shown is the council\u2019s own, off the template. Bid against ' +
+    'it, not blind.');
+
+  var paidbox = xBoxHTML('To get paid',
+    '<div class="empty">Nothing to show yet \u2014 this reads the proof you ' +
+      'have sent against each piece of work.</div>',
+    'Ordered by the money each piece releases, so the most valuable ' +
+    'photograph is the first one to take.');
+
+  var recbox = xBoxHTML('Your record',
+    '<p class="dbxn"><em>' + num(done.length) + '</em> completed &nbsp; ' +
+      '<em>0</em> stopped</p>' +
+    xListHTML(done, 3, 'Nothing finished yet.'),
+    'What a council sees before it opens a job to you.');
+
+  return '<div class="ph"><h3>Dashboard</h3><em>' +
+      num(open.length + cur.length + done.length) +
+      ' jobs are yours to act on</em></div>' +
+    '<div class="mbody">' + xStepsHTML() +
+      '<div class="dgrid" style="margin-top:11px">' + band +
+        xCell('2/1/3/3', mapbox) +
+        xCell('2/3/3/5', openbox) +
+        xCell('3/1/4/3', paidbox) +
+        xCell('3/3/4/5', recbox) +
+      '</div></div>';
+}
+
+/* ---- the list pages ---- */
+
+/* Why each empty list is empty, in his words rather than a shrug. */
+var XWHY = {
+  sub:  'Nothing yet \u2014 the record does not say who bid on what. ' +
+        'This fills once the bidding data is in.',
+  lost: 'Nothing yet \u2014 a bid has to be placed before one can be lost.',
+  stop: 'Nothing stopped. No job in the register carries a stopped state yet.',
+  open: 'No council has opened a job to bids right now.',
+  asked:'You have not asked a council for any job yet.',
+  cur:  'Nothing under way.',
+  done: 'Nothing finished yet.'
+};
 
 function xNodeOf(k){
   var hit = null;
@@ -21626,14 +21767,19 @@ function xNodeOf(k){
 }
 
 function xPageHTML(){
+  if(XPICK === 'home') return xDashHTML();
   var n = xNodeOf(XPICK);
   if(n){
     var rs = n.of();
-    return '<h1 class="h1" style="font-size:19px;margin:0 0 4px">' + esc(n.n) + '</h1>' +
-      '<p class="sub" style="margin:0 0 14px">' + num(rs.length) +
-        (rs.length === 1 ? ' job' : ' jobs') + '.</p>';
+    return '<div class="ph"><h3>' + esc(n.n) + '</h3><em>' + num(rs.length) +
+        (rs.length === 1 ? ' job' : ' jobs') + '</em></div>' +
+      '<div class="mbody"><section class="dbx">' +
+        xListHTML(rs, 0, XWHY[n.k] || 'Nothing here.') +
+      '</section></div>';
   }
-  return '<h1 class="h1" style="font-size:19px;margin:0 0 4px">Dashboard</h1>';
+  return '<div class="ph"><h3>' + esc(XPICK) + '</h3></div>' +
+    '<div class="mbody"><div class="empty">Carried over from the ' +
+    'council page \u2014 not rebuilt yet.</div></div>';
 }
 
 function xGo(){
@@ -21643,7 +21789,7 @@ function xGo(){
      grid. Without this wrapper the rail and the main both run full
      width, which is exactly what happened on the first render. */
   host.innerHTML = '<div class="app">' + xRailHTML() +
-    '<div class="main"><div class="mbody">' + xPageHTML() + '</div></div></div>';
+    '<div class="main">' + xPageHTML() + '</div></div>';
 }
 
 document.addEventListener('click', function(e){
