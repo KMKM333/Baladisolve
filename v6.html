@@ -10507,7 +10507,17 @@ function seasonTagHTML(p){
     '⚠ ' + (sn.state === 'missed' ? 'window closed' : 'out of season') +
     ' · ' + esc(when) + '</span>';
 }
+/* HIS POINT, 29 Dec: "Approve it" means "build this" on a pothole and
+   "send the letter" on a notice. One word, two acts. The queue still
+   carries one verb for the whole list, so the override belongs on the
+   row, where the template is known — one place, and every queue,
+   carousel, bundle backlog and dashboard list gets it. */
+function actWord(p, act){
+  if(!act || !noProjectNeeded(p)) return act;
+  return isNotice(p) ? 'Serve the notice' : 'Pass it on';
+}
 function dashRow(p, act, ck, extra){
+  act = actWord(p, act);
   var i = stageIdx(stageOf(p)), cls = waitCls(p);
   return '<div class="qrow' + (ck ? ' sel' : '') + '" id="qr-' + p.id + '">' +
     (ck === null || ck === undefined ? '' :
@@ -12745,7 +12755,10 @@ function seatRows(d){
       /* Nothing gets built on this one: its template is in the No project
          needed group. Carried on the row because the sorts below run on
          rows, not on projects. */
-      nb: noProjectNeeded(p) ? 1 : 0
+      nb: noProjectNeeded(p) ? 1 : 0,
+      /* which of the two "No project needed" templates, so the row can say
+         what pressing the button actually does */
+      nt: isNotice(p) ? 1 : 0
     };
   });
 }
@@ -20245,7 +20258,14 @@ function bothFlagHTML(r){
   return '<span class="bfl" title="The council does part of it and a firm ' +
     'does the rest">With your own crew too</span>';
 }
+/* The seat builds its own rows, so dashRow's actWord never reaches them.
+   Same rule, read off the row's own flags. */
+function seatAct(r, act){
+  if(!act || !r.nb) return act;
+  return r.nt ? 'Serve the notice' : 'Pass it on';
+}
 function rowHTML(r, act){
+  act = seatAct(r, act);
   var g = gOf(r);
   return '<button type="button" class="r g-' + g + '" data-s6row="' + r.i +
     '" data-s6lid="' + r.i + '">' +
@@ -20267,6 +20287,7 @@ function rowHTML(r, act){
    then puts what is left on two lines. Nothing is lost: the row still
    opens, and the action is still one press. */
 function narRowHTML(r, act){
+  act = seatAct(r, act);
   return '<button type="button" class="r nr g-' + gOf(r) + '" data-s6row="' +
     r.i + '" data-s6lid="' + r.i + '">' +
     '<span class="t">' + esc(r.t) + '</span>' +
