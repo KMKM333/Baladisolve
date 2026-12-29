@@ -286,6 +286,53 @@ their own, and they do it better.
 
 ---
 
+## 7b. Who pays for Nahnoo — and what it tells us
+
+**Confirmed, from Devex's record of contract awards:**
+
+| Funder | What for |
+|---|---|
+| **Ford Foundation** | "To Support Protection, Promotion and Support to Traditional Craftsmanship and Its Vulnerable Community" — this is *Our Crafts, Our Identity* |
+| **United Nations** | "Provision of Implementation Services". **UNOPS**' logo sits on their homepage (uploaded May 2025), so UNOPS is the likely agency |
+
+**Also:** the Fondation Ghazal and Fondation de France prize (December 2021);
+a donate button; and volunteers — unpaid labour is their largest real subsidy.
+Public crowdfunding is negligible: one 2024 appeal sought $40,000 and had
+raised **$1,626**.
+
+**The shape: foreign institutions pay, project by project, on contract.**
+Not councils. Not the Lebanese government. Not the people they serve.
+
+**And that is exactly why they can campaign against a municipality.** Their
+independence is bought by money that has nothing to do with the councils they
+challenge. If a council paid their bills, the Municipal Stadium campaign could
+not have happened.
+
+**So his positioning in §7 has a funding condition attached**, and Nahnoo
+demonstrates it: *you can only hold the middle ground if the side you may have
+to publish facts about is not paying you.*
+
+### Three models, and the trade in each
+
+| Model | Buys independence? | The problem |
+|---|---|---|
+| **Councils pay** | No | Kills the middle ground the first time it is tested. |
+| **Grants and foundations pay** (Nahnoo's model) | Yes | Project by project, slow, political, and we would be competing for the same pot as the organisations we want to partner with. Independence from councils is traded for dependence on donor priorities. |
+| **A fee on money released** | Yes | We take a share of funds released against verified milestones. Independent of both sides, scales with use, and we earn only when work is proved done — a position neither a council nor a campaigner can attack. Untested, and it needs volume to work. |
+
+The third is my suggestion, not an established answer. It is the one that fits
+the machine already built: escrow, milestone release and verification are
+already the thing we charge for.
+
+### A name clash worth knowing
+**"Nahno"** (نحنا) is a **different** organisation — a volunteering platform
+run by the **Ministry of Social Affairs with UNICEF**, funded by the
+**Netherlands** through the Prospects programme. Do not confuse it with Nahnoo.
+It is also a relevant actor in its own right: a government-backed volunteering
+platform is adjacent to what the external side would be.
+
+---
+
 ## 8. The risks to face before anything public
 
 1. **Nahnoo campaigns against councils when it has to.** They stopped a
