@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shortcut features — four layouts, no duplicates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --paper:#f4f6f8; --card:#fff; --ink:#0b0f19; --dim:#4b5566; --faint:#8b95a3;
+  --line:#e2e6ec; --hair:#f1f4f7;
+  --internal:#0369A1; --external:#7C61D2; --completed:#16A34A;
+  --tools:#0F766E; --off:#64748B; --over:#D97706; --hot:#DC2626;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf1;color:var(--ink);
+  font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:80;background:var(--ink);color:#fff;
+  display:flex;align-items:center;gap:14px;padding:10px 18px;height:46px}
+.bar h1{margin:0;font-size:14px;font-weight:800;letter-spacing:-.2px;flex:none}
+.bar .nm{flex:1;min-width:0;font-size:13px;color:rgba(255,255,255,.62);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scope{display:flex;border:1px solid rgba(255,255,255,.22);border-radius:8px;
+  overflow:hidden;flex:none}
+.scope button{font:inherit;font-size:11.5px;font-weight:700;
+  color:rgba(255,255,255,.72);background:transparent;border:0;cursor:pointer;
+  padding:5px 11px}
+.scope button.on{background:#fff;color:var(--ink)}
+.scope button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.page{max-width:1420px;margin:0 auto;padding:18px 18px 70px}
+h2.sh{margin:0 0 9px;font-size:13px;font-weight:800;letter-spacing:.02em;
+  text-transform:uppercase;font-family:var(--mono);color:var(--faint)}
+
+/* ---- the model panel ---- */
+.model{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;margin-bottom:14px}
+.model h3{margin:0 0 7px;font-size:15px;font-weight:800}
+.model p{margin:0 0 8px;font-size:13.5px;color:var(--dim);max-width:92ch}
+.model p:last-child{margin-bottom:0}
+.model b{color:var(--ink)}
+.mrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.pl,.tl{display:inline-flex;align-items:center;gap:6px;font-size:12px;
+  font-weight:700;padding:4px 9px;border-radius:7px;white-space:nowrap}
+.pl{background:#e4f1f9;color:#0b4a6e}
+.tl{background:#def3ef;color:#0b5a53}
+.pl i,.tl i{font-style:normal;font-family:var(--mono);font-size:10.5px;
+  opacity:.72}
+
+/* ---- the four option cards ---- */
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;
+  margin-bottom:14px}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:12px 13px;cursor:pointer;text-align:left;font:inherit;color:inherit;
+  display:flex;flex-direction:column;gap:5px}
+.opt:hover{border-color:#c6cedb}
+.opt.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.opt .lb{font-family:var(--mono);font-size:10px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--faint)}
+.opt h4{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.2px}
+.opt p{margin:0;font-size:12.5px;color:var(--dim)}
+.opt .mt{margin-top:auto;padding-top:6px;font-family:var(--mono);font-size:10.5px;
+  color:var(--faint)}
+.opt .mt b{color:var(--completed)}
+
+/* ---- the live area ---- */
+.live{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px 16px}
+.live .hd{display:flex;align-items:flex-start;gap:12px;margin-bottom:11px;
+  padding-bottom:11px;border-bottom:1px solid var(--hair)}
+.live .hd h3{margin:0 0 3px;font-size:16px;font-weight:800;letter-spacing:-.25px}
+.live .hd p{margin:0;font-size:13px;color:var(--dim);max-width:88ch}
+.live .hd .pf{flex:none;font-family:var(--mono);font-size:10.5px;
+  text-align:right;color:var(--faint);line-height:1.6}
+.live .hd .pf b{color:var(--completed);display:block;font-size:12px}
+
+/* ---- rows ---- */
+.rows{display:flex;flex-direction:column;border:1px solid var(--line);
+  border-radius:10px;overflow:hidden}
+.r{display:grid;grid-template-columns:52px minmax(0,1fr) 128px 92px auto;
+  align-items:center;gap:10px;padding:8px 11px;background:#fff;border:0;
+  border-top:1px solid var(--hair);font:inherit;color:inherit;text-align:left;
+  cursor:pointer;width:100%}
+.rows .r:first-child{border-top:0}
+.r:hover{background:#f7f9fb}
+.r .id{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.r .t{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.r .l{font-size:12px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.r .v{font-family:var(--mono);font-size:12px;font-weight:600;text-align:right;
+  font-variant-numeric:tabular-nums}
+.r .tags{display:flex;gap:4px;justify-content:flex-end;flex-wrap:nowrap}
+.chip{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;
+  white-space:nowrap;background:#def3ef;color:#0b5a53}
+.chip.b{background:#e8eefb;color:#2b4a9a}
+.chip.s{background:#eaf6ec;color:#166534}
+.chip.u{background:#fdeaea;color:#a32424}
+.ghead{display:flex;align-items:baseline;gap:9px;padding:9px 11px 7px;
+  background:var(--hair);border-top:1px solid var(--line)}
+.rows .ghead:first-child{border-top:0}
+.ghead b{font-size:13px;font-weight:800}
+.ghead span{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.ghead em{font-style:normal;font-size:12px;color:var(--dim);margin-left:auto}
+
+/* ---- the filter bar (MoJ pattern: counts on every option) ---- */
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;
+  padding:9px 11px;background:var(--hair);border:1px solid var(--line);
+  border-radius:10px;margin-bottom:11px}
+.fbar .fl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--faint);margin-right:2px}
+.fb{font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--dim);
+  padding:5px 10px;border-radius:999px;display:inline-flex;gap:6px;
+  align-items:center}
+.fb i{font-style:normal;font-family:var(--mono);font-size:10.5px;opacity:.7}
+.fb:hover{border-color:#c6cedb}
+.fb.on{background:var(--tools);border-color:var(--tools);color:#fff}
+.fb.on i{opacity:.85}
+.fb.clr{margin-left:auto;border-style:dashed}
+
+/* ---- the grid layout ---- */
+table.mx{width:100%;border-collapse:collapse;font-size:13px}
+table.mx th,table.mx td{border:1px solid var(--line);padding:7px 9px;
+  text-align:right;font-variant-numeric:tabular-nums}
+table.mx th{background:var(--hair);font-size:11px;font-weight:800;
+  font-family:var(--mono);letter-spacing:.04em;color:var(--dim)}
+table.mx th.l,table.mx td.l{text-align:left;font-family:inherit;font-size:13px}
+table.mx td.l{font-weight:700}
+table.mx td button{font:inherit;font-family:var(--mono);font-size:12.5px;
+  font-weight:600;background:transparent;border:0;cursor:pointer;color:var(--ink);
+  padding:1px 5px;border-radius:5px;width:100%;text-align:right}
+table.mx td button:hover{background:#e4f1f9}
+table.mx td.z button{color:var(--faint);cursor:default}
+table.mx td.z button:hover{background:transparent}
+table.mx tr.tot td,table.mx tr.tot th{background:#f7f9fb;font-weight:800}
+table.mx td.tt{font-family:var(--mono);font-weight:800}
+
+/* ---- the two-step doors ---- */
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.door{background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:13px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  display:flex;flex-direction:column;gap:4px}
+.door:hover{border-color:#c6cedb}
+.door.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.door .n{display:flex;align-items:baseline;gap:7px}
+.door .n b{font-family:var(--mono);font-size:21px;font-weight:600;
+  letter-spacing:-.5px}
+.door .n span{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--faint)}
+.door h5{margin:0;font-size:14px;font-weight:800;letter-spacing:-.2px}
+.door p{margin:0;font-size:12.5px;color:var(--dim)}
+.door .act{align-self:flex-start;margin-top:5px;font-size:11.5px;font-weight:700;
+  padding:3px 9px;border-radius:7px;background:var(--hair);color:var(--dim)}
+.door.on .act{background:var(--ink);color:#fff}
+.back{font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  background:transparent;border:0;color:var(--internal);padding:0;
+  margin-bottom:9px}
+
+/* ---- the proof line ---- */
+/* A BAND IS A HEADING, NOT A BOX. The places inside it are the boxes, and
+   they are the same cards as every other layout — so banding adds a line
+   of meaning without adding a second place for a request to live. */
+.band{border:1px solid var(--line);border-left-width:4px;border-radius:11px;
+  padding:11px 12px 12px;margin-bottom:11px;background:#fbfcfd}
+.band .bh{display:grid;grid-template-columns:auto auto 1fr;gap:9px;
+  align-items:baseline;margin-bottom:9px}
+.band .bh b{font-size:15px;font-weight:800;letter-spacing:-.2px}
+.band .bh i{font-style:normal;font-family:var(--mono);font-size:10.5px;
+  color:var(--faint);white-space:nowrap}
+.band .bh span{font-size:12.5px;color:var(--dim);min-width:0}
+.bd-r{border-left-color:#DC2626}
+.bd-g{border-left-color:#16A34A}
+.bd-b{border-left-color:#0369A1}
+.bd-r .bh b{color:#9f1f1f}
+.bd-g .bh b{color:#116b33}
+.bd-b .bh b{color:#07517e}
+.doors.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.band .door{background:#fff}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.bx{background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:13px 14px;display:flex;flex-direction:column;gap:4px}
+.bx.zero{opacity:.55}
+.bx .n{margin:0;display:flex;align-items:baseline;gap:7px}
+.bx .n b{font-family:var(--mono);font-size:21px;font-weight:600;
+  letter-spacing:-.5px}
+.bx .n span{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--faint)}
+.bx h4{margin:0;font-size:14px;font-weight:800;letter-spacing:-.2px}
+.bx p{margin:0;font-size:12.5px;color:var(--dim)}
+.bx .act{align-self:flex-start;margin-top:5px;font-size:11.5px;font-weight:700;
+  padding:3px 9px;border-radius:7px;background:var(--hair);color:var(--dim)}
+.tally{background:#f7f9fb;border:1px solid var(--line);border-radius:9px;
+  padding:9px 12px;font-size:12.5px;color:var(--dim);margin-top:12px}
+.tally b{color:var(--ink)}
+.tally .ok{color:var(--completed);font-weight:700}
+.tally .no{color:var(--hot);font-weight:700}
+.src{margin-top:16px;font-size:12px;color:var(--faint)}
+.src h4{margin:0 0 5px;font-size:11px;font-family:var(--mono);
+  letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.src ul{margin:0;padding-left:17px}
+.src li{margin-bottom:3px}
+.src a{color:var(--dim)}
+.empty{padding:16px 11px;font-size:13px;color:var(--faint);text-align:center}
+@media(max-width:1340px){ .opts{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media(max-width:1100px){
+  .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .boxes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .doors{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Four layouts, no duplicates</h1>
+  <div class="nm">same six places · same three tools · nothing applied until you pick one</div>
+  <div class="scope">
+    <button type="button" data-scope="beirut" class="on">Beirut</button>
+    <button type="button" data-scope="all">All Lebanon</button>
+  </div>
+</div>
+<div class="page" id="page"></div>
+
+<script src="draft-rows.js?d=5"></script>
+<script>
+/* ===================================================================
+   FOUR LAYOUTS FOR THE SHORTCUT FEATURES PAGE.
+
+   The MODEL is identical in all four and is not up for choosing here:
+   six PLACES a request stands (exclusive, first match wins) and three
+   TOOLS (tags, carried on the row). That split is the rail's own —
+   its Tools group is defined as "ways of working a pile. Not places a
+   request stands — they cut across every group above."
+
+   EVERY NAME IS COPIED FROM v6.html (~line 11875), never written here.
+
+   WHAT CHANGES between the four is the LAYOUT: where the places go,
+   where the tools go, and how you get from the page to a request.
+
+   WHY ZERO DUPLICATES IS POSSIBLE AT ALL. Because the tools stopped
+   being boxes. Every system that keeps a pile straight does the same
+   two things:
+
+     - ONE workflow state per item, enforced. Issue trackers that let
+       two status labels sit on one item all ended up fixing it the
+       same way: approving an item clears every other state, and where
+       two are found only the latest is kept. The bug they describe is
+       exactly ours — "issues that showed two conflicting statuses at
+       once".
+     - EVERYTHING ELSE IS A TAG OR A FILTER, never a second queue.
+       Municipal work-order systems auto-tag each report with channel,
+       location, category and priority, and those are filters over the
+       one queue, not queues of their own.
+
+     - And the government filter guidance is specific about the shape:
+       checkboxes (several at once), only the filters people actually
+       need, and A COUNT ON EVERY OPTION so you know what you will get
+       before you press it. Layouts 2 and 4 follow that to the letter.
+
+   Sources at the foot of the page.
+   =================================================================== */
+var ROWS = window.__DRAFT_ROWS__ || [];
+var SCOPE = 'beirut', PICK = 'a';
+var FILT = {};          /* layout 2: which tools are ticked */
+var DOOR = null;        /* layout 4: which place is open */
+var DFILT = {};         /* layout 4: tools ticked inside that place */
+var CELL = null;        /* layout 3: which cell is open */
+
+var GOF = { approve:'internal', scope:'internal', price:'internal',
+  certified:'internal', bid:'external', fix:'external', verify:'external',
+  fund:'external', done:'completed', enf:'off', notpl:'off' };
+function gOf(r){ return GOF[r.s] || 'off'; }
+/* same test as the shell: /Beirut/, so "Ras Beirut" counts */
+function rows(){ return SCOPE === 'all' ? ROWS
+  : ROWS.filter(function(r){ return /Beirut/.test(r.l || ''); }); }
+function esc(s){ return String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;'); }
+function money(v){ return '$' + Number(v || 0).toLocaleString('en-US'); }
+
+/* ---------- THE MODEL ----------------------------------------------
+   PLACES are tested IN THIS ORDER and a request stops at the first one
+   it matches, so it can only ever have one. The order is the claim:
+   off the chain first (it is not work at all), then the two rules that
+   change what approving MEANS, then what blocks certifying, then what
+   is left — which is the only thing that is genuinely one press away.
+   Put the blockers before the rules and the rule boxes read zero.
+   ------------------------------------------------------------------- */
+var PLACES = [
+ { k:'off', n:'Off the chain', rail:'rail: Off the chain',
+   w:'Real complaints that are not work the council prices and builds. ' +
+     'Each one still needs an answer, just not a job.',
+   act:'Answer it', f:function(r){ return gOf(r) === 'off'; } },
+ { k:'ceiling', n:'Over the invoice limit', rail:'rail: Verify \u203a Major works',
+   w:'Past the ceiling the council cannot simply buy the work: quotes or a ' +
+     'tender, and an independent signature.',
+   act:'Open the file', f:function(r){ return !!r.mv; } },
+ { k:'staged', n:'Built in phases', rail:'rail: Approve \u203a Built in phases',
+   w:'Delivered a phase at a time, with the money released against each one.',
+   act:'Open the file', f:function(r){ return r.sh === 'staged'; } },
+ { k:'nophoto', n:'No photograph yet', rail:'rail: Tools \u203a No photograph',
+   w:'A photograph is what lets somebody who has not been to the street ' +
+     'judge the job.',
+   act:'Ask for a photograph', f:function(r){ return !r.ph; } },
+ { k:'tplp', n:'Template price', rail:'row tag: Template price',
+   w:'A bracket so the queue can be ordered and planned. It is not a price, ' +
+     'and setting the real one is a step you can take now.',
+   act:'Set the real price', f:function(r){ return r.k === 'forecast'; } },
+ { k:'press', n:'One press away', rail:'rail: Approve \u203a One press',
+   w:'A one-pass template under the invoice limit, with a real figure and a ' +
+     'photograph behind it. Nothing is in the way.',
+   act:'Approve it', f:function(){ return true; } }
+];
+var TOOLS = [
+ { k:'bundle', n:'Bundles', cls:'b', act:'Agree the group',
+   w:'Neighbouring jobs one crew can clear in a single trip.',
+   f:function(r){ return !!r.b; } },
+ { k:'season', n:'In season', cls:'s', act:'Open the file',
+   w:'Work the template says cannot be done in winter rain. Miss the window ' +
+     'and it waits a year.',
+   f:function(r){ return !!r.sq; } },
+ { k:'urgent', n:'Urgent on the record', cls:'u', act:'Approve it',
+   w:'The severity a resident or a council officer put on the report.',
+   f:function(r){ return !!r.ug; } }
+];
+
+/* ---------- HIS THREE BANDS, 29 Dec ----------------------------------
+   The six places group into three. He named them, after the audit threw out
+   his first two tries: "Verifier needed" was false (0 of 19 Built in phases
+   jobs need one — sign-off is keyed to money, not phases) and "One day
+   jobs" was false (a bundle of 15 one-pass jobs is two crew-days).
+
+   Two of the three are the platform's own procurement words — the route
+   filter already reads Buy on invoice / Request for quotations / Open
+   tender. The third is held together by its ACTIONS: "Answer it" and "Ask
+   for a photograph" are both messages back to whoever reported it, not
+   steps on the job.
+
+   The honest weakness, stated on the page: green and blue answer "how do
+   you pay for it", red answers "who do you write to". Two questions in one
+   row of bands, which is why No photograph yet sits in red while every
+   other one-pass job sits in green. "Can't be priced" would have united red
+   but is false — all 36 of those rows already carry a figure. */
+var BANDS = [
+ { k:'reply', n:'Needs a reply', cls:'bd-r', of:['off','nophoto'],
+   w:'Your next move is a message, not a step on the job. One gets an ' +
+     'answer and closes; the other gets a request and comes back.' },
+ { k:'small', n:'Small jobs', cls:'bd-g', of:['tplp','press'],
+   w:'One-pass work, under the invoice limit, none of it close to crossing. ' +
+     'The council just buys it — the route filter already calls this ' +
+     '\u201cBuy on invoice\u201d.' },
+ { k:'big', n:'Quotes or phases', cls:'bd-b', of:['ceiling','staged'],
+   w:'Pressing approve does not finish it. One needs quotations or a ' +
+     'tender; the other commits you to a release schedule.' }
+];
+
+/* One home each, measured. Throws a console error if it ever stops
+   adding up, so a layout can never quietly print a wrong total. */
+function assign(rs){
+  var per = PLACES.map(function(){ return []; }), n = 0;
+  (rs || rows()).forEach(function(r){
+    for(var i = 0; i < PLACES.length; i++){
+      if(PLACES[i].f(r)){ per[i].push(r); n++; return; } }
+  });
+  var all = (rs || rows()).length;
+  if(n !== all) console.error('MODEL DOES NOT CLOSE: ' + n + ' of ' + all);
+  return per;
+}
+function placeOf(r){
+  for(var i = 0; i < PLACES.length; i++) if(PLACES[i].f(r)) return PLACES[i];
+  return PLACES[PLACES.length - 1];
+}
+function toolsOf(r){ return TOOLS.filter(function(t){ return t.f(r); }); }
+
+/* ---------- shared pieces ---------- */
+function tagsHTML(r){
+  return '<span class="tags">' + toolsOf(r).map(function(t){
+    return '<span class="chip ' + t.cls + '">' + esc(t.n) + '</span>'; })
+    .join('') + '</span>';
+}
+function rowHTML(r, withTags){
+  return '<button type="button" class="r">' +
+    '<span class="id">' + r.i + '</span>' +
+    '<span><span class="t">' + esc(r.t) + '</span><br>' +
+      '<span class="l">' + esc(r.l) + ' \u00b7 ' + esc(r.ty) + '</span></span>' +
+    '<span class="l">' + esc(placeOf(r).n) + '</span>' +
+    '<span class="v">' + money(r.v) + '</span>' +
+    (withTags === false ? '<span></span>' : tagsHTML(r)) +
+    '</button>';
+}
+function emptyHTML(s){ return '<p class="empty">' + esc(s) + '</p>'; }
+
+/* ---------- LAYOUT A: one list, tags on the row ---------- */
+function layoutA(){
+  var per = assign(), out = '';
+  PLACES.forEach(function(p, i){
+    if(!per[i].length) return;
+    out += '<div class="ghead"><b>' + esc(p.n) + '</b>' +
+      '<span>' + per[i].length + ' \u00b7 ' + esc(p.act) + '</span>' +
+      '<em>' + esc(p.w.split('.')[0]) + '.</em></div>' +
+      per[i].map(function(r){ return rowHTML(r); }).join('');
+  });
+  return '<p class="l" style="margin:0 0 10px;color:var(--dim);font-size:13px">' +
+    'No boxes at all. One list, in the order the places are tested, with ' +
+    'each request\u2019s tools printed on its own row.</p>' +
+    '<div class="rows">' + out + '</div>';
+}
+
+/* ---------- LAYOUT B: places listed, tools as filters ---------- */
+function layoutB(){
+  var rs = rows().filter(function(r){
+    return TOOLS.every(function(t){ return !FILT[t.k] || t.f(r); }); });
+  var per = assign(rs), on = TOOLS.filter(function(t){ return FILT[t.k]; });
+  /* counts shown on every option are counts WITHIN the current narrowing,
+     which is what the filter guidance asks for: say what you will get. */
+  var bar = '<div class="fbar"><span class="fl">Narrow by</span>' +
+    TOOLS.map(function(t){
+      var n = rows().filter(function(r){
+        return t.f(r) && TOOLS.every(function(o){
+          return o.k === t.k || !FILT[o.k] || o.f(r); }); }).length;
+      return '<button type="button" class="fb' + (FILT[t.k] ? ' on' : '') +
+        '" data-filt="' + t.k + '">' + esc(t.n) + '<i>' + n + '</i></button>';
+    }).join('') +
+    (on.length ? '<button type="button" class="fb clr" data-filt="clear">' +
+      'Clear</button>' : '') + '</div>';
+  var out = '';
+  PLACES.forEach(function(p, i){
+    out += '<div class="ghead"><b>' + esc(p.n) + '</b>' +
+      '<span>' + per[i].length + ' \u00b7 ' + esc(p.act) + '</span>' +
+      '<em>' + esc(p.rail) + '</em></div>' +
+      (per[i].length ? per[i].map(function(r){ return rowHTML(r); }).join('')
+        : emptyHTML('Nothing here under this narrowing.'));
+  });
+  return bar +
+    '<p style="margin:0 0 10px;color:var(--dim);font-size:13px">' +
+    'The six places are the page. The three tools are tick-boxes above it, ' +
+    'with the number you will get printed on each \u2014 tick one and all six ' +
+    'places narrow at once.</p>' +
+    '<div class="rows">' + out + '</div>';
+}
+
+/* ---------- LAYOUT C: the grid ---------- */
+function layoutC(){
+  var per = assign(), rs = rows();
+  var head = '<tr><th class="l">A place it stands</th>' +
+    TOOLS.map(function(t){ return '<th>' + esc(t.n) + '</th>'; }).join('') +
+    '<th>No tool</th><th>All</th></tr>';
+  var body = PLACES.map(function(p, i){
+    var set = per[i];
+    var cells = TOOLS.map(function(t){
+      var n = set.filter(t.f).length;
+      return '<td' + (n ? '' : ' class="z"') + '><button type="button" ' +
+        'data-cell="' + p.k + '/' + t.k + '">' + n + '</button></td>';
+    }).join('');
+    var bare = set.filter(function(r){ return !toolsOf(r).length; }).length;
+    return '<tr><td class="l">' + esc(p.n) + '</td>' + cells +
+      '<td' + (bare ? '' : ' class="z"') + '><button type="button" ' +
+        'data-cell="' + p.k + '/none">' + bare + '</button></td>' +
+      '<td class="tt">' + set.length + '</td></tr>';
+  }).join('');
+  var foot = '<tr class="tot"><th class="l">All</th>' +
+    TOOLS.map(function(t){ return '<td>' + rs.filter(t.f).length + '</td>'; })
+      .join('') +
+    '<td>' + rs.filter(function(r){ return !toolsOf(r).length; }).length +
+    '</td><td>' + rs.length + '</td></tr>';
+  var open = '';
+  if(CELL){
+    var pk = CELL.split('/')[0], tk = CELL.split('/')[1];
+    var p = PLACES.filter(function(x){ return x.k === pk; })[0];
+    var set = per[PLACES.indexOf(p)].filter(function(r){
+      if(tk === 'none') return !toolsOf(r).length;
+      return TOOLS.filter(function(t){ return t.k === tk; })[0].f(r); });
+    open = '<div style="margin-top:12px">' +
+      '<button type="button" class="back" data-cell="clear">' +
+        '\u2190 close</button>' +
+      '<div class="ghead" style="border:1px solid var(--line);' +
+        'border-bottom:0;border-radius:10px 10px 0 0"><b>' + esc(p.n) +
+        '</b><span>' + (tk === 'none' ? 'no tool' :
+          esc(TOOLS.filter(function(t){ return t.k === tk; })[0].n)) +
+        ' \u00b7 ' + set.length + '</span><em>' + esc(p.act) + '</em></div>' +
+      '<div class="rows" style="border-radius:0 0 10px 10px">' +
+        (set.length ? set.map(function(r){ return rowHTML(r); }).join('')
+          : emptyHTML('Nothing in this cell.')) + '</div></div>';
+  }
+  return '<p style="margin:0 0 10px;color:var(--dim);font-size:13px">' +
+    'Places down, tools across. A request is one mark in one cell, so the ' +
+    'right-hand column and the bottom row both add up to your register \u2014 ' +
+    'the page proves it has not double-counted. Press any number to open it.' +
+    '</p><table class="mx">' + head + body + foot + '</table>' + open;
+}
+
+/* ---------- LAYOUT D: two steps ---------- */
+function layoutD(){
+  var per = assign();
+  if(!DOOR){
+    return '<p style="margin:0 0 11px;color:var(--dim);font-size:13px">' +
+      'Step one: six doors, and a request is only ever behind one of them. ' +
+      'The tools do not appear until you are inside \u2014 so the first screen ' +
+      'can never show the same job twice.</p><div class="doors">' +
+      PLACES.map(function(p, i){
+        return '<button type="button" class="door" data-door="' + p.k + '">' +
+          '<span class="n"><b>' + per[i].length + '</b>' +
+            '<span>requests</span></span>' +
+          '<h5>' + esc(p.n) + '</h5><p>' + esc(p.w) + '</p>' +
+          '<span class="act">' + esc(p.act) + '</span></button>';
+      }).join('') + '</div>';
+  }
+  var p = PLACES.filter(function(x){ return x.k === DOOR; })[0];
+  var set = per[PLACES.indexOf(p)];
+  var shown = set.filter(function(r){
+    return TOOLS.every(function(t){ return !DFILT[t.k] || t.f(r); }); });
+  var bar = '<div class="fbar"><span class="fl">Inside, narrow by</span>' +
+    TOOLS.map(function(t){
+      var n = set.filter(function(r){
+        return t.f(r) && TOOLS.every(function(o){
+          return o.k === t.k || !DFILT[o.k] || o.f(r); }); }).length;
+      return '<button type="button" class="fb' + (DFILT[t.k] ? ' on' : '') +
+        '" data-dfilt="' + t.k + '"' + (n ? '' : ' disabled') + '>' +
+        esc(t.n) + '<i>' + n + '</i></button>';
+    }).join('') + '</div>';
+  return '<button type="button" class="back" data-door="back">' +
+      '\u2190 all six places</button>' +
+    '<div class="ghead" style="border:1px solid var(--line);' +
+      'border-radius:10px 10px 0 0"><b>' + esc(p.n) + '</b>' +
+      '<span>' + shown.length + ' of ' + set.length + ' \u00b7 ' +
+      esc(p.act) + '</span><em>' + esc(p.rail) + '</em></div>' +
+    '<div style="border:1px solid var(--line);border-top:0;' +
+      'border-radius:0 0 10px 10px;padding:10px 11px 11px">' + bar +
+      '<div class="rows">' + (shown.length
+        ? shown.map(function(r){ return rowHTML(r); }).join('')
+        : emptyHTML('Nothing here under this narrowing.')) + '</div></div>';
+}
+
+/* ---------- LAYOUT E: his three bands ---------- */
+function layoutE(){
+  var per = assign(), rs = rows();
+  var idx = {}; PLACES.forEach(function(p, i){ idx[p.k] = i; });
+  var out = BANDS.map(function(bd){
+    var tot = bd.of.reduce(function(t, k){ return t + per[idx[k]].length; }, 0);
+    return '<section class="band ' + bd.cls + '">' +
+      '<div class="bh"><b>' + esc(bd.n) + '</b>' +
+        '<i>' + tot + ' of ' + rs.length + '</i>' +
+        '<span>' + esc(bd.w) + '</span></div>' +
+      '<div class="doors two">' + bd.of.map(function(k){
+        var p = PLACES[idx[k]], set = per[idx[k]];
+        return '<button type="button" class="door" data-door="' + p.k + '">' +
+          '<span class="n"><b>' + set.length + '</b><span>requests</span>' +
+          '</span><h5>' + esc(p.n) + '</h5><p>' + esc(p.w) + '</p>' +
+          '<span class="act">' + esc(p.act) + '</span></button>';
+      }).join('') + '</div></section>';
+  }).join('');
+  var tools = '<h2 class="sh" style="margin-top:13px">Tools \u00b7 ' +
+      TOOLS.length + ' boxes</h2>' +
+    '<p class="toolw">\u201cWays of working a pile. Not places a request ' +
+      'stands \u2014 they cut across every group above.\u201d ' +
+      '<i>\u2014 the rail\u2019s own words</i></p><div class="boxes">' +
+    TOOLS.map(function(t){
+      var set = rs.filter(t.f);
+      return '<article class="bx' + (set.length ? '' : ' zero') + '">' +
+        '<p class="n"><b>' + set.length + '</b><span>requests</span></p>' +
+        '<h4>' + esc(t.n) + '</h4><p>' + esc(t.w) + '</p>' +
+        '<span class="act">' + esc(t.act) + '</span></article>';
+    }).join('') + '</div>';
+  if(DOOR){
+    var p = PLACES.filter(function(x){ return x.k === DOOR; })[0];
+    var set = per[idx[DOOR]];
+    out += '<div style="margin-top:12px">' +
+      '<button type="button" class="back" data-door="back">' +
+        '\u2190 close</button>' +
+      '<div class="ghead" style="border:1px solid var(--line);' +
+        'border-radius:10px 10px 0 0"><b>' + esc(p.n) + '</b>' +
+        '<span>' + set.length + ' \u00b7 ' + esc(p.act) + '</span>' +
+        '<em>' + esc(p.rail) + '</em></div>' +
+      '<div class="rows" style="border-radius:0 0 10px 10px">' +
+        (set.length ? set.map(function(r){ return rowHTML(r); }).join('')
+          : emptyHTML('Nothing here.')) + '</div></div>';
+  }
+  return '<p style="margin:0 0 11px;color:var(--dim);font-size:13px">' +
+    'The same six places, banded three ways. <b>Two of the three names are ' +
+    'the platform\u2019s own</b> \u2014 the route filter already reads Buy on ' +
+    'invoice / Request for quotations / Open tender. Press a place to open ' +
+    'it.</p>' + out + tools +
+    '<div class="tally" style="background:#fffaf2;border-color:#f0d8b0">' +
+    '<b>The one weakness, said out loud.</b> <b>Small jobs</b> and ' +
+    '<b>Quotes or phases</b> answer \u201chow do you pay for it\u201d. ' +
+    '<b>Needs a reply</b> answers \u201cwho do you write to\u201d. Two ' +
+    'questions in one row of bands \u2014 which is why No photograph yet ' +
+    'sits in red while every other one-pass job sits in green. ' +
+    '\u201cCan\u2019t be priced\u201d would have united red, but it is false: ' +
+    'all ' + rs.filter(function(r){ return !r.ph && gOf(r) !== 'off'; }).length +
+    ' of those rows already carry a figure.</div>';
+}
+
+var LAYOUTS = [
+ { id:'a', lb:'Layout A', n:'One list, tags on the row',
+   q:'No boxes. Every request once, in place order, tools printed beside it.',
+   fn:layoutA, mt:'one screen \u00b7 no clicks to see everything' },
+ { id:'b', lb:'Layout B', n:'Places listed, tools as filters',
+   q:'The six places are the page; the three tools tick on and off above it.',
+   fn:layoutB, mt:'the government filter pattern, counts and all' },
+ { id:'c', lb:'Layout C', n:'The grid \u2014 places down, tools across',
+   q:'Every request is one mark in one cell. The totals prove it.',
+   fn:layoutC, mt:'shows the overlap as a number, not a repeat' },
+ { id:'d', lb:'Layout D', n:'Two steps \u2014 pick a place, then narrow',
+   q:'Six doors first. Tools only appear once you are inside one.',
+   fn:layoutD, mt:'closest to the page you have now' },
+ { id:'e', lb:'Layout E \u00b7 yours', n:'Three bands over the six places',
+   q:'Needs a reply \u00b7 Small jobs \u00b7 Quotes or phases.',
+   fn:layoutE, mt:'your grouping, your names, audited' }
+];
+
+function tallyHTML(){
+  var rs = rows(), per = assign();
+  var sum = per.reduce(function(t, s){ return t + s.length; }, 0);
+  var tagged = rs.filter(function(r){ return toolsOf(r).length; }).length;
+  var marks = rs.reduce(function(t, r){ return t + toolsOf(r).length; }, 0);
+  return '<div class="tally"><b>The check, counted live.</b> ' +
+    'Six places hold <b>' + sum + '</b> of ' + rs.length + ' requests: ' +
+    (sum === rs.length ? '<span class="ok">every request has exactly one ' +
+      'home</span>' : '<span class="no">does not close</span>') +
+    ', <span class="ok">none counted twice</span>. ' +
+    'On top of that, ' + tagged + ' of them carry a tool \u2014 ' + marks +
+    ' tags in all. Those are tags on a row, not boxes, so they add nothing ' +
+    'to the ' + rs.length + '.</div>';
+}
+
+function modelHTML(){
+  var per = assign();
+  return '<div class="model"><h3>The model, the same in all four</h3>' +
+    '<p>The rail already draws this line. Its <b>Tools</b> group is defined ' +
+    'as \u201cways of working a pile. <b>Not places a request stands</b> \u2014 ' +
+    'they cut across every group above.\u201d So a request stands in one ' +
+    'place, and carries any number of tools as tags. Every name below is ' +
+    'copied from v6.html.</p>' +
+    '<div class="mrow">' + PLACES.map(function(p, i){
+      return '<span class="pl">' + esc(p.n) + '<i>' + per[i].length +
+        '</i></span>'; }).join('') + '</div>' +
+    '<div class="mrow">' + TOOLS.map(function(t){
+      return '<span class="tl">' + esc(t.n) + '<i>' +
+        rows().filter(t.f).length + '</i></span>'; }).join('') + '</div>' +
+    '<p style="margin-top:9px;font-size:12.5px">The blue row is exclusive and ' +
+    'adds up to your register. The green row cuts across it and is never a ' +
+    'box of its own in any of the four layouts.</p></div>';
+}
+
+function srcHTML(){
+  return '<div class="src"><h4>What this was checked against</h4><ul>' +
+    '<li><a href="https://design-patterns.service.justice.gov.uk/patterns/filter-a-list">' +
+      'Ministry of Justice \u2014 filter a list</a>: GOV.UK has no filter ' +
+      'component, so this is the pattern government services actually use. ' +
+      'Checkboxes for several at once, only the filters people need, and ' +
+      '\u201ca badge showing how many results will appear\u201d on each option.</li>' +
+    '<li><a href="https://design-system.dwp.gov.uk/research/filters">DWP ' +
+      'design system \u2014 filters research</a>: long facet lists get an ' +
+      'accordion, because they are hard to scan.</li>' +
+    '<li><a href="https://github.com/dbt-labs/dbt/pull/16516">dbt-labs</a> and ' +
+      '<a href="https://github.com/tibbe/linewright/pull/289">linewright</a>: ' +
+      'two queues doing one job \u201ccluttered triage views and filters\u201d; ' +
+      'both fixed it by keeping exactly one state per item.</li>' +
+    '<li><a href="https://oxmaint.com/industries/government/municipal-work-order-management-citizen-request">' +
+      'Municipal work-order systems</a>: each report is auto-tagged with ' +
+      'channel, location, category and priority \u2014 tags over one queue, ' +
+      'never queues of their own.</li>' +
+    '<li><a href="https://ifactoryapp.com/industries/government/municipal-work-order-management-citizen-request">' +
+      '311 intake</a>: every channel feeds <i>one</i> intake queue, then is ' +
+      'triaged by priority and department.</li>' +
+    '</ul></div>';
+}
+
+function go(){
+  var L = LAYOUTS.filter(function(x){ return x.id === PICK; })[0];
+  document.getElementById('page').innerHTML =
+    modelHTML() +
+    '<h2 class="sh">Four layouts of that one model</h2>' +
+    '<div class="opts">' + LAYOUTS.map(function(x){
+      return '<button type="button" class="opt' + (x.id === PICK ? ' on' : '') +
+        '" data-pick="' + x.id + '"><span class="lb">' + esc(x.lb) + '</span>' +
+        '<h4>' + esc(x.n) + '</h4><p>' + esc(x.q) + '</p>' +
+        '<span class="mt">' + esc(x.mt) + '</span></button>'; }).join('') +
+    '</div>' +
+    '<div class="live"><div class="hd"><div><h3>' + esc(L.n) + '</h3>' +
+      '<p>' + esc(L.q) + '</p></div>' +
+      '<div class="pf"><b>0 duplicates</b>by construction</div></div>' +
+      L.fn() + tallyHTML() + '</div>' +
+    srcHTML();
+  document.querySelectorAll('.scope button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.scope === SCOPE); });
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target.closest('[data-scope],[data-pick],[data-filt],[data-door],' +
+    '[data-dfilt],[data-cell]');
+  if(!t) return;
+  if(t.dataset.scope){ SCOPE = t.dataset.scope; DOOR = null; CELL = null;
+    FILT = {}; DFILT = {}; }
+  else if(t.dataset.pick){ PICK = t.dataset.pick; DOOR = null; CELL = null;
+    FILT = {}; DFILT = {}; }
+  else if(t.dataset.filt){
+    if(t.dataset.filt === 'clear') FILT = {};
+    else FILT[t.dataset.filt] = !FILT[t.dataset.filt]; }
+  else if(t.dataset.door){
+    DOOR = t.dataset.door === 'back' ? null : t.dataset.door; DFILT = {}; }
+  else if(t.dataset.dfilt){ DFILT[t.dataset.dfilt] = !DFILT[t.dataset.dfilt]; }
+  else if(t.dataset.cell){
+    CELL = t.dataset.cell === 'clear' ? null : t.dataset.cell; }
+  go();
+});
+go();
+</script>
+</body></html>

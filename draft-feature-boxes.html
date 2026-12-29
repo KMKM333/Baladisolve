@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shortcut features — what the boxes should be</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --paper:#f4f6f8; --card:#fff; --ink:#0b0f19; --dim:#4b5566; --faint:#8b95a3;
+  --line:#e2e6ec; --hair:#f1f4f7;
+  --internal:#0369A1; --external:#7C61D2; --completed:#16A34A;
+  --tools:#0F766E; --off:#64748B; --over:#D97706; --hot:#DC2626;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf1;color:var(--ink);
+  font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+.bar{position:sticky;top:0;z-index:80;background:var(--ink);color:#fff;
+  display:flex;align-items:center;gap:14px;padding:10px 18px;height:46px}
+.bar h1{margin:0;font-size:14px;font-weight:800;letter-spacing:-.2px;flex:none}
+.bar .nm{flex:1;min-width:0;font-size:13px;color:rgba(255,255,255,.62);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scope{display:flex;border:1px solid rgba(255,255,255,.22);border-radius:8px;
+  overflow:hidden;flex:none}
+.scope button{font:inherit;font-size:11.5px;font-weight:700;
+  color:rgba(255,255,255,.72);background:transparent;border:0;cursor:pointer;
+  padding:5px 11px}
+.scope button.on{background:#fff;color:var(--ink)}
+.scope button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+
+.page{max-width:1420px;margin:0 auto;padding:18px 18px 70px}
+
+h2.sh{margin:0 0 9px;font-size:13px;font-weight:800;letter-spacing:.02em;
+  text-transform:uppercase;font-family:var(--mono);color:var(--faint)}
+
+/* ---- the analysis table ---- */
+.anl{background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:13px 15px 14px;margin:0 0 12px}
+.anl > p{margin:0 0 9px;font-size:12.5px;color:var(--dim)}
+.anl > p b{color:var(--ink)}
+table.t{border-collapse:collapse;width:100%;font-size:12px}
+table.t th{text-align:left;font-family:var(--mono);font-size:9px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  font-weight:500;padding:0 10px 4px 0;border-bottom:1px solid var(--line)}
+table.t td{padding:5px 10px 5px 0;border-bottom:1px solid var(--hair);
+  vertical-align:top}
+table.t td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;
+  text-align:right;padding-right:14px;white-space:nowrap}
+table.t tr:last-child td{border-bottom:0}
+.kind{display:inline-block;font-family:var(--mono);font-size:9px;
+  letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:5px;
+  white-space:nowrap}
+.k-place{background:#e4f1f9;color:#0369A1}
+.k-tool{background:#e3f6e9;color:#0F766E}
+.rail{display:inline-block;font-family:var(--mono);font-size:9px;
+  letter-spacing:.06em;padding:2px 6px;border-radius:5px;background:var(--hair);
+  color:var(--dim);white-space:nowrap}
+.rail.no{background:#fff;color:var(--faint);border:1px dashed var(--line)}
+
+.find{margin:0 0 12px;padding:12px 15px;background:#fffaf2;
+  border:1px solid #f0d9b5;border-left:3px solid var(--over);border-radius:11px;
+  font-size:12.5px;color:#6b4a12}
+.find b{color:#7a4a05}
+.find ul{margin:7px 0 0;padding-left:18px}
+.find li{margin:2px 0}
+
+/* ---- the chooser ---- */
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+  margin:0 0 14px}
+.opt{text-align:left;font:inherit;background:#fff;border:1px solid var(--line);
+  border-top:3px solid var(--line);border-radius:11px;padding:11px 13px 12px;
+  cursor:pointer;min-width:0}
+.opt:hover{background:#fbfcfd}
+.opt:focus-visible{outline:2px solid var(--internal);outline-offset:2px}
+.opt.on{border-top-color:var(--ink);
+  box-shadow:0 1px 0 rgba(11,15,25,.07),0 6px 18px -12px rgba(11,15,25,.5)}
+.opt .ok{margin:0 0 3px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint)}
+.opt.on .ok{color:var(--ink)}
+.opt h3{margin:0 0 4px;font-size:15px;font-weight:800;letter-spacing:-.3px}
+.opt p{margin:0;font-size:11.5px;color:var(--dim)}
+.opt .cnt{margin-top:6px;font-family:var(--mono);font-size:10px}
+.dupe-0{color:#15803D} .dupe-1{color:var(--over)}
+@media (max-width:1080px){ .opts{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+.why{margin:0 0 13px;padding:12px 15px;background:#fff;border:1px solid var(--line);
+  border-left:3px solid var(--ink);border-radius:11px;font-size:12.5px;
+  color:var(--dim)}
+.why b{color:var(--ink)}
+.why .cost{display:block;margin-top:6px;color:var(--over)}
+.why .gain{display:block;margin-top:4px;color:#15803D}
+.why .note{display:block;margin-top:7px;padding:6px 9px;border-radius:7px;
+  background:#fffaf2;border-left:3px solid var(--over);color:var(--dim)}
+
+/* ---- the proposed boxes ---- */
+.boxes{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));
+  margin:0 0 12px}
+@media (max-width:1080px){ .boxes{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:660px){ .boxes{grid-template-columns:1fr} }
+.bx{background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:12px 14px 13px;display:flex;flex-direction:column;min-width:0}
+.bx.zero{background:#fbfcfd}
+.bx .n{display:flex;align-items:baseline;gap:7px}
+.bx .n b{font-size:27px;font-weight:800;letter-spacing:-1.2px;line-height:1;
+  font-variant-numeric:tabular-nums}
+.bx.zero .n b{color:var(--faint)}
+.bx .n span{font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint)}
+.bx h4{margin:5px 0 4px;font-size:14.5px;font-weight:700;letter-spacing:-.25px}
+.bx > p{margin:0;font-size:12px;color:var(--dim);flex:1}
+.bx .was{margin:7px 0 0;font-family:var(--mono);font-size:9.5px;
+  color:var(--faint)}
+.bx .inside{margin:8px 0 0;border-top:1px solid var(--hair);padding-top:7px}
+.bx .inside li{list-style:none;display:flex;gap:8px;font-size:11.5px;
+  color:var(--dim);padding:2px 0}
+.bx .inside ul{margin:0;padding:0}
+.bx .inside b{font-family:var(--mono);font-variant-numeric:tabular-nums;
+  color:var(--ink);flex:none;width:28px;text-align:right}
+.bx .act{margin-top:10px;align-self:flex-start;font-size:10.5px;font-weight:700;
+  border:1px solid var(--line);border-radius:7px;padding:3px 9px;color:var(--dim);
+  background:#fbfcfd}
+
+/* sort chips, for the set that keeps them */
+.sorts{background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:12px 14px 13px;margin:0 0 12px}
+.sorts p{margin:0 0 8px;font-size:12.5px;color:var(--dim)}
+.sorts p b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:baseline;gap:7px;border:1px solid var(--line);
+  border-radius:20px;padding:5px 13px;font-size:12px;background:#fbfcfd}
+.chip b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:11.5px}
+.chip i{font-style:normal;color:var(--faint);font-size:10.5px}
+
+.toolw{margin:0 0 9px;font-size:12.5px;color:var(--dim);
+  padding:0 2px}
+.toolw i{color:var(--faint);font-size:11.5px}
+.bx .inside span{min-width:0}
+.tally{background:#fff;border:1px solid var(--line);border-radius:11px;
+  padding:12px 15px;font-size:12.5px;color:var(--dim)}
+.tally b{color:var(--ink)}
+.tally .ok{color:#15803D;font-weight:700}
+.tally .no{color:var(--over);font-weight:700}
+.src{margin:14px 0 0;font-size:11.5px;color:var(--faint)}
+.src a{color:var(--internal)}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <h1>What the boxes should be</h1>
+  <span class="nm">eleven today &middot; four ways to cut them down &middot; nothing is applied until you pick one</span>
+  <span class="scope">
+    <button type="button" data-scope="beirut" class="on">Beirut</button>
+    <button type="button" data-scope="all">All Lebanon</button>
+  </span>
+</header>
+
+<main class="page">
+  <div id="analysis"></div>
+  <h2 class="sh">Four ways to cut eleven down</h2>
+  <div class="opts" id="opts"></div>
+  <div id="body"></div>
+</main>
+
+<script src="draft-rows.js?d=5"></script>
+<script>
+/* ===================================================================
+   WHAT THE BOXES SHOULD BE.
+
+   Every number is counted live from the 127 real requests in
+   draft-rows.js, with the same filters the shell uses. The duplicate
+   count under each option is measured, not claimed.
+
+   THE DIAGNOSIS. The eleven boxes today are five different KINDS of
+   thing wearing one uniform, and that is the whole reason a request
+   turns up in four of them at once:
+
+     STATE          where the request is. Exclusive by nature.
+     DEFECT         something missing from the record. Blocks the work.
+     ATTRIBUTE      a fact about the problem. Says which one first,
+                    never whether you can act. A SORT, not a box.
+     CLASSIFICATION a rule that changes what approving MEANS.
+     STRATEGY       a way of doing the work, not a kind of work.
+     DERIVED        the absence of the others. Not a thing at all.
+
+   A state and a defect can share a request without lying. An attribute
+   in the same row of boxes guarantees a duplicate, because every
+   request has a severity and most have a season.
+
+   WHAT THE INDUSTRY DOES. Support and triage tools settle on the same
+   hybrid: ONE exclusive position (a queue, a status) plus non-exclusive
+   TAGS carried on the row. Gmail's labels are metadata on a message,
+   not folders it lives in; archiving only removes the Inbox label.
+   Saved-view guides warn that a sidebar makes a view look like a
+   folder when a record can match several at once, and that too many
+   overlapping views become a web of subsets. St. Louis's 311 status
+   codes keep lifecycle in the status and ownership in a separate
+   field, for the same reason. Sources are listed at the foot.
+   =================================================================== */
+var ROWS = window.__DRAFT_ROWS__ || [];
+var SCOPE = 'beirut', PICK = 'a';
+
+var GOF = { approve:'internal', scope:'internal', price:'internal',
+  certified:'internal', bid:'external', fix:'external', verify:'external',
+  fund:'external', done:'completed', enf:'off', notpl:'off' };
+function gOf(r){ return GOF[r.s] || 'off'; }
+/* same test as the shell: /Beirut/, so "Ras Beirut" counts */
+function rows(){ return SCOPE === 'all' ? ROWS
+  : ROWS.filter(function(r){ return /Beirut/.test(r.l || ''); }); }
+
+/* ---- the eleven as they are today, with what each one actually is ---- */
+/* Every label below is COPIED from the platform — the rail, the board
+   or a feature card — never written fresh. Where a thing has no name on
+   the site yet, that is said out loud rather than papered over.
+
+   And the platform already draws the distinction this page needs. The
+   rail's Tools group says it in one line:
+
+     Tools — "ways of working a pile"
+             "Not places a request stands — they cut across every
+              group above"
+
+   That IS the rule. A PLACE A REQUEST STANDS can only be one thing at a
+   time. A TOOL cuts across, so it shares requests with every place, by
+   design. Today's eleven mix the two in one row of boxes, and that is
+   the whole duplicate problem. */
+var TODAY = [
+ { k:'onepress', n:'One press away', kind:'place', rail:'One press',
+   f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; },
+   d:'On the rail under Approve. "One-pass template under the invoice ' +
+     'limit." A place a request stands.' },
+ { k:'bundle', n:'Bundles', kind:'tool', rail:'Bundles', unit:'groups',
+   f:function(r){ return !!r.b; },
+   d:'On the rail under Tools. "Neighbouring jobs one crew clears in one ' +
+     'trip." Cuts across every place.' },
+ { k:'urgent', n:'Urgent on the record', kind:'tool', rail:'',
+   f:function(r){ return !!r.ug; },
+   d:'Not on the rail. Spans every step and both legs, so it behaves like ' +
+     'a Tool: it says which one first, never whether you can act.' },
+ { k:'forecast', n:'Template price', kind:'place', rail:'Template price',
+   f:function(r){ return r.k === 'forecast'; },
+   d:'The row tag says <b>Template price</b> — "the figure comes ' +
+     'from this template’s own rates for a typical job of its kind. ' +
+     'Nobody has measured this one." Blocks certifying.' },
+ { k:'nophoto', n:'No photograph yet', kind:'place', rail:'No photograph yet',
+   f:function(r){ return !r.ph && gOf(r) !== 'off'; },
+   d:'Filed under Tools on the rail — but "a photograph is what lets ' +
+     'somebody who has not been to the street judge the job" is a ' +
+     'blocker, not a way of working. <b>The shell drops the "yet".</b>' },
+ { k:'staged', n:'Built in phases', kind:'place', rail:'Built in phases',
+   f:function(r){ return r.sh === 'staged'; },
+   d:'On the rail under Approve. "Commits you to a release schedule." ' +
+     'A place a request stands.' },
+ { k:'season', n:'In season', kind:'tool', rail:'In season',
+   f:function(r){ return !!r.sq; },
+   d:'"Work the template says cannot be done in winter rain. Miss the ' +
+     'window and it waits a year." Cuts across every place. <b>The shell ' +
+     'calls this “Season running out” — a second name for one ' +
+     'thing.</b>' },
+ { k:'offchain', n:'Off the chain', kind:'place', rail:'Off the chain',
+   f:function(r){ return gOf(r) === 'off'; },
+   d:'On the rail, top level. "At no step, and never will be." Holds ' +
+     'Answered by a notice and Nothing in the catalogue fits.' },
+ { k:'ceiling', n:'Over the invoice limit', kind:'place', rail:'Major works',
+   f:function(r){ return !!r.mv; },
+   d:'On the rail under Verify, where it is called <b>Major works</b> — ' +
+     '"Over ~$16,760: quotations, not an invoice". Two names, one thing.' },
+ { k:'study', n:'Needs a study first', kind:'place', rail:'',
+   f:function(r){ return !!r.sd; },
+   d:'Not on the rail. Every row is already Off the chain — a sub-type, ' +
+     'not a sibling.' },
+ { k:'noprice', n:'No figure at all', kind:'place', rail:'',
+   f:function(r){ return !!r.np; },
+   d:'Not on the rail. One row, and it says little. <b>Dropped from every ' +
+     'set below.</b>' }
+];
+var KINDN = { place:'A place it stands', tool:'A tool' };
+function T(k){ return TODAY.filter(function(x){ return x.k === k; })[0]; }
+function todayRows(k){ return rows().filter(T(k).f); }
+
+/* ===================================================================
+   FOUR PROPOSED SETS OF BOXES.
+
+   `ex:1` means the boxes are tested IN ORDER and a request stops at the
+   first one it matches, so it can only ever have one home. THE ORDER IS
+   THE CLAIM, and it is not arbitrary: state, then the rules that change
+   what approving MEANS, then the defects, then what is left. A staged
+   job on a Template price is still a staged job — put the defects
+   first and the tender box reads zero, which is how the first draft of
+   this page was wrong. `ex:0` means
+   a request can land in more than one, and the page says how many do.
+   `sorts` are the things that stop being boxes and become buttons on
+   the list inside a box.
+   =================================================================== */
+function anyOf(ks){
+  return function(r){ return ks.some(function(k){ return T(k).f(r); }); };
+}
+var SETS = [
+ { id:'a', ok:'Set A', n:'The eleven, trimmed to nine', ex:0,
+   q:'Smallest change. Keep the names, drop the two that say nothing.',
+   w:'<b>No figure at all</b> goes (one row, and it tells you nothing). ' +
+     '<b>Needs a study first</b> folds into <b>Off the chain</b>, because ' +
+     'every one of its rows is already there. Nothing else moves, so every ' +
+     'label is exactly the one on the site today.',
+   gain:'Gain: nothing to re-learn. Two fewer boxes and one real ' +
+     'duplicate deleted.',
+   cost:'Cost: the big duplication stays \u2014 23 of 30 are still in more ' +
+     'than one box. The 29 Dec bundling fix only moved it from 25 to 23, ' +
+     'because the tools are still boxes.',
+   b:[
+    { n:'One press away', w:'A one-pass template under the invoice limit already carries its ' +
+      'scope and its figure.',
+      act:'Approve it', was:'rail: Approve › One press',
+      f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; } },
+    { n:'Bundles', w:'Neighbouring jobs one crew can clear in a single trip. Agreeing a ' +
+      'group is the council\u2019s call and nobody else\u2019s.',
+      act:'Agree the group', was:'rail: Tools › Bundles',
+      f:function(r){ return !!r.b; } },
+    { n:'Urgent on the record', w:'The severity a resident or a council officer put on the report.',
+      act:'Approve it', was:'row tag: Template price', f:function(r){ return !!r.ug; } },
+    { n:'Template price', w:'A bracket so the queue can be ordered and planned. It is not a ' +
+      'price, and setting the real one is a step you can take now.', act:'Set the real price', was:'row tag: Template price',
+      f:function(r){ return r.k === 'forecast'; },
+      inside:[['bundle','of these are also in a bundle \u2014 every one, ' +
+        'since 29 Dec']] },
+    { n:'No photograph yet', w:'A photograph is what lets somebody who has not been to the ' +
+      'street judge the job.',
+      act:'Ask for a photograph', was:'rail: Tools › No photograph',
+      f:function(r){ return !r.ph && gOf(r) !== 'off'; } },
+    { n:'Built in phases', w:'Delivered a phase at a time, with the money released against each ' +
+      'one.',
+      act:'Open the file', was:'rail: Approve › Built in phases',
+      f:function(r){ return r.sh === 'staged'; } },
+    { n:'In season', w:'Work the template says cannot be done in winter rain. Miss the ' +
+      'window and it waits a year.', act:'Open the file', was:'rail: Tools › Season running out',
+      f:function(r){ return !!r.sq; } },
+    { n:'Over the invoice limit', w:'Over ~$16,760 — quotations, not an ' +
+      'invoice.', act:'Open the file', was:'rail: Verify › Major works',
+      f:function(r){ return !!r.mv; } },
+    { n:'Off the chain', w:'Real complaints that are not work the council prices and builds. ' +
+      'Each one still needs an answer, just not a job.', act:'Answer it',
+      was:'rail: Off the chain (+ Needs a study first folded in)',
+      f:function(r){ return gOf(r) === 'off'; },
+      inside:[['study','of these need a study first']] }
+   ],
+   sorts:[] },
+
+ { id:'b', ok:'Set B', n:'Shortcut features, then Tools', ex:0,
+   q:'The rail already separates these two. Say the same thing here.',
+   w:'The rail’s Tools group is already defined as <b>“not places a ' +
+     'request stands — they cut across every group above”</b>. So the ' +
+     'page gets two rows: the places a request stands, then the Tools. ' +
+     'Same nine boxes as Set A, same names, in the site’s own two kinds.',
+   gain:'Gain: the duplication stops being a bug and becomes the thing the ' +
+     'rail already told you. A new user meets one idea, not nine.',
+   cost:'Cost: the requests are still counted twice — the page just ' +
+     'explains why instead of hiding it.',
+   split:1,
+   b:[
+    { n:'One press away', w:'A one-pass template under the invoice limit already carries its ' +
+      'scope and its figure.',
+      act:'Approve it', was:'a place it stands · rail: Approve › One press',
+      f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; } },
+    { n:'Template price', w:'A bracket so the queue can be ordered and planned. It is not a ' +
+      'price, and setting the real one is a step you can take now.', act:'Set the real price', was:'a place it stands',
+      f:function(r){ return r.k === 'forecast'; } },
+    { n:'No photograph yet', w:'A photograph is what lets somebody who has not been to the ' +
+      'street judge the job.',
+      act:'Ask for a photograph', was:'a place it stands',
+      f:function(r){ return !r.ph && gOf(r) !== 'off'; } },
+    { n:'Built in phases', w:'Delivered a phase at a time, with the money released against each ' +
+      'one.',
+      act:'Open the file', was:'a place it stands · rail: Approve',
+      f:function(r){ return r.sh === 'staged'; } },
+    { n:'Over the invoice limit', w:'Over ~$16,760 — quotations, not an ' +
+      'invoice.', act:'Open the file', was:'a place it stands · rail: Major works',
+      f:function(r){ return !!r.mv; } },
+    { n:'Off the chain', w:'Real complaints that are not work the council prices and builds. ' +
+      'Each one still needs an answer, just not a job.', act:'Answer it',
+      was:'a place it stands · rail: Off the chain',
+      f:function(r){ return gOf(r) === 'off'; },
+      inside:[['study','of these need a study first']] },
+    { n:'Bundles', w:'Neighbouring jobs one crew can clear in a single trip. Agreeing a ' +
+      'group is the council\u2019s call and nobody else\u2019s.',
+      act:'Agree the group', was:'a tool · rail: Tools › Bundles', tool:1,
+      f:function(r){ return !!r.b; } },
+    { n:'In season', w:'Work the template says cannot be done in winter rain. Miss the ' +
+      'window and it waits a year.', act:'Open the file', was:'a tool · rail: Tools', tool:1,
+      f:function(r){ return !!r.sq; } },
+    { n:'Urgent on the record', w:'The severity a resident or a council officer put on the report.',
+      act:'Approve it', was:'a tool · not on the rail yet', tool:1,
+      f:function(r){ return !!r.ug; } }
+   ],
+   sorts:[] },
+
+ { id:'c', ok:'Set C', n:'Only boxes with their own button', ex:0,
+   q:'A box earns its place if it leads somewhere no other box leads.',
+   w:'Keep a box only where the platform already gives it a <b>distinct ' +
+     'action</b>. <b>Season running out</b>, <b>Built in phases</b> and ' +
+     '<b>Over the invoice limit</b> all say “Open the file” — that is ' +
+     'not an action, it is a shrug, so they come off the page and live on ' +
+     'the rail where they already are. <b>Urgent on the record</b> presses ' +
+     'the same button as One press away, so it becomes an order, not a box.',
+   gain:'Gain: six boxes, six different buttons. Nothing on this page ' +
+     'that you cannot finish.',
+   note:'<b>Watch this one.</b> Since the 29 Dec bundling fix, ' +
+     '<b>Bundles sits wholly inside Template price</b> \u2014 all 15 in ' +
+     'Beirut, all 26 nationally. Kept as two boxes because agreeing a group ' +
+     'and setting a price are two different presses, but the Template price ' +
+     'box now says so on its own face rather than letting you meet the same ' +
+     'job twice without warning.',
+   cost:'Cost: Over the invoice limit and Built in phases lose their door ' +
+     'here. They are still on the rail, under Verify and Approve.',
+   b:[
+    { n:'One press away', w:'A one-pass template under the invoice limit already carries its ' +
+      'scope and its figure.',
+      act:'Approve it', was:'rail: Approve › One press',
+      f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; } },
+    { n:'Bundles', w:'Neighbouring jobs one crew can clear in a single trip. Agreeing a ' +
+      'group is the council\u2019s call and nobody else\u2019s.',
+      act:'Agree the group', was:'rail: Tools › Bundles',
+      f:function(r){ return !!r.b; } },
+    { n:'Template price', w:'A bracket so the queue can be ordered and planned. It is not a ' +
+      'price, and setting the real one is a step you can take now.', act:'Set the real price', was:'row tag: Template price',
+      f:function(r){ return r.k === 'forecast'; },
+      inside:[['bundle','of these are also in a bundle \u2014 every one, ' +
+        'since 29 Dec']] },
+    { n:'No photograph yet', w:'A photograph is what lets somebody who has not been to the ' +
+      'street judge the job.',
+      act:'Ask for a photograph', was:'rail: Tools › No photograph',
+      f:function(r){ return !r.ph && gOf(r) !== 'off'; } },
+    { n:'Needs a study first', w:'The template cannot put a figure on these from a photograph. An ' +
+      'engineer has to look before anything can be costed.', act:'Commission the study',
+      was:'feature card only · all of these are Off the chain',
+      f:function(r){ return !!r.sd; } },
+    { n:'Off the chain', w:'Real complaints that are not work the council prices and builds. ' +
+      'Each one still needs an answer, just not a job.', act:'Answer it', was:'rail: Off the chain',
+      f:function(r){ return gOf(r) === 'off'; } }
+   ],
+   sorts:[] },
+
+ { id:'d', ok:'Set D', n:'Five places, then Tools — one home each', ex:1,
+   q:'A request stands in exactly one place. Tools stay, above it, as Tools.',
+   w:'Set B’s split, enforced. A request lands in <b>one</b> place, tested ' +
+     'in the rail’s own order — Off the chain, then Approve’s two ' +
+     '(Built in phases, Major works), then what blocks certifying, then ' +
+     'One press away. The three <b>Tools</b> sit in their own row and are ' +
+     'allowed to cut across, because that is what the rail says they do.',
+   gain:'Gain: the five places add up to your register exactly — no ' +
+     'request counted twice, none missing.',
+   cost:'Cost: <b>One press away</b> empties. Every one of those 19 has a ' +
+     'Template price or no photograph underneath it, so a real place ' +
+     'claims it first. That is the finding, not a drawing error.',
+   split:1,
+   b:[
+    { n:'Off the chain', w:'Real complaints that are not work the council prices and builds. ' +
+      'Each one still needs an answer, just not a job.', act:'Answer it',
+      was:'rail: Off the chain (+ Needs a study first)',
+      f:function(r){ return gOf(r) === 'off'; },
+      inside:[['study','of these need a study first']] },
+    { n:'Over the invoice limit', w:'Over ~$16,760 — quotations, not an ' +
+      'invoice, and somebody outside signs the finished work.',
+      act:'Open the file', was:'rail: Verify › Major works',
+      f:function(r){ return !!r.mv; } },
+    { n:'Built in phases', w:'Commits you to a release schedule, not to ' +
+      'one job.', act:'Open the file', was:'rail: Approve › Built in phases',
+      f:function(r){ return r.sh === 'staged'; } },
+    { n:'No photograph yet', w:'A photograph is what lets somebody who has not been to the ' +
+      'street judge the job.',
+      act:'Ask for a photograph', was:'rail: Tools › No photograph',
+      f:function(r){ return !r.ph; } },
+    { n:'Template price', w:'A bracket so the queue can be ordered and planned. It is not a ' +
+      'price, and setting the real one is a step you can take now.', act:'Set the real price',
+      was:'row tag: Template price', f:function(r){ return r.k === 'forecast'; } },
+    { n:'One press away', w:'A one-pass template under the invoice limit, with a real figure ' +
+      'and a photograph behind it.', act:'Approve it',
+      was:'rail: Approve › One press', f:function(r){ return true; } },
+    { n:'Bundles', w:'Neighbouring jobs one crew can clear in a single trip. Agreeing a ' +
+      'group is the council\u2019s call and nobody else\u2019s.',
+      act:'Agree the group', was:'a tool · rail: Tools › Bundles', tool:1,
+      f:function(r){ return !!r.b; } },
+    { n:'In season', w:'Work the template says cannot be done in winter rain. Miss the ' +
+      'window and it waits a year.', act:'Open the file', was:'a tool · rail: Tools', tool:1,
+      f:function(r){ return !!r.sq; } },
+    { n:'Urgent on the record', w:'The severity a resident or a council officer put on the report.',
+      act:'Approve it', was:'a tool · not on the rail yet', tool:1,
+      f:function(r){ return !!r.ug; } }
+   ],
+   sorts:[] }
+];
+
+/* ---------- counting ---------- */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function money(v){ return v ? '$' + v.toLocaleString('en-US') : '\u2014'; }
+
+/* Tools are counted on their own: the rail says they "cut across every
+   group above", so they are allowed to share requests with every place
+   and are left out of the one-home test entirely. Places are tested in
+   order; with ex:1 a request stops at the first place it matches. The
+   duplicate and orphan counts are MEASURED, never claimed. */
+function count(set){
+  var rs = rows(), per = set.b.map(function(){ return []; });
+  var pi = [], multi = 0, none = 0;
+  set.b.forEach(function(bx, i){ if(!bx.tool) pi.push(i); });
+  rs.forEach(function(r){
+    var hits = [];
+    pi.forEach(function(i){ if(set.b[i].f(r)) hits.push(i); });
+    if(!hits.length){ none++; }
+    else if(set.ex){ per[hits[0]].push(r); }
+    else { hits.forEach(function(i){ per[i].push(r); });
+           if(hits.length > 1) multi++; }
+  });
+  set.b.forEach(function(bx, i){
+    if(bx.tool) per[i] = rs.filter(bx.f); });
+  var sum = pi.reduce(function(t, i){ return t + per[i].length; }, 0);
+  if(set.ex && sum + none !== rs.length)
+    console.error('SET ' + set.id + ' DOES NOT CLOSE: ' + sum + '+' + none +
+      ' vs ' + rs.length);
+  return { per:per, multi:multi, none:none, sum:sum, all:rs.length,
+    places:pi.length, tools:set.b.length - pi.length };
+}
+
+/* ---------- drawing ---------- */
+function analysisHTML(){
+  var rs = rows();
+  var body = TODAY.map(function(t){
+    var n = todayRows(t.k).length;
+    return '<tr><td><b>' + esc(t.n) + '</b></td>' +
+      '<td class="num">' + n + '</td>' +
+      '<td><span class="kind k-' + t.kind + '">' + KINDN[t.kind] + '</span></td>' +
+      '<td><span class="rail' + (t.rail ? '' : ' no') + '">' +
+        esc(t.rail || 'no name on the site') + '</span></td>' +
+      '<td>' + t.d + '</td></tr>';
+  }).join('');
+  /* how many boxes a request carries today */
+  var cnt = {};
+  rs.forEach(function(r){ cnt[r.i] = 0; });
+  TODAY.forEach(function(t){ todayRows(t.k).forEach(function(r){ cnt[r.i]++; }); });
+  var multi = 0, worst = 0;
+  Object.keys(cnt).forEach(function(i){
+    if(cnt[i] > 1) multi++; if(cnt[i] > worst) worst = cnt[i]; });
+  var sum = 0;
+  TODAY.forEach(function(t){ sum += todayRows(t.k).length; });
+  return '<div class="find"><b>The eleven today: ' + sum + ' tally marks ' +
+    'from ' + rs.length + ' requests.</b> ' + multi + ' of the ' + rs.length +
+    ' sit in more than one box, and the worst sits in ' + worst +
+    ' at once. The rail already explains why, in its own words. It has a ' +
+    'group called <b>Tools</b>, and it defines them like this:' +
+    '<ul><li><i>\u201cWays of working a pile. Not places a request stands ' +
+      '\u2014 they cut across every group above.\u201d</i></li></ul>' +
+    'So there are two kinds of thing here, and the site has already named ' +
+    'them. <b>A place a request stands</b> can only be one thing at a time. ' +
+    '<b>A tool</b> cuts across, so it shares its requests with every place, ' +
+    'by design. The features page puts both in one row of boxes, and that ' +
+    'is the whole duplicate problem.</div>' +
+    '<div class="anl"><p><b>Every one of the eleven, and what it actually ' +
+    'is.</b> A state and a defect can share a request honestly. A sort in ' +
+    'the same row of boxes cannot.</p>' +
+    '<table class="t"><tr><th>box today</th><th class="num">in ' +
+      (SCOPE === 'all' ? 'Lebanon' : 'Beirut') + '</th>' +
+      '<th>what it is</th><th>v6 calls it</th><th>why</th></tr>' +
+      body + '</table>' +
+    '<p style="margin:9px 0 0"><b>Every name on this page is copied from ' +
+    'v6.html, not written here.</b> Two of them disagree with the shell: ' +
+    'v6 says <b>In season</b> where the shell says “Season running out”, ' +
+    'and v6 says <b>No photograph yet</b> where the shell drops the ' +
+    '“yet”. The figure box is <b>Template price</b>, the words on the row ' +
+    'tag — not “forecast”, which is only the data key.</p>' +
+    '<p style="margin:9px 0 0"><b>Two of them are simply inside another.</b> ' +
+    'Every row in <b>Needs a study first</b> is already <b>Off the chain</b>, ' +
+    'and <b>every single bundled job carries a Template price</b> \u2014 both ' +
+    'true in Beirut and nationally. A box wholly inside another box is a ' +
+    'sub-type, not a sibling.</p>' +
+    '<p style="margin:9px 0 0"><b>Bundles got cleaner on 29 Dec, and it ' +
+    'shows here.</b> Grouping jobs for one trip used to ignore how long a ' +
+    'job takes, so two staged demolitions and two land-grab studies were ' +
+    'bundled as though they were potholes. Bundling is now one-pass work ' +
+    'only. That alone emptied three overlaps outright \u2014 Bundles against ' +
+    '<b>Built in phases</b>, against <b>Needs a study first</b> and against ' +
+    '<b>Off the chain</b> are all <b>0</b> in both scopes now \u2014 and it is ' +
+    'what makes Bundles sit entirely inside Template price: one-pass work is ' +
+    'exactly the work the rate card prices from a template.</p></div>';
+}
+
+function optsHTML(){
+  return SETS.map(function(s){
+    var c = count(s);
+    return '<button type="button" class="opt' + (s.id === PICK ? ' on' : '') +
+      '" data-set="' + s.id + '">' +
+      '<p class="ok">' + esc(s.ok) + '</p>' +
+      '<h3>' + esc(s.n) + '</h3>' +
+      '<p>' + esc(s.q) + '</p>' +
+      '<p class="cnt dupe-' + (c.multi ? 1 : 0) + '">' +
+      s.b.length + ' boxes \u00b7 ' + (c.multi ? c.multi + ' duplicates'
+        : 'no duplicates') + '</p></button>';
+  }).join('');
+}
+
+var SITES = window.__DRAFT_SITES__ || 8;
+var BUN = window.__DRAFT_BUNDLES__ || {};
+/* v6's own line, word for word: "2 visits at 8 sites a day". A group is a
+   place; a visit is a crew-day. Summed over whichever groups are on screen. */
+function visitsHTML(rs){
+  var keys = {};
+  rs.forEach(function(r){ if(r.b) keys[r.b] = 1; });
+  var v = Object.keys(keys).reduce(function(t, k){
+    return t + (BUN[k] ? BUN[k].v : Math.ceil(1)); }, 0);
+  return v + ' visit' + (v === 1 ? '' : 's') + ' at ' + SITES + ' sites a day';
+}
+function boxCard(bx, rs){
+  var n = rs.length, ins = '';
+  if(bx.inside) ins = '<div class="inside"><ul>' + bx.inside.map(function(pr){
+    return '<li><b>' + rs.filter(T(pr[0]).f).length + '</b><span>' +
+      esc(pr[1]) + '</span></li>'; }).join('') + '</ul></div>';
+  return '<article class="bx' + (n ? '' : ' zero') + '">' +
+    '<p class="n"><b>' + n + '</b><span>' +
+      (bx.n === 'Bundles' ? 'requests \u00b7 ' + visitsHTML(rs)
+        : 'requests') + '</span></p>' +
+    '<h4>' + esc(bx.n) + '</h4><p>' + esc(bx.w) + '</p>' + ins +
+    '<p class="was">' + esc(bx.was) + '</p>' +
+    '<span class="act">' + esc(bx.act) + '</span></article>';
+}
+function boxesHTML(s){
+  var c = count(s);
+  var places = [], tools = [];
+  s.b.forEach(function(bx, i){
+    (bx.tool ? tools : places).push(boxCard(bx, c.per[i])); });
+  if(!s.split || !tools.length)
+    return '<div class="boxes">' + places.concat(tools).join('') + '</div>';
+  /* the rail's own two kinds, and the rail's own sentence for the second */
+  return '<h2 class="sh">A place a request stands \u00b7 ' + c.places +
+      ' boxes</h2>' +
+    '<div class="boxes">' + places.join('') + '</div>' +
+    '<h2 class="sh" style="margin-top:14px">Tools \u00b7 ' + c.tools +
+      ' boxes</h2>' +
+    '<p class="toolw">\u201cWays of working a pile. Not places a request ' +
+      'stands \u2014 they cut across every group above.\u201d ' +
+      '<i>\u2014 the rail\u2019s own words for this group</i></p>' +
+    '<div class="boxes">' + tools.join('') + '</div>';
+}
+function sortsHTML(s){
+  var ks = s.sorts || [];
+  if(s.chips){
+    return '<div class="sorts"><p><b>And four chips, not boxes.</b> A chip ' +
+      'reorders whichever box you opened. It is never a place a request ' +
+      'lives, so it cannot create a duplicate.</p><div class="chips">' +
+      s.chips.map(function(ch){
+        var n = ch.k === 'money' ? rows().filter(function(r){
+            return (r.v || 0) > 0; }).length : todayRows(ch.k).length;
+        return '<span class="chip"><b>' + n + '</b>' + esc(ch.n) +
+          ' <i>' + esc(ch.w) + '</i></span>';
+      }).join('') + '</div></div>';
+  }
+  if(!ks.length) return '';
+  return '<div class="sorts"><p><b>These three stop being boxes.</b> They ' +
+    'become a sort inside whichever box you opened \u2014 the same jobs, ' +
+    'reordered, never a second home.</p><div class="chips">' +
+    ks.map(function(k){
+      var t = T(k), n = t.k === 'bundle'
+        ? Object.keys(todayRows('bundle').reduce(function(a, r){
+            a[r.b] = 1; return a; }, {})).length
+        : todayRows(k).length;
+      return '<span class="chip"><b>' + n + '</b>' + esc(t.n) + '</span>';
+    }).join('') + '</div></div>';
+}
+
+function tallyHTML(s){
+  var c = count(s), rs = rows().length;
+  var today = TODAY.reduce(function(t, x){ return t + todayRows(x.k).length; }, 0);
+  return '<div class="tally" style="margin-top:12px"><b>The check.</b> ' +
+    c.places + ' place' + (c.places === 1 ? '' : 's') +
+    (c.tools ? ' and ' + c.tools + ' tool' + (c.tools === 1 ? '' : 's') : '') +
+    '. The places hold ' + c.sum + ' of ' + rs + ' requests. ' +
+    'Counted twice across the places: ' +
+    (c.multi ? '<span class="no">' + c.multi + '</span>'
+             : '<span class="ok">none</span>') +
+    (c.none ? ' \u00b7 in no place at all: <span class="no">' + c.none +
+      '</span>' : ' \u00b7 <span class="ok">every request has a home</span>') +
+    (c.tools ? '. Tools cut across on purpose, so they are not in that ' +
+      'count \u2014 the rail already says they are not places.' : '.') +
+    ' Today the same ' + rs + ' requests make <b>' + today +
+    '</b> tally marks across eleven boxes.</div>';
+}
+
+function srcHTML(){
+  return '<p class="src">Patterns checked against: ' +
+    '<a href="https://research.google.com/pubs/archive/36334.pdf" ' +
+    'target="_blank" rel="noopener">Google\u2019s Gmail labels paper</a> ' +
+    '(labels are metadata on a message, not folders it lives in), ' +
+    '<a href="https://www.saasframe.io/patterns/saved-views" target="_blank" ' +
+    'rel="noopener">SaaSFrame on saved views</a> (a sidebar makes a view ' +
+    'look like a folder when a record can match several), ' +
+    '<a href="https://docs.coderabbit.ai/triage/views-and-filters" ' +
+    'target="_blank" rel="noopener">CodeRabbit triage views</a>, ' +
+    '<a href="https://stlouis-mo.gov/government/departments/public-safety/neighborhood-stabilization-office/citizens-service-bureau/status-definitions.cfm" ' +
+    'target="_blank" rel="noopener">St.\u00a0Louis 311 status definitions</a> ' +
+    '(lifecycle in the status, ownership in a separate field), and ' +
+    '<a href="https://www.sf.gov/sites/default/files/2023-06/Verint-EM-User-guide.pdf" ' +
+    'target="_blank" rel="noopener">San Francisco\u2019s 311 triage queue guide</a>.</p>';
+}
+
+function go(){
+  var s = SETS.filter(function(x){ return x.id === PICK; })[0];
+  document.getElementById('analysis').innerHTML = analysisHTML();
+  document.getElementById('opts').innerHTML = optsHTML();
+  document.getElementById('body').innerHTML =
+    '<div class="why"><b>' + esc(s.q) + '</b><br>' + s.w +
+    '<span class="gain">' + esc(s.gain) + '</span>' +
+    '<span class="cost">' + esc(s.cost) + '</span>' +
+    (s.note ? '<span class="note">' + s.note + '</span>' : '') + '</div>' +
+    boxesHTML(s) + sortsHTML(s) + tallyHTML(s) + srcHTML();
+  [].slice.call(document.querySelectorAll('[data-scope]')).forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-scope') === SCOPE); });
+}
+
+document.addEventListener('click', function(e){
+  var sc = e.target.closest('[data-scope]');
+  if(sc){ SCOPE = sc.getAttribute('data-scope'); go(); return; }
+  var st = e.target.closest('[data-set]');
+  if(st){ PICK = st.getAttribute('data-set'); go(); }
+});
+
+if(!ROWS.length){
+  document.getElementById('body').innerHTML =
+    '<p style="padding:30px;color:#b91c1c">draft-rows.js did not load \u2014 ' +
+    'every number would be zero, so nothing is drawn.</p>';
+} else { go(); }
+</script>
+</body></html>

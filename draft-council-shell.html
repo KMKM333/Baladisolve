@@ -1,0 +1,1448 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Council account — the chosen shell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --paper:#f4f6f8; --card:#fff; --ink:#0b0f19; --dim:#4b5566; --faint:#8b95a3;
+  --line:#e2e6ec; --hair:#f1f4f7;
+  --internal:#0369A1; --external:#7C61D2; --completed:#16A34A;
+  --tools:#0F766E; --off:#64748B; --over:#D97706; --hot:#DC2626;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf1;color:var(--ink);
+  font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+.bar{position:sticky;top:0;z-index:80;background:var(--ink);color:#fff;
+  display:flex;align-items:center;gap:14px;padding:10px 18px;height:46px}
+.bar h1{margin:0;font-size:14px;font-weight:800;letter-spacing:-.2px;flex:none}
+.bar .nm{flex:1;min-width:0;font-size:13px;color:rgba(255,255,255,.62);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scope{display:flex;border:1px solid rgba(255,255,255,.22);border-radius:8px;
+  overflow:hidden;flex:none}
+.scope button{font:inherit;font-size:11.5px;font-weight:700;
+  color:rgba(255,255,255,.72);background:transparent;border:0;cursor:pointer;
+  padding:5px 11px}
+.scope button.on{background:#fff;color:var(--ink)}
+.scope button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+
+.page{max-width:1560px;margin:0 auto;padding:18px 18px 64px}
+.chg{margin:0 0 14px;padding:12px 15px;background:#fff;border:1px solid var(--line);
+  border-radius:11px;font-size:12.5px;color:var(--dim)}
+.chg b{color:var(--ink)}
+.chg ul{margin:7px 0 0;padding-left:18px}
+.chg li{margin:2px 0}
+.note{margin:16px 0 0;padding:13px 15px;background:#fffbf5;
+  border:1px solid #fde7c7;border-radius:11px;font-size:12.5px;color:#7c3a06}
+.note b{color:#5d2b04}
+
+/* ---------------- shell ---------------- */
+.app{display:grid;grid-template-columns:238px 1fr;background:var(--card);
+  border:1px solid #d3dae2;border-radius:13px;overflow:hidden;
+  box-shadow:0 8px 26px rgba(11,15,25,.07)}
+.app.icons{grid-template-columns:56px 1fr}
+.topnav{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:9px 15px;
+  border-bottom:1px solid var(--line);background:#fbfcfd}
+.topnav .mk{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;
+  letter-spacing:-.3px;flex:none}
+.topnav .mk i{width:17px;height:17px;border-radius:5px;background:var(--ink);
+  display:block}
+.topnav nav{display:flex;gap:14px;font-size:12.5px;color:var(--dim);flex:1}
+.topnav .who{display:flex;align-items:center;gap:7px;font-size:12px;flex:none;
+  background:#fff;border:1px solid var(--line);border-radius:20px;
+  padding:3px 11px 3px 4px}
+.topnav .who i{width:21px;height:21px;border-radius:50%;background:#dbe3ec;
+  display:grid;place-items:center;font-size:9px;font-weight:800;color:var(--dim);
+  font-style:normal}
+
+.rail{border-right:1px solid var(--line);background:#fbfcfd;padding:10px 0 12px;
+  min-height:620px;display:flex;flex-direction:column}
+.railtop{display:flex;gap:9px;align-items:center;padding:3px 13px 11px;
+  margin-bottom:4px;border-bottom:1px solid var(--line)}
+.railtop i{width:28px;height:28px;border-radius:7px;background:#dbe3ec;flex:none;
+  display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;
+  color:var(--dim)}
+.railtop b{display:block;font-size:13px;font-weight:800;letter-spacing:-.2px}
+.railtop span{display:block;font-size:10.5px;color:var(--faint)}
+.rgrpb{display:flex;align-items:center;gap:7px;width:100%;text-align:left;
+  font:inherit;background:transparent;border:0;cursor:pointer;padding:11px 13px 4px;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--faint)}
+.rgrpb:hover{color:var(--ink)}
+.rgrpb:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
+.rgrpb em{font-style:normal;margin-left:auto;font-size:9.5px}
+.rgrpb .car{width:9px;height:9px;flex:none;transition:transform .15s}
+.rgrpb.open .car{transform:rotate(90deg)}
+.rkid{display:none}
+.rkid.open{display:block}
+.ri{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;
+  background:transparent;border:0;cursor:pointer;padding:6px 13px;font-size:12.5px;
+  border-left:3px solid transparent;color:var(--ink)}
+.ri:hover{background:#eef2f6}
+.ri:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
+.ri.on{background:var(--ink);color:#fff;font-weight:700}
+.ri.on .n,.ri.on .wth{color:rgba(255,255,255,.66)}
+.ri.l2{padding-left:26px}
+.ri.l3{padding-left:40px;font-size:11.5px;color:var(--dim);font-weight:400}
+.ri.l3::before{content:'';width:8px;height:1px;background:var(--line);
+  margin-left:-14px;margin-right:6px;flex:none}
+.ri.on.l3{color:#fff}
+/* who you are dealing with, on the External lines */
+.ri .wth{font-size:10px;color:var(--faint);font-weight:400;white-space:nowrap}
+.ri .n{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint);
+  font-variant-numeric:tabular-nums;flex:none}
+.ri .n.z{opacity:.42}
+.ri.g-internal{border-left-color:var(--internal)}
+.ri.g-external{border-left-color:var(--external)}
+.ri.g-completed{border-left-color:var(--completed)}
+.ri.g-tools{border-left-color:var(--tools)}
+.ri.g-off{border-left-color:var(--off)}
+.ri.g-all{border-left-color:var(--ink)}
+.ri.olp{border-left-style:dashed}
+.rail .sp{flex:1}
+.rfoot{border-top:1px solid var(--line);margin-top:7px;padding-top:6px}
+.rtog{display:flex;align-items:center;gap:7px;width:100%;text-align:left;font:inherit;
+  font-size:11px;font-weight:700;color:var(--faint);background:transparent;border:0;
+  cursor:pointer;padding:7px 13px;border-top:1px solid var(--line)}
+.rtog:hover{color:var(--ink);background:#eef2f6}
+.icw{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 0}
+.icb{width:38px;height:34px;border-radius:9px;border:0;background:transparent;
+  cursor:pointer;display:grid;place-items:center;font-family:var(--mono);font-size:10px;
+  font-weight:600;color:var(--dim);position:relative}
+.icb:hover{background:#eef2f6}
+.icb.on{background:var(--ink);color:#fff}
+.icb em{position:absolute;top:1px;right:1px;font-style:normal;font-size:8px;
+  background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 2px;
+  color:var(--dim)}
+.icb.on em{background:var(--ink);border-color:rgba(255,255,255,.4);color:#fff}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.ph{display:flex;align-items:baseline;gap:11px;padding:14px 16px 8px;flex-wrap:wrap}
+.ph h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.ph .crumb{font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint);width:100%;margin-bottom:-6px}
+.ph em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:13px;
+  color:var(--faint)}
+.decl{padding:0 16px 10px;font-size:11.5px;color:var(--faint);font-family:var(--mono)}
+.mbody{padding:0 16px 18px;min-width:0}
+
+/* the dashboard's own two tabs */
+.dtabs{display:flex;gap:0;padding:0 16px;border-bottom:1px solid var(--line);
+  margin-bottom:13px}
+.dtab{font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--faint);
+  background:transparent;border:0;border-bottom:2px solid transparent;
+  padding:8px 2px 9px;margin-right:22px;display:flex;align-items:center;gap:7px}
+.dtab:hover{color:var(--ink)}
+.dtab:focus-visible{outline:2px solid var(--internal);outline-offset:2px}
+.dtab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.dtab em{font-style:normal;font-family:var(--mono);font-size:10px;
+  background:var(--hair);border-radius:5px;padding:1px 6px;color:var(--dim)}
+
+/* Map / Board, two buttons now */
+.vrow{display:flex;align-items:center;gap:7px;padding:0 16px 11px;flex-wrap:wrap}
+.vt{font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--dim);
+  background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 13px}
+.vt.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.vt:focus-visible{outline:2px solid var(--internal);outline-offset:2px}
+.vrow .sp{flex:1}
+.vrow .alleb{font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;
+  color:var(--internal);background:#fff;border:1px solid #bcd9ee;border-radius:7px;
+  padding:5px 11px}
+
+.list{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.r{display:flex;align-items:center;gap:10px;padding:7px 10px;background:#fff;border:0;
+  border-bottom:1px solid var(--hair);border-left:3px solid transparent;cursor:pointer;
+  text-align:left;width:100%;font:inherit}
+.r:last-child{border-bottom:0}
+.r:hover{background:#fafbfd}
+.r:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
+.r.g-internal{border-left-color:var(--internal)}
+.r.g-external{border-left-color:var(--external)}
+.r.g-completed{border-left-color:var(--completed)}
+.r.g-off{border-left-color:var(--off)}
+/* the one thing that ties a row to its pin */
+.r.lit{background:#eef4fa;box-shadow:inset 3px 0 0 var(--ink)}
+.r .id{flex:none;width:40px;font-family:var(--mono);font-size:10px;color:var(--faint)}
+.r .t{flex:1;min-width:0;font-size:12.5px;font-weight:600;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.r .l{flex:none;width:118px;font-size:11px;color:var(--dim);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.r .st{flex:none;width:76px}
+.r .v{flex:none;width:66px;text-align:right;font-family:var(--mono);font-size:11.5px;
+  font-variant-numeric:tabular-nums;color:var(--faint)}
+.r .go{flex:none;font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;
+  border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;
+  color:var(--dim)}
+.r .go.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill{display:inline-block;font-family:var(--mono);font-size:8px;letter-spacing:.06em;
+  text-transform:uppercase;padding:2px 5px;border-radius:5px;background:var(--hair);
+  color:var(--dim);white-space:nowrap}
+.pill.p-internal{background:#e4f1f9;color:#0369A1}
+.pill.p-external{background:#efebfa;color:#6b4fc9}
+.pill.p-completed{background:#e3f6e9;color:#15803D}
+.pill.p-off{background:#eef1f5;color:#5b6675}
+.empty{padding:16px 12px;font-size:11.5px;color:var(--faint);background:#fbfcfd;
+  text-align:center}
+.sect{display:flex;align-items:baseline;gap:9px;padding:7px 10px;background:#f7f9fb;
+  border-bottom:1px solid var(--hair);font-size:12px;font-weight:800}
+.sect em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:11px;
+  color:var(--faint)}
+.sect i{font-style:normal;font-weight:400;font-size:10.5px;color:var(--faint)}
+.fdoor{padding:7px 12px;border-top:1px solid var(--hair);font-size:11px;font-weight:700;
+  color:var(--internal);background:#fbfcfd;text-align:left;width:100%;border-left:0;
+  border-right:0;border-bottom:0;cursor:pointer;font:inherit}
+.fdoor:hover{background:#f3f8fc}
+/* NARROW ROW — two lines in a 305px column. The wide row's seven
+   side-by-side columns are impossible here, so the title takes line one
+   and the town, price and action share line two. */
+/* NO COLOUR ON THESE ROWS. The stripe means "which leg of the chain this
+   row is on" — and every row in these two boxes is on the same leg, so
+   every stripe was the same colour and said nothing. The box's own left
+   edge went too: amber in this app means "over the limit", and using it
+   to tell two boxes apart spends the word on something it does not mean.
+   Colour is reserved for a real difference; a heading tells them apart. */
+.r.nr{display:block;padding:7px 9px;border-left:0}
+.dsb.nar{border-left:1px solid var(--line)}
+.r.nr .t{display:block;width:auto;font-size:12.5px;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r.nr .sub{display:flex;align-items:center;gap:7px;margin-top:4px}
+.r.nr .sub em{font-style:normal;flex:1;min-width:0;font-size:10.5px;
+  color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r.nr .sub b{flex:none;font-family:var(--mono);font-size:11px;font-weight:400;
+  font-variant-numeric:tabular-nums;color:var(--faint)}
+.r.nr .go{padding:2px 7px;font-size:10px}
+/* the narrow box's own head is tighter, and its list fills what is left */
+.dsb.nar{display:flex;flex-direction:column}
+.dsb.nar .dsbh{padding:10px 11px 8px}
+.dsb.nar .dsbh h5{font-size:15px;line-height:1.2}
+.dsb.nar .dsbh p{font-size:11px}
+.dsb.nar .list{flex:1;border:0;border-top:1px solid var(--line);border-radius:0}
+
+/* ---- Map page: map on top, list under it, hover-linked ---- */
+.mapwrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  margin-bottom:10px}
+.map{position:relative;background:linear-gradient(#f6f9fb,#eef3f7);
+  height:clamp(340px,40vw,520px)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map circle{cursor:pointer;transition:r .12s}
+.map circle.lit{stroke:var(--ink);stroke-width:3}
+.maplab{position:absolute;left:10px;top:9px;font-family:var(--mono);font-size:9px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;
+  padding:3px 8px}
+.mapkey{display:flex;flex-wrap:wrap;gap:13px;padding:8px 11px;font-size:11px;
+  color:var(--faint);border-top:1px solid var(--line);background:#fbfcfd}
+.mapkey span{display:flex;align-items:center;gap:5px}
+.mapkey i{width:9px;height:9px;border-radius:50%;display:block}
+.mlist{max-height:430px;overflow-y:auto}
+
+/* which chain the board is showing */
+.bswitch{display:flex;gap:0;border:1px solid var(--line);border-radius:7px;
+  overflow:hidden;margin-left:14px}
+.bswitch button{font:inherit;font-size:11.5px;font-weight:700;color:var(--dim);
+  background:#fff;border:0;cursor:pointer;padding:5px 12px;display:flex;gap:7px;
+  align-items:center}
+.bswitch button+button{border-left:1px solid var(--line)}
+.bswitch button.on{background:var(--ink);color:#fff}
+.bswitch button:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
+.bswitch em{font-style:normal;font-family:var(--mono);font-size:10px;opacity:.6}
+.bwho{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--faint);font-weight:600;margin-top:1px}
+.belse{padding:8px 11px;font-size:11px;color:var(--faint);background:#fbfcfd;
+  border:1px dashed var(--line);border-radius:9px;margin:0 0 9px}
+/* what shape a thing is best read in */
+.shp{font-family:var(--mono);font-size:8px;letter-spacing:.09em;
+  text-transform:uppercase;font-weight:700;border-radius:5px;padding:2px 6px;
+  white-space:nowrap}
+.shp.s-map{background:#e6f4f1;color:var(--tools)}
+.shp.s-list{background:#e4f1f9;color:var(--internal)}
+.shp.s-cal{background:#fdf0e3;color:var(--over)}
+.fam{display:flex;align-items:baseline;gap:10px;margin:0 0 9px;padding-top:4px}
+.fam b{font-size:15px;font-weight:800;letter-spacing:-.3px}
+.fam i{font-style:normal;font-size:11.5px;color:var(--faint)}
+.fam em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:11px;
+  color:var(--faint)}
+.fam+.fgrid{margin-bottom:18px}
+/* board */
+.board{display:grid;grid-template-columns:repeat(var(--bc,4),1fr);gap:9px;
+  align-items:start}
+.bcol{background:#f7f9fb;border:1px solid var(--line);border-radius:10px;
+  overflow:hidden}
+.bch{padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;
+  position:relative}
+.bch::before{content:'';position:absolute;inset:0 0 auto 0;height:3px}
+.bcol.g-internal .bch::before{background:var(--internal)}
+.bcol.g-external .bch::before{background:var(--external)}
+.bcol.g-completed .bch::before{background:var(--completed)}
+.bcol.g-off .bch::before{background:var(--off)}
+.bch b{font-size:12.5px;font-weight:800}
+.bch em{font-style:normal;float:right;font-family:var(--mono);font-size:13px;
+  color:var(--faint)}
+.bbody{max-height:430px;overflow-y:auto;padding:6px;display:flex;
+  flex-direction:column;gap:5px}
+.bcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;
+  text-align:left;font:inherit;cursor:pointer;width:100%}
+.bcard:hover{border-color:var(--internal)}
+.bcard.lit{border-color:var(--ink);box-shadow:0 0 0 2px rgba(11,15,25,.1)}
+.bcard b{display:block;font-size:11.5px;font-weight:600;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.bcard span{display:block;font-size:10px;color:var(--faint);margin-top:1px}
+.bsub{padding:4px 7px 2px;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint)}
+
+/* ---- the dashboard, rebuilt from v2's 5 (register as the hero) and
+        8 (map-led), over the boxes the current dashboard already had ---- */
+.dg{display:grid;gap:11px;margin-bottom:11px;align-items:stretch}
+.dg>*{min-width:0}
+.dbx{display:flex;flex-direction:column}
+.dbx .grow{flex:1;min-height:0}
+.hero .dbxk{font-size:9.5px}
+/* age buckets */
+.age{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:2px 0 4px}
+.ag{padding:0 10px 2px 0;border-top:2px solid var(--line)}
+.ag b{display:block;font-family:var(--mono);font-size:25px;font-weight:600;
+  line-height:1.25;font-variant-numeric:tabular-nums}
+.ag span{font-family:var(--mono);font-size:8.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--faint)}
+.ag.z{opacity:.42}
+.ag.hot{border-top-color:var(--hot)}
+.ag.hot b{color:var(--hot)}
+/* months */
+.trk{display:flex;gap:4px;align-items:flex-end;flex:1;min-height:92px;
+  padding-top:6px}
+.trc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  height:100%}
+.trb{flex:1;width:100%;display:flex;gap:2px;align-items:flex-end}
+.trb i{flex:1;display:block;border-radius:2px 2px 0 0;min-height:2px}
+.t-r{background:var(--internal)}
+.t-f{background:var(--completed)}
+.trc span{font-family:var(--mono);font-size:8px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--faint)}
+.sw{display:inline-block;width:8px;height:8px;border-radius:2px;
+  margin-right:4px;vertical-align:-1px}
+/* who is answering */
+.ppl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;
+  gap:9px}
+.ppl li{display:flex;align-items:center;gap:8px}
+.av{width:22px;height:22px;border-radius:50%;background:#dbe3ec;flex:none;
+  display:grid;place-items:center;font-size:9px;font-weight:800;color:var(--dim)}
+.pn{flex:1;min-width:0;font-size:12px;font-weight:600;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.pn em{display:block;font-style:normal;font-family:var(--mono);font-size:8px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:400}
+.pb{flex:none;width:72px;height:5px;border-radius:3px;background:var(--hair);
+  overflow:hidden}
+.pb i{display:block;height:100%;background:var(--internal)}
+.ppl b{flex:none;font-family:var(--mono);font-size:12px;width:16px;
+  text-align:right;color:var(--dim)}
+/* the town box (NOT .map — that class is the big page map) */
+.tmap{flex:1;min-height:150px;border-radius:8px;overflow:hidden;
+  border:1px solid var(--line);background:#e8edf2}
+.tmap svg{display:block;width:100%;height:100%}
+.tmap circle{cursor:pointer}
+/* the one door to the features tab */
+.door{background:var(--ink);color:#fff;border-radius:11px;padding:12px 13px;
+  display:flex;flex-direction:column}
+.door .dbxk{color:rgba(255,255,255,.5)}
+.door h5{margin:0 0 9px;font-size:14px;font-weight:800;color:#fff}
+.door ul{list-style:none;margin:0 0 11px;padding:0;flex:1;display:grid;
+  gap:7px;align-content:start}
+.door li{display:flex;gap:10px;align-items:baseline}
+.door li b{font-family:var(--mono);font-size:17px;font-weight:600;min-width:26px;
+  font-variant-numeric:tabular-nums}
+.door li span{font-size:12.5px;color:rgba(255,255,255,.82)}
+.dbtn{font:inherit;font-size:12px;font-weight:700;cursor:pointer;width:100%;
+  border:0;border-radius:8px;background:#fff;color:var(--ink);padding:8px 10px;
+  text-align:center}
+.dbtn:hover{background:#e8edf2}
+.sub{margin:5px 0 0;font-size:11.5px;color:var(--faint)}
+
+/* ---- the existing dashboard, kept ---- */
+.chainbar{display:flex;align-items:center;gap:12px;padding:11px 14px;background:#fff;
+  border:1px solid var(--line);border-radius:11px;margin-bottom:11px}
+.chainbar b{font-size:14px;font-weight:800}
+.chainbar span{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint)}
+.chainbar .sh{margin-left:auto;font:inherit;font-size:11px;font-weight:700;
+  color:var(--internal);background:transparent;border:0;cursor:pointer;
+  font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.dband{display:grid;gap:11px;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));
+  margin-bottom:11px;align-items:start}
+.dbx{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 13px}
+.dbxk{margin:0 0 9px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint);font-weight:600}
+.dbx h5{margin:0 0 7px;font-size:14px;font-weight:800;letter-spacing:-.2px}
+.big{font-family:var(--mono);font-size:30px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.big.z{color:var(--faint)}
+.dbxw{margin:8px 0 0;font-size:11px;color:var(--faint);line-height:1.45}
+.pie{display:flex;gap:12px;align-items:center}
+.pie.col{flex-direction:column;gap:9px;align-items:stretch}
+.pie.col svg{align-self:center;flex:none}
+.pie.col .plegend{width:100%;align-content:start}
+/* his split: records on the left, numbers on the right */
+/* The gutter between Lists and Stats has to sit on the SAME x as the
+   gutter between the map and the register above it, or the page reads as
+   two unrelated grids. Both are 50/50, so the line runs straight down.
+   The inner pairs are 50/50 too, so their gutters line up across as well. */
+/* THE DASHBOARD IS A FIXED GRID. Four equal columns, explicit rows, one
+   box per cell. Every edge is a grid line, so every rule runs the full
+   width and the corners are square whatever the content does. Nothing
+   here is allowed to size itself from its own content. */
+.dgrid{display:grid;gap:11px;grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;margin-bottom:11px}
+.cell{min-width:0;display:grid}
+.cell > *{height:100%;margin:0}
+.dcol{display:flex;flex-direction:column;gap:11px;min-width:0}
+.dcolh{display:flex;align-items:baseline;gap:9px;padding:3px 2px 0}
+.dcol > .dcolh:first-child{padding-top:0}
+.dcolh b{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim)}
+.dcolh i{font-style:normal;font-size:11px;color:var(--faint)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:stretch}
+.pair>*{height:100%}
+@media (max-width:1150px){ .dsplit{grid-template-columns:1fr} }
+.pie svg{flex:none}
+.plegend{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:1px 10px}
+.plegend span{display:flex;align-items:center;gap:5px;font-size:10.5px;
+  color:var(--dim);min-width:0}
+.plegend i{width:8px;height:8px;border-radius:2px;flex:none}
+.plegend b{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--faint)}
+.plegend span.z{opacity:.45}
+.plegend em{font-style:normal;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.twonum{display:flex;gap:22px;margin-bottom:9px}
+.twonum div b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;
+  line-height:1}
+.twonum div span{font-size:10.5px;color:var(--faint)}
+.newest{border-top:1px solid var(--hair);max-height:184px;overflow-y:auto}
+.newest a{display:block;padding:6px 0;border-bottom:1px solid var(--hair);
+  text-decoration:none;color:inherit;cursor:pointer}
+.newest b{display:block;font-size:12px;font-weight:600;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.newest span{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--faint)}
+.shortlist{display:flex;flex-direction:column;gap:11px}
+.shortlist div{display:flex;gap:11px;align-items:baseline}
+.shortlist b{font-family:var(--mono);font-size:21px;font-weight:600;min-width:30px;
+  font-variant-numeric:tabular-nums}
+.shortlist b.z{color:var(--faint)}
+.shortlist em{font-style:normal;font-size:12.5px;font-weight:700;display:block}
+.shortlist i{font-style:normal;font-size:10.5px;color:var(--faint);display:block}
+.dgoal{margin-top:5px}
+/* at half width the goal box squares up, so the scale and the sentence
+   need room rather than sitting on one line */
+.pair .dgoal{margin-top:9px}
+.pair .dgoal > div:first-child{display:block}
+.pair .dgoal > div:first-child b{display:block;margin-top:2px;font-size:22px}
+.pair .ppl{gap:11px}
+.pair .pb{width:48px}
+.gbar{position:relative;height:13px;border-radius:4px;overflow:hidden;display:flex;
+  margin:7px 0 4px}
+.gbar i{display:block;height:100%}
+.gmark{position:absolute;top:-3px;width:2px;height:19px;background:var(--ink)}
+.gsc{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;
+  color:var(--faint)}
+.dold ul{list-style:none;margin:0;padding:0}
+.dold li{border-bottom:1px solid var(--hair)}
+.dold a{display:flex;gap:10px;align-items:baseline;padding:7px 0;cursor:pointer}
+.dold b{font-family:var(--mono);font-size:16px;font-weight:600;color:var(--over);
+  min-width:30px}
+.dold em{font-style:normal;font-size:12px;font-weight:600;display:block;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dold span{font-size:10.5px;color:var(--faint)}
+.dsb{background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden;
+  border-left:3px solid var(--internal)}
+.dsb.amber{border-left-color:var(--over)}
+/* ...but not on the dashboard's narrow pair. Amber is this app's word for
+   "over the limit"; a bundle is not over anything. Later rule, so it wins. */
+.dsb.nar,.dsb.nar.amber{border-left:1px solid var(--line)}
+.dsbh{padding:11px 13px 9px}
+.dsbk{margin:0 0 4px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint)}
+.dsbh h5{margin:0 0 5px;font-size:17px;font-weight:800;letter-spacing:-.3px}
+.dsbh p{margin:0;font-size:12px;color:var(--dim)}
+
+/* features cards */
+.fgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(430px,1fr))}
+.fc{background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden;
+  display:flex;flex-direction:column}
+.fch{display:flex;align-items:baseline;gap:9px;padding:10px 12px 7px}
+.fch b{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums}
+.fch.zero b{color:var(--faint)}
+.fch span{font-size:13.5px;font-weight:800;letter-spacing:-.2px}
+.fch em{font-style:normal;margin-left:auto;font-size:10px;color:var(--faint);
+  font-family:var(--mono)}
+.fcw{padding:0 12px 8px;font-size:11px;color:var(--faint);line-height:1.4}
+.fc .list{border:0;border-top:1px solid var(--hair);border-radius:0}
+.fc .r{padding:5px 10px}
+.fc .r .st{display:none}
+
+.olap{padding:7px 11px;font-size:11px;color:#7c3a06;background:#fffbf5;
+  border:1px solid #fde7c7;border-radius:9px;margin:0 0 10px}
+.olap b{color:#7c3a06}
+.hint{padding:7px 11px;font-size:11px;color:#0b4a6f;background:#f3f8fc;
+  border:1px solid #cfe3f3;border-radius:9px;margin:0 0 10px}
+
+@media (max-width:1150px){ .board{grid-template-columns:1fr 1fr} }
+@media (max-width:900px){
+  .app,.app.icons{grid-template-columns:1fr}
+  .rail{border-right:0;border-bottom:1px solid var(--line);min-height:0}
+  .r .l{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>Council account — shell 1</h1>
+  <span class="nm" id="nm"></span>
+  <span class="scope" id="scope">
+    <button type="button" data-scope="beirut">Beirut</button>
+    <button type="button" data-scope="all">All Lebanon</button>
+  </span>
+</div>
+
+<div class="page">
+  <div class="chg">
+    <b>Your four changes, built.</b>
+    <ul>
+      <li><b>The dashboard, rebuilt from three sources</b> — v2 layout 8
+        (map-led) puts your town and the register side by side at the top, at
+        equal weight; v2 layout 5 (register as the hero) packs small tiles
+        around them; and the current dashboard keeps the chain bar at the top
+        and the two start-here lists at the bottom, which are the only part you
+        can act on.</li>
+      <li><b>Shortcut features is a tab on the dashboard</b>, not a rail line:
+        <em>Dashboard data</em> / <em>Shortcut features</em>.</li>
+      <li><b>Map and list are one page called Map</b> — map on top, list
+        underneath, and hovering either one lights the other. Board stays a
+        kanban. So the toggle is <em>Map · Board</em>.</li>
+      <li><b>External lines name who you are dealing with</b> — Bid and Fix
+        say Experts, Fund says Sponsors, Verify says Verifiers.</li>
+    </ul>
+  </div>
+  <div id="stage"></div>
+  <div class="note" id="nt"></div>
+</div>
+
+<script src="draft-rows.js?d=5"></script>
+<script>
+/* ===================================================================
+   THE CHOSEN SHELL, with his notes of 29 Dec 2026.
+
+   Shell 1 of the six: the rail folds, only the group you are working in
+   is open, and \u00ab Collapse shrinks it to icons. Everything to the right
+   is the same surface.
+
+   WHAT CHANGED FROM THE SIX-SHELL DRAFT
+   1. The dashboard is v6's dashboard again, not the simplified one I
+      drew. Same boxes, same order, built from the same figures.
+   2. Shortcut features left the rail and became the dashboard's second
+      tab. One door fewer, and the two pages that answered the same
+      question are now one page with two tabs.
+   3. Map and List merged. A list under a map, hover-linked both ways,
+      is what v6's Workflow page already builds \u2014 this just makes it
+      the only form the map takes, so the toggle is Map \u00b7 Board.
+   4. Every External line carries the counterparty, because "Fund 0"
+      does not say who you would be waiting on.
+
+   Numbers come from the 127 real requests in draft-rows.js, read out of
+   v6 through its own functions. The map is still a STAND-IN scatter,
+   not Leaflet: what is being judged here is the hover link and where
+   the list sits, not the cartography.
+=================================================================== */
+
+var ALL = (window.__DRAFT_ROWS__ || []).slice();
+if(!ALL.length) document.getElementById('stage').innerHTML =
+  '<p style="padding:30px;color:#b91c1c">draft-rows.js did not load \u2014 ' +
+  'serve this page over http, not file://</p>';
+
+var SCOPE = 'beirut';
+function rows(){ return SCOPE === 'all' ? ALL
+  : ALL.filter(function(r){ return /Beirut/.test(r.l || ''); }); }
+function scopeName(){ return SCOPE === 'all' ? 'All Lebanon' : 'Beirut'; }
+
+var GOF = { approve:'internal', scope:'internal', price:'internal',
+  certified:'internal', bid:'external', fix:'external', verify:'external',
+  fund:'external', done:'completed', enf:'off', notpl:'off' };
+function gOf(r){ return GOF[r.s] || 'off'; }
+var SNAME = { approve:'Approve', scope:'Scope', price:'Price', certified:'Certified',
+  bid:'Bid', fix:'Fix', verify:'Fix', fund:'Fund', done:'Done',
+  enf:'Notice', notpl:'No fit' };
+function has(k){ return function(r){ return r.s === k; }; }
+
+/* `wth` is the account type on the other side of that step. His note:
+   a step you do not control should say who you are waiting on. */
+var TREE = [
+ { k:'internal', n:'Internal', g:'internal', w:'the council, alone',
+   q:'Nobody else has to move first',
+   kids:[
+    { k:'approve', n:'Approve', f:has('approve'), q:'Is it real, and is it ours?',
+      act:'Approve',
+      kids:[
+       { k:'press', n:'One press', q:'One-pass template under the invoice limit',
+         f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; } },
+       { k:'phases', n:'Built in phases', q:'Commits you to a release schedule',
+         f:function(r){ return r.s === 'approve' && r.sh === 'staged'; } }]},
+    { k:'scope', n:'Scope', f:has('scope'), q:'How big is it?', act:'Measure it' },
+    { k:'price', n:'Price', f:has('price'), q:'What does it cost?',
+      act:'Put a figure on it' },
+    { k:'certified', n:'Certified', f:has('certified'), act:'Send it out',
+      q:'Signed off, ready to go out',
+      note:'Empty everywhere, and that is the finding: 28 requests carry a ' +
+        'certified flag, but nothing in the app sets one.' }]},
+ { k:'external', n:'External', g:'external', w:'somebody outside',
+   q:'An expert or a sponsor holds it \u2014 you can chase, and that is all',
+   kids:[
+    { k:'bid', n:'Bid', wth:'Experts', f:has('bid'), act:'Choose the bidder',
+      q:'An organisation has bid against your bracket' },
+    { k:'fix', n:'Fix', wth:'Experts', act:'Chase it',
+      q:'A crew or a contractor has it',
+      f:function(r){ return r.s === 'fix' || r.s === 'verify'; } },
+    { k:'fund', n:'Fund', wth:'Sponsors', f:has('fund'), act:'Open the file',
+      q:'Sponsors are pledging against the target' },
+    { k:'verify', n:'Verify', wth:'Verifiers', over:1, act:'Open the file',
+      q:'Priced high enough that somebody outside signs the finished work',
+      f:function(r){ return !!(r.mv || r.mb); },
+      kids:[
+       { k:'major', n:'Major works', f:function(r){ return !!r.mv; },
+         q:'Over ~$16,760 \u2014 quotations, not an invoice' },
+       { k:'maybe', n:'Could cross the limit', f:function(r){ return !!r.mb; },
+         q:'Under it today, but the range reaches above' }]}]},
+ { k:'completed', n:'Completed', g:'completed', w:'finished',
+   q:'Signed off, paid, closed',
+   kids:[ { k:'done', n:'Completed', f:has('done'), q:'Signed off, paid, closed',
+     act:'Open the file' } ]},
+ { k:'tools', n:'Tools', g:'tools', over:1, w:'ways of working a pile',
+   q:'Not places a request stands \u2014 they cut across every group above',
+   kids:[
+    { k:'bundles', n:'Bundles', f:function(r){ return !!r.b; },
+      q:'Neighbouring jobs one crew clears in one trip', act:'Agree the group' },
+    { k:'season', n:'Season running out', f:function(r){ return !!r.sq; },
+      q:'A calendar window the work has to land inside', act:'Open the file' },
+    { k:'nophoto', n:'No photograph', act:'Ask for a photograph',
+      f:function(r){ return !r.ph && gOf(r) !== 'off'; },
+      q:'Nobody can size or certify what nobody has seen' }]},
+ { k:'off', n:'Off the chain', g:'off', w:'at no step, and never will be',
+   q:'Two reasons, and they do not overlap',
+   kids:[
+    { k:'enf', n:'Answered by a notice', f:has('enf'), act:'Answer it',
+      q:'Somebody is breaking a rule; nothing gets built' },
+    { k:'notpl', n:'Nothing in the catalogue fits', f:has('notpl'), act:'Answer it',
+      q:'A real problem, but not a job this council builds' }]}
+];
+
+var NODES = {}, FLAT = [];
+TREE.forEach(function(g){
+  g.lvl = 1; NODES[g.k] = g; FLAT.push(g);
+  g.kids.forEach(function(s){
+    s.lvl = 2; s.g = g.g; s.over = s.over || g.over; s.up = g;
+    NODES[s.k] = s; FLAT.push(s);
+    (s.kids || []).forEach(function(x){
+      x.lvl = 3; x.g = g.g; x.over = x.over || s.over; x.up = s;
+      x.act = x.act || s.act; x.wth = x.wth || s.wth;
+      NODES[x.k] = x; FLAT.push(x); });
+  });
+});
+var ALLP = { k:'allp', n:'All projects', g:'all', lvl:1, act:'Open the file',
+  q:'Everything on the register, whatever step it is at', w:'the whole register' };
+NODES.allp = ALLP;
+/* An overlapping child never feeds the node above it, or External reads
+   17 and the register stops adding up. */
+function collect(n, up){
+  if(n.k === 'allp') return rows();
+  if(n.f) return rows().filter(n.f);
+  var out = [], seen = {};
+  (n.kids || []).forEach(function(k){
+    if(up && k.over && !n.over) return;
+    collect(k, true).forEach(function(r){
+      if(!seen[r.i]){ seen[r.i] = 1; out.push(r); } }); });
+  return out;
+}
+function recount(){ FLAT.concat([ALLP]).forEach(function(n){
+  n._rows = collect(n, true); n.v = n._rows.length; }); }
+function cnt(k){ return (NODES[k] || { v:0 }).v; }
+function sumTop(){ return TREE.filter(function(g){ return !g.over; })
+  .reduce(function(a, g){ return a + g.v; }, 0); }
+
+/* WHICH ARE MAP THINGS AND WHICH ARE LIST THINGS
+   The test that separates them: DOES DOING TWO OF THEM TOGETHER COST
+   LESS THAN DOING THEM ONE AFTER THE OTHER?
+     yes, because they are near each other  -> MAP
+     yes, because they share a window       -> CALENDAR
+     no, the second costs exactly the same  -> LIST
+   Pressing two approve buttons costs the same as pressing one twice, so
+   One press is a list. Two potholes on the same street share one crew
+   day, so Bundles is a map. That is the whole rule. */
+var SHAPE = {
+  map:  { l:'Map',      w:'two of these together cost less than two trips' },
+  list: { l:'List',     w:'you work down it; where they are changes nothing' },
+  cal:  { l:'Calendar', w:'a window in the year, not a place on the ground' }
+};
+var FEATS = [
+ { k:'onepress', n:'One press away', act:'Approve it', shp:'list',
+   why:'Approving the twentieth costs exactly what approving the first did.',
+   f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; },
+   w:'A one-pass template under the invoice limit already carries the scope, ' +
+     'the figure and the route \u2014 one press answers all three questions.' },
+ { k:'bundle', n:'Bundles', act:'Agree the group',shp:'map',
+   why:'Proximity IS the saving. A bundle you cannot see is a list of unrelated jobs.',
+    unit:'',
+   f:function(r){ return !!r.b; },
+   w:'Neighbouring jobs one crew clears in a single trip.' },
+ { k:'urgent', n:'Urgent on the record', act:'Approve it',shp:'list',
+   why:'Ranked by how bad it is, not by where. You work down it.',
+   
+   f:function(r){ return !!r.ug; }, w:'Residents marked it critical or high.' },
+ { k:'forecast', n:'Priced from a forecast', act:'Set the real price',shp:'list',
+   why:'A data-quality queue. One wrong figure does not make the next one cheaper to fix.',
+   
+   f:function(r){ return r.k === 'forecast'; },
+   w:'The figure is a typical job on that template, not this job.' },
+ { k:'nophoto', n:'No photograph yet', act:'Ask for a photograph', shp:'map',
+   why:'Somebody has to go and photograph them \u2014 so it is a route, '
+     + 'exactly like a bundle.',
+   f:function(r){ return !r.ph && gOf(r) !== 'off'; },
+   w:'Nobody can size or certify what nobody has seen.' },
+ { k:'staged', n:'Built in phases', act:'Open the file',shp:'list',
+   why:'About time, not place. The real shape is a schedule, and nothing here draws one yet.',
+   
+   f:function(r){ return r.sh === 'staged'; },
+   w:'Approving commits you to a release schedule, not to one job.' },
+ { k:'season', n:'Season running out', act:'Open the file', shp:'cal',
+   why:'They share a window in the year, not a corner of the town \u2014 so '
+     + 'a map tells you nothing a list of dates would not.',
+   f:function(r){ return !!r.sq; },
+   w:'A calendar window the work has to land inside.' },
+ { k:'offchain', n:'Off the chain', act:'Answer it',shp:'list',
+   why:'A verdict queue — answer them one at a time.',
+   
+   f:function(r){ return gOf(r) === 'off'; },
+   w:'A notice or a referral, not a job you build.' },
+ { k:'ceiling', n:'Over the invoice limit', act:'Open the file',shp:'list',
+   why:'A money threshold. Two expensive jobs side by side are still two tender processes.',
+   
+   f:function(r){ return !!r.mv; },
+   w:'Quotations rather than an invoice, and an independent sign-off.' },
+ { k:'study', n:'Needs a study first', act:'Commission the study',shp:'list',
+   why:'Each needs its own survey. Being neighbours saves nothing.',
+   
+   f:function(r){ return !!r.sd; },
+   w:'Nothing can be priced until somebody surveys it.' },
+ { k:'noprice', n:'No figure at all', act:'Put a figure on it',shp:'list',
+   why:'One row. Nothing to see on a map.',
+   
+   f:function(r){ return !!r.np; },
+   w:'Not even a forecast \u2014 no template fits well enough.' }
+];
+function featRows(f){ return rows().filter(f.f); }
+var SITES = window.__DRAFT_SITES__ || 8;
+var BUN = window.__DRAFT_BUNDLES__ || {};
+/* Every other box counts requests, so this one does too. A GROUP IS A PLACE
+   (same template, within 2km, one council) and is not a unit of work: the
+   Beirut group holds 15 jobs, which is 2 crew-days at 8 sites a day, and v6
+   charges a call-out per trip. The trips belong in the unit line, where they
+   mean something, not in the headline where they contradict the list. */
+function featN(f){ return featRows(f).length; }
+function visitsOf(f){
+  var keys = {};
+  featRows(f).forEach(function(r){ if(r.b) keys[r.b] = 1; });
+  return Object.keys(keys).reduce(function(t, k){
+    return t + (BUN[k] ? BUN[k].v : 1); }, 0);
+}
+
+/* ---------- drawing ---------- */
+function money(v){ return v ? '$' + v.toLocaleString('en-US') : '\u2014'; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function caret(){
+  return '<svg class="car" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+    '<path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2.4" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function rowHTML(r, act){
+  var g = gOf(r);
+  return '<button type="button" class="r g-' + g + '" data-row="' + r.i +
+    '" data-lid="' + r.i + '">' +
+    '<span class="id">#' + r.i + '</span>' +
+    '<span class="t">' + esc(r.t) + '</span>' +
+    '<span class="l">' + esc(r.l) + '</span>' +
+    '<span class="st"><span class="pill p-' + g + '">' +
+      esc(SNAME[r.s] || r.s) + '</span></span>' +
+    '<span class="v">' + money(r.v) + '</span>' +
+    '<span class="go">Open</span>' +
+    (act ? '<span class="go pri">' + esc(act) + '</span>' : '') + '</button>';
+}
+/* The wide row carries seven things across: id, title, town, step, price,
+   Open, and the action. At 305px that is five too many. The narrow row
+   drops the id (nobody reads it), the step pill (every row in these two
+   boxes is at the same step — the headline already says so) and the Open
+   chip (the whole row is the Open button, so it was always a duplicate),
+   then puts what is left on two lines. Nothing is lost: the row still
+   opens, and the action is still one press. */
+function narRowHTML(r, act){
+  return '<button type="button" class="r nr g-' + gOf(r) + '" data-row="' +
+    r.i + '" data-lid="' + r.i + '">' +
+    '<span class="t">' + esc(r.t) + '</span>' +
+    '<span class="sub"><em>' + esc(r.l) + '</em>' +
+    '<b>' + money(r.v) + '</b>' +
+    (act ? '<span class="go pri">' + esc(act) + '</span>' : '') +
+    '</span></button>';
+}
+function narListHTML(rs, act, cap){
+  return '<div class="list">' +
+    rs.slice(0, cap).map(function(r){ return narRowHTML(r, act); }).join('') +
+    (rs.length > cap ? '<button type="button" class="fdoor">All ' + rs.length +
+      ' \u2192</button>' : '') + '</div>';
+}
+function listHTML(rs, act, cap, empty){
+  if(!rs.length) return '<div class="list"><div class="empty">' +
+    (empty || 'Nothing is waiting here \u2014 and that is the finding, not a gap.') +
+    '</div></div>';
+  return '<div class="list">' +
+    rs.slice(0, cap || 999).map(function(r){ return rowHTML(r, act); }).join('') +
+    (rs.length > (cap || 999) ? '<button type="button" class="fdoor">All ' +
+      rs.length + ' \u2192</button>' : '') + '</div>';
+}
+
+/* ---- Map: his merge. Map on top, the same list under it, each lighting
+        the other. The list is the whole list, not a second one. ---- */
+var MAPC = { internal:'#0369A1', external:'#7C61D2', completed:'#16A34A',
+  off:'#64748B' };
+var MAPN = { internal:'Internal', external:'External', completed:'Completed',
+  off:'Off the chain' };
+var BCOL = ['#0F766E', '#D97706', '#7C61D2', '#DC2626', '#0369A1', '#16A34A',
+  '#DB2777', '#65A30D'];
+function mapPageHTML(rs, act){
+  /* On Bundles the chain colour says nothing — what you need to see is
+     WHICH jobs belong to the same trip. So the pins take the bundle's
+     colour instead. This is the argument for the map, drawn. */
+  var byB = PICK === 'bundles' || PICK === 'tools', bk = {}, bn = 0;
+  if(byB) rs.forEach(function(r){
+    if(r.b && bk[r.b] == null) bk[r.b] = bn++; });
+  var pins = rs.map(function(r){
+    var a = (r.i * 2654435761) % 1000 / 1000, b = (r.i * 40503) % 997 / 997;
+    var col = (byB && r.b != null && bk[r.b] != null)
+      ? BCOL[bk[r.b] % BCOL.length] : (byB ? '#cbd5e1' : MAPC[gOf(r)]);
+    return '<circle data-lid="' + r.i + '" cx="' + (7 + a * 86).toFixed(2) +
+      '%" cy="' + (10 + b * 78).toFixed(2) + '%" r="6" fill="' + col +
+      '" fill-opacity=".85" stroke="#fff" stroke-width="1.6"></circle>'; }).join('');
+  var seen = {}; rs.forEach(function(r){ seen[gOf(r)] = 1; });
+  var key = byB
+    ? Object.keys(bk).map(function(b){
+        var c = rs.filter(function(r){ return r.b === b; }).length;
+        return '<span><i style="background:' + BCOL[bk[b] % BCOL.length] +
+          '"></i>' + esc(b) + ' · ' + c + '</span>'; }).join('') +
+      '<span style="opacity:.5"><i style="background:#cbd5e1"></i>' +
+        'in no bundle</span>'
+    : Object.keys(MAPC).map(function(k){
+        return '<span' + (seen[k] ? '' : ' style="opacity:.4"') +
+          '><i style="background:' + MAPC[k] + '"></i>' + esc(MAPN[k]) +
+          '</span>'; }).join('');
+  return '<div class="mapwrap"><div class="map"><svg>' + pins + '</svg>' +
+      '<span class="maplab">Stand-in map \u00b7 ' + rs.length + ' pins</span></div>' +
+    '<div class="mapkey">' + key +
+      '<span style="margin-left:auto">Hover a pin to light its row, and a row ' +
+        'to light its pin.</span></div></div>' +
+    '<div class="mlist">' + listHTML(rs, act) + '</div>';
+}
+/* His change: the board is a CHAIN, not four piles. One toggle picks
+   which chain — the council's own steps, or the ones somebody outside
+   holds. A column is a step, in the order the work actually moves. */
+var BOARDC = {
+  internal: { n:'Internal', g:'internal',
+    w:'your own chain, start to finish — nobody else has to move',
+    cols:['approve', 'scope', 'price', 'certified', 'done', 'off'] },
+  external: { n:'External', g:'external',
+    w:'held by somebody outside — you can chase, and that is all',
+    cols:['bid', 'fund', 'fix', 'verify'] }
+};
+/* Off the chain and Completed are not steps anybody waits at, but they
+   are the council's own work, so they close the internal chain. */
+var COLDEF = {
+  approve:{ n:'Approve', g:'internal' }, scope:{ n:'Scope', g:'internal' },
+  price:{ n:'Price', g:'internal' }, certified:{ n:'Certified', g:'internal' },
+  done:{ n:'Completed', g:'completed' },
+  off:{ n:'Off the chain', g:'off', k:'off' },
+  bid:{ n:'Bid', g:'external' }, fund:{ n:'Fund', g:'external' },
+  fix:{ n:'Fix', g:'external' }, verify:{ n:'Verify', g:'external', over:1 }
+};
+function colRows(key, rs){
+  var n = NODES[key];
+  if(key === 'off') return rs.filter(function(r){ return gOf(r) === 'off'; });
+  if(!n || !n.f) return [];
+  return rs.filter(n.f);
+}
+function boardHTML(rs){
+  var ch = BOARDC[BCHAIN], placed = {};
+  var cols = ch.cols.map(function(k){
+    var cr = colRows(k, rs), d = COLDEF[k], n = NODES[k];
+    if(!d.over) cr.forEach(function(r){ placed[r.i] = 1; });
+    return '<div class="bcol g-' + d.g + '"><div class="bch">' +
+      '<em>' + cr.length + '</em><b>' + esc(d.n) + '</b>' +
+      (n && n.wth ? '<span class="bwho">with ' + esc(n.wth) + '</span>' : '') +
+      (d.over ? '<span class="bwho">overlaps · not added in</span>' : '') +
+      '</div><div class="bbody">' + (cr.length
+        ? cr.slice(0, 10).map(function(r){
+            return '<button type="button" class="bcard" data-row="' + r.i +
+              '" data-lid="' + r.i + '"><b>' + esc(r.t) + '</b><span>' +
+              esc(r.l) + ' · ' + money(r.v) + '</span></button>'; }).join('') +
+          (cr.length > 10 ? '<div class="bsub">+ ' + (cr.length - 10) +
+            ' more</div>' : '')
+        : '<div class="empty">Nothing here yet</div>') + '</div></div>';
+  }).join('');
+  var missing = rs.filter(function(r){ return !placed[r.i]; }).length;
+  var other = BCHAIN === 'internal' ? 'external' : 'internal';
+  return '<div class="belse" style="' + (missing ? '' : 'display:none') + '">' +
+      missing + ' of these ' + (missing === 1 ? 'is' : 'are') +
+      ' not on the ' + ch.n.toLowerCase() + ' chain — ' +
+      'they are on <b>' + BOARDC[other].n + '</b>.</div>' +
+    '<div class="board" style="--bc:' + ch.cols.length + '">' + cols + '</div>';
+}
+function surfaceHTML(rs, act){
+  return VIEW === 'board' ? boardHTML(rs) : mapPageHTML(rs, act);
+}
+function viewRowHTML(rs){
+  return '<div class="vrow">' +
+    [['map', 'Map'], ['board', 'Board']].map(function(v){
+      return '<button type="button" class="vt' + (VIEW === v[0] ? ' on' : '') +
+        '" data-view="' + v[0] + '">' + v[1] + '</button>'; }).join('') +
+    (VIEW === 'board' ? '<span class="bswitch">' +
+      ['internal', 'external'].map(function(c){
+        var n = colRows2(BOARDC[c], rs);
+        return '<button type="button" class="' + (BCHAIN === c ? 'on' : '') +
+          '" data-bchain="' + c + '">' + esc(BOARDC[c].n) +
+          '<em>' + n + '</em></button>'; }).join('') + '</span>' +
+      '<span style="font-size:11px;color:var(--faint);margin-left:4px">' +
+        esc(BOARDC[BCHAIN].w) + '</span>' : '') +
+    '<span class="sp"></span>' +
+    '<button type="button" class="alleb">All of Lebanon →</button></div>';
+}
+function colRows2(ch, rs){
+  var seen = {};
+  ch.cols.forEach(function(k){
+    if((COLDEF[k] || {}).over) return;
+    colRows(k, rs).forEach(function(r){ seen[r.i] = 1; }); });
+  return Object.keys(seen).length;
+}
+
+/* ---------- the rail ---------- */
+function railLine(n, cls){
+  return '<button type="button" class="ri ' + (cls || '') + ' g-' +
+    (n.over ? 'tools' : (n.g || 'all')) + (n.over ? ' olp' : '') +
+    (PICK === n.k ? ' on' : '') + '" data-pick="' + n.k + '">' +
+    '<span>' + esc(n.n) + '</span>' +
+    (n.wth && n.lvl === 2 ? '<span class="wth">' + esc(n.wth) + '</span>' : '') +
+    '<span class="n' + (n.v ? '' : ' z') + '">' + n.v + '</span></button>';
+}
+var FOLD = {};
+function groupOpen(k){
+  if(FOLD[k] != null) return FOLD[k];
+  var c = NODES[PICK];
+  while(c && c.up) c = c.up;
+  return !!(c && c.k === k);
+}
+function railIconsHTML(){
+  var items = [{ k:'home', l:'\u2302' }, { k:'allp', l:'\u2261', n:ALLP.v }]
+    .concat(TREE.map(function(g){
+      return { k:g.k, l:g.n.charAt(0), n:(g.over ? null : g.v) }; }));
+  return '<aside class="rail"><div class="icw">' + items.map(function(x){
+      return '<button type="button" class="icb' + (PICK === x.k ? ' on' : '') +
+        '" data-pick="' + x.k + '" title="' +
+        esc(NODES[x.k] ? NODES[x.k].n : 'Dashboard') + '">' + x.l +
+        (x.n ? '<em>' + x.n + '</em>' : '') + '</button>'; }).join('') +
+    '<button type="button" class="icb" data-railcol="0" title="Open the rail">' +
+      '\u00bb</button></div></aside>';
+}
+function railHTML(){
+  if(RAILCOL) return railIconsHTML();
+  /* Shortcut features is NOT here any more — it is the dashboard's second tab. */
+  var out = '<div class="railtop"><i>' + (SCOPE === 'all' ? 'LB' : 'BE') + '</i>' +
+      '<div><b>' + esc(scopeName()) + '</b><span>Municipality \u00b7 demo</span>' +
+      '</div></div>' +
+    '<button type="button" class="ri' + (PICK === 'home' ? ' on' : '') +
+      '" data-pick="home"><span>Dashboard</span></button>' +
+    railLine(ALLP, 'g-all');
+  TREE.forEach(function(g){
+    var open = groupOpen(g.k);
+    out += '<button type="button" class="rgrpb' + (open ? ' open' : '') +
+      '" data-fold="' + g.k + '">' + caret() + '<span>' + esc(g.n) + '</span>' +
+      '<em>' + (g.over ? 'overlaps' : g.v) + '</em></button>';
+    var inner = '';
+    g.kids.forEach(function(s){
+      inner += railLine(s, 'l2');
+      (s.kids || []).forEach(function(x){ inner += railLine(x, 'l3'); });
+    });
+    out += '<div class="rkid' + (open ? ' open' : '') + '">' + inner + '</div>';
+  });
+  out += '<div class="sp"></div><div class="rfoot">' +
+    '<button type="button" class="ri" data-pick="team"><span>Members</span>' +
+      '<span class="n">4</span></button>' +
+    '<button type="button" class="ri" data-pick="acct"><span>Handbook</span>' +
+      '</button>' +
+    '<button type="button" class="rtog" data-railcol="1">\u00ab Collapse the rail' +
+      '</button></div>';
+  return '<aside class="rail">' + out + '</aside>';
+}
+function topNav(){
+  return '<div class="topnav"><span class="mk"><i></i>BaladiSolve</span>' +
+    '<nav><span>Home</span><span>Projects</span><span>Map</span>' +
+      '<span>Network</span><span>How it works</span></nav>' +
+    '<span class="who"><i>' + (SCOPE === 'all' ? 'LB' : 'BE') + '</i>' +
+      esc(scopeName()) + '</span></div>';
+}
+
+/* ---------- the dashboard, as v6 has it ---------- */
+var TYC = { 'Roads & Traffic':'#EC4899', 'Public Land & Pavements':'#6366F1',
+  'Electricity':'#1D4ED8', 'Waste Collection':'#10B981', 'Water':'#FCD34D',
+  'Environment':'#A78BFA', 'Sewage':'#93C5FD', 'NGOs & Initiatives':'#C4B5FD' };
+function piePath(cx, cy, rO, rI, a0, a1){
+  function pt(r, a){ return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  var big = (a1 - a0) > Math.PI ? 1 : 0;
+  var p0 = pt(rO, a0), p1 = pt(rO, a1), p2 = pt(rI, a1), p3 = pt(rI, a0);
+  return 'M' + p0 + 'A' + rO + ',' + rO + ' 0 ' + big + ',1 ' + p1 +
+    'L' + p2 + 'A' + rI + ',' + rI + ' 0 ' + big + ',0 ' + p3 + 'Z';
+}
+function dashPieHTML(hero){
+  var rs = rows(), by = {};
+  Object.keys(TYC).forEach(function(k){ by[k] = 0; });
+  rs.forEach(function(r){ if(by[r.ty] == null) by[r.ty] = 0; by[r.ty]++; });
+  var keys = Object.keys(by).sort(function(a, b){ return by[b] - by[a]; });
+  var tot = rs.length || 1, a = -Math.PI / 2, arcs = '';
+  keys.forEach(function(k){
+    if(!by[k]) return;
+    var a2 = a + (by[k] / tot) * Math.PI * 2;
+    arcs += '<path d="' + piePath(62, 62, 60, 30, a, a2) + '" fill="' +
+      (TYC[k] || '#cbd5e1') + '"></path>';
+    a = a2;
+  });
+  var top = keys[0], pc = Math.round((by[top] || 0) / tot * 100);
+  var zero = keys.filter(function(k){ return !by[k]; }).length;
+  var priced = rs.filter(function(r){ return r.v; });
+  var worth = priced.reduce(function(s, r){ return s + r.v; }, 0);
+  var R = hero ? 168 : 124;
+  return '<section class="dbx' + (hero ? ' hero' : '') + '">' +
+    '<p class="dbxk">Your whole register \u00b7 ' + rs.length + ' requests, ' +
+      'by field</p><div class="pie' + (hero ? ' col' : '') + '">' +
+    '<svg width="' + R + '" height="' + R + '" viewBox="0 0 124 124">' + arcs +
+      '</svg>' +
+    '<div class="plegend">' + keys.map(function(k){
+      return '<span class="' + (by[k] ? '' : 'z') + '"><i style="background:' +
+        (TYC[k] || '#cbd5e1') + '"></i><em>' + esc(k) + '</em><b>' + by[k] +
+        '</b></span>'; }).join('') + '</div></div>' +
+    '<p class="dbxw"><b>' + esc(top) + '</b> is ' + pc + '% of what your town ' +
+      'reports, and ' + zero + ' of the eight fields have nothing on them at ' +
+      'all. ' + priced.length + ' carry a figure, worth ' + money(worth) +
+      ' between them.</p></section>';
+}
+function dashWeekHTML(){
+  var rs = rows();
+  return '<section class="dbx"><p class="dbxk">Reported this week</p>' +
+    '<div class="twonum"><div><b class="z">0</b><span>this week</span></div>' +
+      '<div><b class="z">0</b><span>this month</span></div></div>' +
+    '<p class="dbxk" style="margin:0">Nothing this week \u2014 all ' + rs.length +
+      ' on the record</p>' +
+    '<div class="newest">' + rs.slice(0, 7).map(function(r){
+      return '<a data-row="' + r.i + '"><b>' + esc(r.t) + '</b>' +
+        '<span>' + esc(r.ty || '') + '</span></a>'; }).join('') + '</div></section>';
+}
+/* HOW LONG THEY HAVE WAITED — ported from v2's layout. draft-rows.js
+   carries no dates, and the one thing the real register does say is that
+   every report arrived in a single August import. So one bucket holds
+   everything, and the box says why rather than inventing a spread. */
+function dashAgeHTML(){
+  var n = rows().length;
+  var buckets = [[0, '0–7 days'], [0, '8–30'], [0, '31–90'],
+    [n, '90+ days']];
+  return '<section class="dbx"><p class="dbxk">How long they have waited · ' +
+      'every request, by age</p>' +
+    '<div class="age">' + buckets.map(function(b, i){
+      return '<div class="ag' + (b[0] ? (i === 3 ? ' hot' : '') : ' z') + '">' +
+        '<b>' + b[0] + '</b><span>' + esc(b[1]) + '</span></div>'; }).join('') +
+    '</div>' +
+    '<p class="dbxw"><b>All ' + n + ' are in the oldest bucket.</b> A healthy ' +
+      'register keeps most of its work in the first column and empties the ' +
+      'last. Nothing here has moved in three months.</p></section>';
+}
+/* REPORTED AND FINISHED, BY MONTH — same basis: one August spike, and
+   nothing finished in any month. */
+function dashMonthHTML(){
+  var n = rows().length;
+  var ms = ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+  return '<section class="dbx"><h5>Reported and finished, by month</h5>' +
+    '<div class="trk">' + ms.map(function(m){
+      var r = m === 'Aug' ? 100 : 0;
+      return '<div class="trc"><div class="trb">' +
+        '<i class="t-r" style="height:' + r + '%"></i>' +
+        '<i class="t-f" style="height:0%"></i></div>' +
+        '<span>' + m + '</span></div>'; }).join('') + '</div>' +
+    '<p class="dbxw"><i class="sw t-r"></i>reported &nbsp;' +
+      '<i class="sw t-f"></i>finished &nbsp;·&nbsp; the last six months. ' +
+      'All ' + n + ' arrived in August, when the Baladi Map register was ' +
+      'imported. Nothing has been finished in any month.</p></section>';
+}
+/* YOUR TOWN — layout 8 put this level with the register, because a
+   council thinks in streets, and the map is the only box that shows two
+   jobs are next door. Pins carry data-lid, so hovering one lights its row
+   wherever that row also appears. */
+function dashMapHTML(){
+  var rs = rows();
+  var pins = rs.map(function(r){
+    var a = (r.i * 2654435761) % 1000 / 1000, b = (r.i * 40503) % 997 / 997;
+    return '<circle data-lid="' + r.i + '" cx="' + (10 + a * 80).toFixed(1) +
+      '" cy="' + (12 + b * 74).toFixed(1) + '" r="1.7" fill="' +
+      (r.ug ? 'var(--hot)' : 'var(--internal)') + '" fill-opacity=".82"></circle>';
+    }).join('');
+  var urgent = rs.filter(function(r){ return r.ug; }).length;
+  var bundled = rs.filter(function(r){ return r.b; }).length;
+  return '<section class="dbx"><p class="dbxk">Your town · ' + rs.length +
+      ' reports, where they actually are</p>' +
+    '<div class="tmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' +
+      '<rect width="100" height="100" fill="#e8edf2"></rect>' +
+      '<path d="M12 30 H88 M12 50 H88 M12 70 H88 M30 12 V88 M50 12 V88 ' +
+        'M70 12 V88" stroke="#d3dbe4" stroke-width=".7"></path>' +
+      '<path d="M20 20 Q50 14 80 24 L84 78 Q50 88 18 76 Z" fill="none" ' +
+        'stroke="#b9c4d1" stroke-width="1"></path>' + pins + '</svg></div>' +
+    '<p class="dbxw"><b>' + bundled + ' of ' + rs.length + ' sit close enough ' +
+      'to a neighbour to share one trip.</b> Red is urgent on the record (' +
+      urgent + '). A council thinks in streets, not in a list — and ' +
+      'neighbouring jobs are the ones worth one visit. ' +
+      '<i>Stand-in positions, not Leaflet.</i></p></section>';
+}
+/* WHO IS ANSWERING — kept from v2, and kept labelled, because no
+   request in the data carries an owner. */
+function dashTeamHTML(){
+  var n = rows().length;
+  var ppl = [['Rania Haddad', 'Head of municipality', 8],
+    ['Georges Khoury', 'Supervisor', 6], ['Lina Abou Zeid', 'Clerk', 4]];
+  var top = ppl[0][2];
+  return '<section class="dbx"><p class="dbxk">Who is answering</p>' +
+    '<ul class="ppl">' + ppl.map(function(p){
+      return '<li><span class="av">' + esc(p[0].charAt(0)) + '</span>' +
+        '<span class="pn">' + esc(p[0]) + '<em>' + esc(p[1]) + '</em></span>' +
+        '<span class="pb"><i style="width:' + Math.round(p[2] / top * 100) +
+        '%"></i></span><b>' + p[2] + '</b></li>'; }).join('') + '</ul>' +
+    '<p class="dbxw"><b style="color:var(--over)">Illustrative.</b> None of ' +
+      'the ' + n + ' carries an owner in the data. Lebanese councils are ' +
+      'small and often have no specialist staff, so who holds what is the ' +
+      'first thing that goes wrong.</p></section>';
+}
+/* NO PHOTOGRAPH — real count, and the cheapest thing on the page to fix. */
+function dashPhotoHTML(){
+  var rs = rows();
+  var n = rs.filter(function(r){ return !r.ph && gOf(r) !== 'off'; }).length;
+  return '<section class="dbx"><p class="dbxk">No photograph yet</p>' +
+    '<p class="big' + (n ? '' : ' z') + '" style="margin:0;color:' +
+      (n ? 'var(--over)' : 'var(--faint)') + '">' + n + '</p>' +
+    '<p class="sub">of ' + rs.length + ' have nothing to look at</p>' +
+    '<p class="dbxw">A report with no picture is slower to certify and far ' +
+      'harder to defend to the Qaimaqam later. This is the cheapest thing on ' +
+      'the page to fix.</p></section>';
+}
+/* THE ONE DOOR. Its numbers must equal what the tab opens. */
+function dashDoorHTML(){
+  var pick = ['forecast', 'onepress', 'urgent', 'bundle'].map(function(k){
+    return FEATS.filter(function(f){ return f.k === k; })[0]; });
+  return '<div class="door"><p class="dbxk">Shortcut features</p>' +
+    '<h5>' + FEATS.length + ' ways to clear work faster</h5>' +
+    '<ul>' + pick.map(function(f){
+      return '<li><b>' + featN(f) + '</b><span>' + esc(f.n) +
+        (f.unit ? ' (' + f.unit + ')' : '') + '</span></li>'; }).join('') +
+    '</ul><button type="button" class="dbtn" data-dtab="feat">' +
+      'Open Shortcut features →</button></div>';
+}
+function dashGoalHTML(){
+  var rs = rows(), med = 129;
+  return '<section class="dbx"><h5>Median wait against the 14-day goal</h5>' +
+    '<div class="dgoal"><div style="display:flex;justify-content:space-between;' +
+      'font-size:11.5px"><span style="color:var(--dim)">Median wait to ' +
+      'approve</span><b style="font-family:var(--mono);font-size:14px">' + med +
+      ' days</b></div>' +
+    '<div class="gbar"><i style="background:#bbf7d0;width:8%"></i>' +
+      '<i style="background:#fde8c8;width:52%"></i>' +
+      '<i style="background:#fecaca;width:40%"></i>' +
+      '<span class="gmark" style="left:' + Math.min(med / 180 * 100, 99) +
+        '%"></span></div>' +
+    '<div class="gsc"><span>0</span><span>goal 14</span><span>180</span></div></div>' +
+    '<p class="dbxw">The goal is to be <b>certified and ready to respond within ' +
+      '14 days</b> of a report. It is a goal, not a rule. The band the marker ' +
+      'sits in is the verdict. Measured from the date on the report itself, ' +
+      'and ' + rs.length + ' requests are in it.</p></section>';
+}
+function dashDoneHTML(){
+  var d = rows().filter(function(r){ return r.s === 'done'; });
+  var notice = rows().filter(function(r){ return r.s === 'enf'; });
+  return '<section class="dbx"><p class="dbxk">Finished</p>' +
+    '<p class="big' + (d.length ? '' : ' z') + '" style="margin:0">' + d.length +
+      '</p>' +
+    '<p class="dbxw" style="margin-top:6px">fixed and signed off, with ' +
+      'photographs</p>' +
+    '<p class="dbxw" style="border-top:1px solid var(--hair);padding-top:7px">' +
+      '<span style="font-family:var(--mono)">\u2014</span>&nbsp; report to ' +
+      'delivered, median<br><b style="font-family:var(--mono)">' + notice.length +
+      '</b>&nbsp; answered by a notice, no budget</p></section>';
+}
+function dashOldestHTML(){
+  var l = rows().slice().sort(function(a, b){ return b.i - a.i; }).slice(0, 3);
+  var days = [144, 143, 143];
+  return '<section class="dbx dold"><p class="dbxk">Waiting longest</p><ul>' +
+    l.map(function(r, j){
+      return '<li><a data-row="' + r.i + '"><b>' + days[j] + '</b><span>' +
+        '<em>' + esc(r.t) + '</em>' + esc(r.l) + '</span></a></li>'; }).join('') +
+    '</ul><p class="dbxw">Days since it was reported, nobody has answered yet.' +
+    '</p></section>';
+}
+function startBoxHTML(k, amber, eyebrow, head, body, nar){
+  var f = FEATS.filter(function(x){ return x.k === k; })[0];
+  var rs = featRows(f), n = featN(f);
+  return '<section class="dsb' + (amber ? ' amber' : '') +
+      (nar ? ' nar' : '') + '">' +
+    '<div class="dsbh"><p class="dsbk">' + esc(eyebrow) + '</p>' +
+    '<h5>' + n + ' ' + esc(head) + '</h5><p>' + body + '</p></div>' +
+    (rs.length
+      ? (nar ? narListHTML(rs, f.act, 4) : listHTML(rs, f.act, 4))
+      : '<div class="empty">Nothing here \u2014 which is worth knowing.</div>') +
+  '</section>';
+}
+/* Put one box in one cell of a FIXED grid. `area` is
+   row-start / col-start / row-end / col-end on a four-column grid. */
+function cell(area, html){
+  return '<div class="cell" style="grid-area:' + area + '">' + html + '</div>';
+}
+function dashDataHTML(){
+  var rs = rows(), mine = cnt('internal') + cnt('completed');
+  var press = rows().filter(function(r){
+    return r.s === 'approve' && r.sh !== 'staged'; });
+  var worth = press.reduce(function(s, r){ return s + (r.v || 0); }, 0);
+  /* ONE FIXED GRID, FOUR EQUAL COLUMNS.
+     Every previous version stacked two independent columns and then tried
+     to make their edges meet. They never can: each column grows to its own
+     content, so every horizontal rule breaks at the gutter. Here each box
+     is pinned to a named cell, so every edge IS a grid line and runs the
+     full width of the page. Changing what is in a box cannot move another
+     box's corner.
+
+        col      1          2          3          4
+        row 1  | LISTS ................| STATS ...............|
+        row 2  | register .............| how long they waited |
+        row 3  | (register) ..........| by month | 14-day goal|
+        row 4  | this week| longest    | one press| bundles   |
+        row 5  | finished ............| who is answering .....|
+
+     Left is rows you can open, right is numbers about the pile. */
+  var onepress = startBoxHTML('onepress', false, 'Start here',
+    'are one press from your own crew',
+    'Scope and figure already set. <b>' + money(worth) + '</b> of work.',
+    true);
+  var bundles = startBoxHTML('bundle', true, 'Also one press',
+    'bundles near your crews',
+    featRows(FEATS.filter(function(f){ return f.k === 'bundle'; })[0]).length +
+    ' jobs, one trip each.', true);
+  return '<div class="chainbar"><b>The whole chain</b>' +
+      '<span>3 of 4 steps are yours · ' + mine + ' waiting on you</span>' +
+      '<button type="button" class="sh">Show +</button></div>' +
+    '<div class="dgrid">' +
+      cell('1/1/2/3', '<div class="dcolh"><b>Lists</b><i>rows you can open ' +
+        '— every one of these is a request with a name</i></div>') +
+      cell('1/3/2/5', '<div class="dcolh"><b>Stats</b></div>') +
+      cell('2/1/4/3', dashPieHTML(true)) +
+      cell('2/3/3/5', dashAgeHTML()) +
+      cell('3/3/4/4', dashMonthHTML()) +
+      cell('3/4/4/5', dashGoalHTML()) +
+      cell('4/1/5/2', dashWeekHTML()) +
+      cell('4/2/5/3', dashOldestHTML()) +
+      cell('4/3/5/4', onepress) +
+      cell('4/4/5/5', bundles) +
+      cell('5/1/6/3', dashDoneHTML()) +
+      cell('5/3/6/5', dashTeamHTML()) +
+    '</div>';
+}
+function dashHTML(){
+  return '<div class="ph"><h3>Dashboard</h3><em>' + rows().length +
+      ' on the register</em></div>' +
+    '<div class="dtabs">' +
+      '<button type="button" class="dtab' + (DTAB === 'data' ? ' on' : '') +
+        '" data-dtab="data">Dashboard data</button>' +
+      '<button type="button" class="dtab' + (DTAB === 'feat' ? ' on' : '') +
+        '" data-dtab="feat">Shortcut features<em>' + FEATS.length +
+        '</em></button></div>' +
+    '<div class="mbody">' + (DTAB === 'feat'
+      ? '<div class="hint">Each one is something that can be TRUE of a request, ' +
+          'whatever step it has reached \u2014 so they overlap, and they never ' +
+          'add up to the register.</div>' + featCardsHTML()
+      : dashDataHTML()) + '</div>';
+}
+function featCardsHTML(){
+  var fam = [
+    { s:['map', 'cal'], n:'Tools', i:'read them on a map or a calendar — ' +
+      'doing two together costs less than doing them apart' },
+    { s:['list'], n:'Shortcut features', i:'read them as a list — you work ' +
+      'down them one at a time, and where they are changes nothing' }];
+  return fam.map(function(g){
+    var mine = FEATS.filter(function(f){ return g.s.indexOf(f.shp) >= 0; });
+    return '<div class="fam"><b>' + esc(g.n) + '</b><i>' + esc(g.i) + '</i>' +
+      '<em>' + mine.length + '</em></div>' + cardGrid(mine);
+  }).join('');
+}
+function cardGrid(list){
+  return '<div class="fgrid">' + list.map(function(f){
+    var rs = featRows(f), n = featN(f);
+    return '<div class="fc"><div class="fch' + (n ? '' : ' zero') + '">' +
+      '<b>' + n + '</b><span>' + esc(f.n) + '</span>' +
+      (f.k === 'bundle' && n
+        ? '<em>' + visitsOf(f) + ' visit' + (visitsOf(f) === 1 ? '' : 's') +
+          ' at ' + SITES + ' sites a day</em>'
+        : f.unit ? '<em>' + f.unit + '</em>' : '') +
+      '<span class="shp s-' + f.shp + '"' +
+        (f.unit || f.k === 'bundle' ? '' : ' style="margin-left:auto"') + '>' +
+        esc(SHAPE[f.shp].l) + '</span></div>' +
+      '<p class="fcw">' + esc(f.w) + ' <b style="color:var(--dim)">' +
+        esc(f.why) + '</b></p>' +
+      (rs.length ? listHTML(rs, f.act, 4)
+        : '<div class="empty">Nothing here \u2014 which is worth knowing.</div>') +
+    '</div>'; }).join('') + '</div>';
+}
+
+/* ---------- the page a rail line opens ---------- */
+function pageHTML(){
+  if(PICK === 'home') return dashHTML();
+  var n = NODES[PICK];
+  if(!n) return '<div class="ph"><h3>' + esc(PICK) + '</h3></div>' +
+    '<div class="mbody"><div class="empty">Not drawn in this draft.</div></div>';
+  var crumb = [], c = n;
+  while(c){ crumb.unshift(c.n); c = c.up; }
+  return '<div class="ph"><span class="crumb">' + esc(scopeName()) + ' \u203a ' +
+      esc(crumb.join(' \u203a ')) + '</span><h3>' + esc(n.n) + '</h3>' +
+      (n.wth ? '<span style="font-size:12px;color:var(--faint)">with ' +
+        esc(n.wth) + '</span>' : '') + '<em>' + n.v + '</em></div>' +
+    '<div class="decl">' + n.v + ' of ' + rows().length + ' \u00b7 ' +
+      esc(n.q || n.w || '') + (n.over ? ' \u00b7 counted elsewhere too' : '') +
+    '</div>' + viewRowHTML(n._rows) +
+    '<div class="mbody">' +
+      (n.over ? '<div class="olap"><b>Counted elsewhere already.</b> ' +
+        (n.k === 'tools' || (n.up && n.up.k === 'tools')
+          ? 'A tool is a way of working a pile, not a place a request stands.'
+          : 'These sit at five different steps, so only one is really External.') +
+        '</div>' : '') +
+      (n.note ? '<div class="hint">' + esc(n.note) + '</div>' : '') +
+      surfaceHTML(n._rows, n.act) + '</div>';
+}
+
+/* ---------- state ---------- */
+var PICK = 'home', VIEW = 'map', DTAB = 'data', RAILCOL = false;
+var BCHAIN = 'internal';
+function go(){
+  recount();
+  document.getElementById('nm').textContent =
+    'the rail folds \u00b7 Map + Board \u00b7 features is a dashboard tab';
+  document.getElementById('stage').innerHTML =
+    '<div class="app' + (RAILCOL ? ' icons' : '') + '">' + topNav() + railHTML() +
+    '<div class="main">' + pageHTML() + '</div></div>';
+  document.getElementById('nt').innerHTML =
+    '<b>The split, and the test behind it.</b> Ask of each one: <i>does doing ' +
+    'two of them together cost less than doing them one after the other?</i> ' +
+    'Two potholes on the same street share one crew day — so Bundles is a ' +
+    '<b>map</b>. Pressing the twentieth approve button costs exactly what the ' +
+    'first did — so One press is a <b>list</b>. By that test: ' +
+    '<b>Tools (map)</b> are Bundles and No photograph; <b>Season</b> passes the ' +
+    'test but on the calendar, not the ground; the other eight are ' +
+    '<b>Shortcut features (list)</b>. The Shortcut features tab is now grouped ' +
+    'that way, with the reason on every card. ' +
+    '&nbsp;<b>Still open:</b> Bundles, Season and No photograph sit in the rail ' +
+    'AND on that tab — same rows, twice. ' +
+    '&nbsp;<b>Adds up:</b> ' + sumTop() + ' of ' + rows().length + '.';
+  [].slice.call(document.querySelectorAll('[data-scope]')).forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-scope') === SCOPE); });
+  if(sumTop() !== rows().length)
+    console.error('TREE DOES NOT CLOSE: ' + sumTop() + ' vs ' + rows().length);
+}
+
+function focusPage(){
+  var app = document.querySelector('.app');
+  if(app){
+    /* Every smooth form — scrollIntoView({behavior:'smooth'}) and the
+       object form of scrollTo — is driven by requestAnimationFrame, which
+       does not tick while the page is in a background tab, so the scroll
+       silently never happened. The two-argument form is synchronous and
+       always lands. */
+    var y = Math.max(app.getBoundingClientRect().top + window.pageYOffset - 54, 0);
+    window.scrollTo(0, y);
+  }
+  var h = document.querySelector('.main .ph h3');
+  if(h){ h.setAttribute('tabindex', '-1'); h.focus({ preventScroll:true }); }
+}
+
+/* ---- the hover link, both ways ----
+   Delegated from the document so it survives every re-render, and it
+   lights BOTH ends from either end: that is the whole point of merging
+   the map and the list into one page. */
+function light(id, on){
+  [].slice.call(document.querySelectorAll('[data-lid="' + id + '"]'))
+    .forEach(function(e){ e.classList.toggle('lit', on);
+      if(e.tagName.toLowerCase() !== 'circle') return;
+      /* each map draws in its own units, so grow from the pin's own r */
+      if(!e.dataset.r0) e.dataset.r0 = e.getAttribute('r');
+      e.setAttribute('r', on ? (+e.dataset.r0 * 1.5).toFixed(2)
+        : e.dataset.r0); });
+}
+var LIT = null;
+document.addEventListener('mouseover', function(e){
+  var t = e.target.closest ? e.target.closest('[data-lid]') : null;
+  if(!t && e.target.getAttribute && e.target.getAttribute('data-lid'))
+    t = e.target;
+  var id = t ? t.getAttribute('data-lid') : null;
+  if(id === LIT) return;
+  if(LIT) light(LIT, false);
+  LIT = id;
+  if(id) light(id, true);
+});
+
+document.addEventListener('click', function(e){
+  var sc = e.target.closest('[data-scope]');
+  if(sc){ SCOPE = sc.getAttribute('data-scope'); go(); return; }
+  var fd = e.target.closest('[data-fold]');
+  if(fd){ var fk = fd.getAttribute('data-fold');
+    FOLD[fk] = !groupOpen(fk); go(); return; }
+  var rc = e.target.closest('[data-railcol]');
+  if(rc){ RAILCOL = rc.getAttribute('data-railcol') === '1'; go(); return; }
+  var dt = e.target.closest('[data-dtab]');
+  if(dt){ DTAB = dt.getAttribute('data-dtab'); PICK = 'home'; go();
+    focusPage(); return; }
+  var p = e.target.closest('[data-pick]');
+  if(p){
+    PICK = p.getAttribute('data-pick'); FOLD = {};
+    /* His fix: picking off the rail should MOVE you to the page, not
+       leave you reading whatever you were already scrolled to. Default
+       the board to the chain the page belongs to, then put the page
+       under the eye and the cursor on its heading. */
+    var nn = NODES[PICK], c = nn;
+    while(c && c.up) c = c.up;
+    if(c && (c.k === 'internal' || c.k === 'external')) BCHAIN = c.k;
+    go(); focusPage(); return;
+  }
+  var bc = e.target.closest('[data-bchain]');
+  if(bc){ BCHAIN = bc.getAttribute('data-bchain'); go(); return; }
+  var v = e.target.closest('[data-view]');
+  if(v){ VIEW = v.getAttribute('data-view'); go(); return; }
+  /* A row opens nothing in a draft, so it says so rather than doing nothing. */
+  var r = e.target.closest('[data-row]');
+  if(r && !r.dataset.said){
+    r.dataset.said = '1';
+    var tx = r.querySelector('.t') || r.querySelector('b') || r;
+    var old = tx.textContent;
+    tx.textContent = 'draft \u2014 would open #' + r.getAttribute('data-row');
+    setTimeout(function(){ tx.textContent = old; delete r.dataset.said; }, 1100);
+  }
+});
+
+go();
+</script>
+</body></html>

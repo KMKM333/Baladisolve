@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Council account — six shells</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --paper:#f4f6f8; --card:#fff; --ink:#0b0f19; --dim:#4b5566; --faint:#8b95a3;
+  --line:#e2e6ec; --hair:#f1f4f7;
+  --internal:#0369A1; --external:#7C61D2; --completed:#16A34A;
+  --tools:#0F766E; --off:#64748B; --over:#D97706; --hot:#DC2626;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf1;color:var(--ink);
+  font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+/* ---------------- chooser ---------------- */
+.bar{position:sticky;top:0;z-index:80;background:var(--ink);color:#fff;
+  display:flex;align-items:center;gap:14px;padding:10px 18px;height:46px}
+.bar h1{margin:0;font-size:14px;font-weight:800;letter-spacing:-.2px;flex:none}
+.bar .num{font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:rgba(255,255,255,.55);flex:none}
+.bar .nm{flex:1;min-width:0;font-size:14px;font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scope{display:flex;gap:0;flex:none;border:1px solid rgba(255,255,255,.22);
+  border-radius:8px;overflow:hidden}
+.scope button{font:inherit;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.72);
+  background:transparent;border:0;cursor:pointer;padding:5px 11px}
+.scope button.on{background:#fff;color:var(--ink)}
+.dots{display:flex;gap:6px;flex:none}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.26);
+  cursor:pointer}
+.dots i.on{background:#fff}
+.nav{display:flex;gap:6px;flex:none}
+.nav button{font:inherit;font-size:12px;font-weight:700;color:#fff;cursor:pointer;
+  background:rgba(255,255,255,.13);border:0;border-radius:8px;padding:6px 12px}
+.nav button:hover{background:rgba(255,255,255,.24)}
+.nav button:focus-visible,.scope button:focus-visible{outline:2px solid #fff;
+  outline-offset:-2px}
+
+.page{max-width:1560px;margin:0 auto;padding:20px 18px 70px}
+.lhead{margin:0 0 3px;font-size:23px;font-weight:800;letter-spacing:-.5px;
+  display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lhead .borrow{font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:#1d4ed8;background:#eaf1fe;
+  border:1px solid #c9ddfb;border-radius:6px;padding:3px 8px}
+.lsub{margin:0 0 14px;font-size:13.5px;color:var(--dim);max-width:104ch}
+.lsub b{color:var(--ink)}
+.note{margin:16px 0 0;padding:13px 15px;background:#fff;border:1px solid var(--line);
+  border-radius:11px;font-size:12.5px;color:var(--dim);max-width:112ch}
+.note b{color:var(--ink)}
+
+/* ---------------- the app shell ---------------- */
+.app{display:grid;grid-template-columns:238px 1fr;background:var(--card);
+  border:1px solid #d3dae2;border-radius:13px;overflow:hidden;
+  box-shadow:0 8px 26px rgba(11,15,25,.07)}
+.app.icons{grid-template-columns:56px 1fr}
+.app.wide{grid-template-columns:286px 1fr}
+.app.norail{grid-template-columns:1fr}
+.topnav{grid-column:1/-1;display:flex;align-items:center;gap:16px;
+  padding:9px 15px;border-bottom:1px solid var(--line);background:#fbfcfd}
+.topnav .mk{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;
+  letter-spacing:-.3px;flex:none}
+.topnav .mk i{width:17px;height:17px;border-radius:5px;background:var(--ink);
+  display:block}
+.topnav nav{display:flex;gap:14px;font-size:12.5px;color:var(--dim);flex:1}
+.topnav .who{display:flex;align-items:center;gap:7px;font-size:12px;flex:none;
+  background:#fff;border:1px solid var(--line);border-radius:20px;padding:3px 11px 3px 4px}
+.topnav .who i{width:21px;height:21px;border-radius:50%;background:#dbe3ec;
+  display:grid;place-items:center;font-size:9px;font-weight:800;color:var(--dim);
+  font-style:normal}
+
+/* rail */
+.rail{border-right:1px solid var(--line);background:#fbfcfd;padding:10px 0 14px;
+  min-height:560px;display:flex;flex-direction:column}
+.railtop{display:flex;gap:9px;align-items:center;padding:3px 13px 11px;
+  margin-bottom:5px;border-bottom:1px solid var(--line)}
+.railtop i{width:28px;height:28px;border-radius:7px;background:#dbe3ec;flex:none;
+  display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;
+  color:var(--dim)}
+.railtop b{display:block;font-size:13px;font-weight:800;letter-spacing:-.2px}
+.railtop span{display:block;font-size:10.5px;color:var(--faint)}
+.rgrp{display:flex;align-items:center;gap:7px;padding:11px 13px 4px;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--faint)}
+.rgrp em{font-style:normal;margin-left:auto;font-size:9.5px}
+.ri{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;
+  background:transparent;border:0;cursor:pointer;padding:6px 13px;font-size:12.5px;
+  border-left:3px solid transparent;color:var(--ink)}
+.ri:hover{background:#eef2f6}
+.ri:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
+.ri.on{background:var(--ink);color:#fff;font-weight:700}
+.ri.on .n{color:rgba(255,255,255,.72)}
+.ri.l2{padding-left:26px}
+.ri.l3{padding-left:40px;font-size:11.5px;color:var(--dim);font-weight:400}
+.ri.l3::before{content:'';width:8px;height:1px;background:var(--line);
+  margin-left:-14px;margin-right:6px;flex:none}
+.ri.on.l3{color:#fff}
+.ri .n{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint);
+  font-variant-numeric:tabular-nums;flex:none}
+.ri .n.z{opacity:.42}
+.ri.g-internal{border-left-color:var(--internal)}
+.ri.g-external{border-left-color:var(--external)}
+.ri.g-completed{border-left-color:var(--completed)}
+.ri.g-tools{border-left-color:var(--tools)}
+.ri.g-off{border-left-color:var(--off)}
+.ri.g-all{border-left-color:var(--ink)}
+.ri.olp{border-left-style:dashed}
+.rail .sp{flex:1}
+.rfoot{border-top:1px solid var(--line);margin-top:7px;padding-top:6px}
+/* 1 folds, 4 does not. That is the whole difference, so it is drawn. */
+.rgrpb{display:flex;align-items:center;gap:7px;width:100%;text-align:left;
+  font:inherit;background:transparent;border:0;cursor:pointer;
+  padding:11px 13px 4px;font-family:var(--mono);font-size:8.5px;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--faint)}
+.rgrpb:hover{color:var(--ink)}
+.rgrpb:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
+.rgrpb em{font-style:normal;margin-left:auto;font-size:9.5px}
+.rgrpb .car{width:9px;height:9px;flex:none;transition:transform .15s}
+.rgrpb.open .car{transform:rotate(90deg)}
+.rkid{display:none}
+.rkid.open{display:block}
+.rtog{display:flex;align-items:center;gap:7px;width:100%;text-align:left;
+  font:inherit;font-size:11px;font-weight:700;color:var(--faint);
+  background:transparent;border:0;cursor:pointer;padding:7px 13px;
+  border-top:1px solid var(--line)}
+.rtog:hover{color:var(--ink);background:#eef2f6}
+/* 4 carries the overview in the rail, because it has no dashboard band */
+.railsum{margin:0 0 4px;padding:8px 13px 9px;border-bottom:1px solid var(--line);
+  background:#fff}
+.rsrow{display:flex;align-items:baseline;gap:8px;font-size:11px;color:var(--dim);
+  padding:2px 0}
+.rsrow b{font-family:var(--mono);font-size:13px;font-weight:600;
+  font-variant-numeric:tabular-nums;min-width:26px;text-align:right}
+.rsrow b.z{color:var(--faint)}
+.rsrow i{font-style:normal;width:3px;height:12px;border-radius:2px;flex:none}
+.rsrow.tot{border-top:1px solid var(--hair);margin-top:4px;padding-top:5px;
+  font-weight:800;color:var(--ink)}
+.bare .ph{padding:11px 16px 4px}
+.bare .ph h3{font-size:16px}
+.icw{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 0}
+.icb{width:38px;height:34px;border-radius:9px;border:0;background:transparent;
+  cursor:pointer;display:grid;place-items:center;font-family:var(--mono);
+  font-size:10px;font-weight:600;color:var(--dim);position:relative}
+.icb:hover{background:#eef2f6}
+.icb.on{background:var(--ink);color:#fff}
+.icb em{position:absolute;top:1px;right:1px;font-style:normal;font-size:8px;
+  background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 2px;
+  color:var(--dim)}
+.icb.on em{background:var(--ink);border-color:rgba(255,255,255,.4);color:#fff}
+
+/* main */
+.main{min-width:0;display:flex;flex-direction:column}
+.ph{display:flex;align-items:baseline;gap:11px;padding:14px 16px 10px;flex-wrap:wrap}
+.ph h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.ph .crumb{font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint);width:100%;margin-bottom:-6px}
+.ph em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:13px;
+  color:var(--faint)}
+.decl{padding:0 16px 10px;font-size:11.5px;color:var(--faint);
+  font-family:var(--mono)}
+.mbody{padding:0 16px 16px;min-width:0}
+
+/* the view toggle — the thing he wants on every page */
+.vrow{display:flex;align-items:center;gap:7px;padding:0 16px 11px;flex-wrap:wrap}
+.vt{font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--dim);
+  background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 12px}
+.vt.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.vt:focus-visible{outline:2px solid var(--internal);outline-offset:2px}
+.vrow .sp{flex:1}
+.vrow .alleb{font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;
+  color:var(--internal);background:#fff;border:1px solid #bcd9ee;border-radius:7px;
+  padding:5px 11px}
+
+/* rows */
+.list{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.r{display:flex;align-items:center;gap:10px;padding:7px 10px;background:#fff;
+  border:0;border-bottom:1px solid var(--hair);border-left:3px solid transparent;
+  cursor:pointer;text-align:left;width:100%;font:inherit}
+.r:last-child{border-bottom:0}
+.r:hover{background:#fafbfd}
+.r:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
+.r.g-internal{border-left-color:var(--internal)}
+.r.g-external{border-left-color:var(--external)}
+.r.g-completed{border-left-color:var(--completed)}
+.r.g-off{border-left-color:var(--off)}
+.r .id{flex:none;width:40px;font-family:var(--mono);font-size:10px;color:var(--faint)}
+.r .t{flex:1;min-width:0;font-size:12.5px;font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .l{flex:none;width:118px;font-size:11px;color:var(--dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .st{flex:none;width:76px}
+.r .v{flex:none;width:66px;text-align:right;font-family:var(--mono);font-size:11.5px;
+  font-variant-numeric:tabular-nums;color:var(--faint)}
+.r .go{flex:none;font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;
+  border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;
+  color:var(--dim)}
+.r .go.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.r .go:hover{border-color:var(--internal)}
+.pill{display:inline-block;font-family:var(--mono);font-size:8px;letter-spacing:.06em;
+  text-transform:uppercase;padding:2px 5px;border-radius:5px;background:var(--hair);
+  color:var(--dim);white-space:nowrap}
+.pill.p-internal{background:#e4f1f9;color:#0369A1}
+.pill.p-external{background:#efebfa;color:#6b4fc9}
+.pill.p-completed{background:#e3f6e9;color:#15803D}
+.pill.p-off{background:#eef1f5;color:#5b6675}
+.empty{padding:16px 12px;font-size:11.5px;color:var(--faint);background:#fbfcfd;
+  text-align:center}
+.sect{display:flex;align-items:baseline;gap:9px;padding:7px 10px;background:#f7f9fb;
+  border-bottom:1px solid var(--hair);font-size:12px;font-weight:800}
+.sect em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:11px;
+  color:var(--faint)}
+.sect i{font-style:normal;font-weight:400;font-size:10.5px;color:var(--faint)}
+
+/* dashboard bits */
+.dgrid{display:grid;gap:11px;grid-template-columns:repeat(auto-fit,minmax(232px,1fr))}
+.dbox{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 13px}
+.dbox h4{margin:0 0 7px;font-family:var(--mono);font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint);font-weight:600}
+.big{font-family:var(--mono);font-size:30px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.big.z{color:var(--faint)}
+.dbox p{margin:5px 0 0;font-size:11.5px;color:var(--dim)}
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);
+  border-radius:11px;overflow:hidden;background:#fff}
+.qc{padding:12px 13px;border-right:1px solid var(--hair);text-align:left;font:inherit;
+  background:transparent;border-top:0;border-bottom:0;border-left:0;cursor:pointer;
+  position:relative}
+.qc:last-child{border-right:0}
+.qc:hover{background:#fafbfd}
+.qc:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
+.qc::before{content:'';position:absolute;inset:0 0 auto 0;height:3px}
+.qc.g-internal::before{background:var(--internal)}
+.qc.g-external::before{background:var(--external)}
+.qc.g-completed::before{background:var(--completed)}
+.qc.g-off::before{background:var(--off)}
+.qc b{display:block;font-family:var(--mono);font-size:26px;font-weight:600;
+  line-height:1.05;font-variant-numeric:tabular-nums}
+.qc.zero b{color:var(--faint)}
+.qc span{display:block;font-size:12px;font-weight:700;margin-top:2px}
+.qc i{display:block;font-style:normal;font-size:10.5px;color:var(--faint)}
+
+/* the chain strip */
+.chain{display:flex;align-items:stretch;gap:0;border:1px solid var(--line);
+  border-radius:11px;overflow:hidden;background:#fff}
+.cn{flex:1;padding:9px 10px;border-right:1px solid var(--hair);text-align:center;
+  min-width:0}
+.cn:last-child{border-right:0}
+.cn b{display:block;font-family:var(--mono);font-size:17px;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.cn span{display:block;font-size:10.5px;font-weight:700;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.cn i{display:block;font-style:normal;font-size:9px;color:var(--faint);
+  font-family:var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.cn.yours{background:#f3f8fc}
+.cn.zero b{color:var(--faint)}
+
+/* features */
+.fgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(268px,1fr))}
+.fc{background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden;
+  display:flex;flex-direction:column}
+.fch{display:flex;align-items:baseline;gap:9px;padding:10px 12px 8px}
+.fch b{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums}
+.fch.zero b{color:var(--faint)}
+.fch span{font-size:13px;font-weight:800;letter-spacing:-.2px}
+.fch em{font-style:normal;margin-left:auto;font-size:10px;color:var(--faint);
+  font-family:var(--mono)}
+.fcw{padding:0 12px 8px;font-size:11px;color:var(--faint);line-height:1.4}
+.fc .list{border:0;border-top:1px solid var(--hair);border-radius:0}
+.fc .r{padding:5px 10px}
+.fc .r .l,.fc .r .st{display:none}
+.fdoor{padding:7px 12px;border-top:1px solid var(--hair);font-size:11px;
+  font-weight:700;color:var(--internal);background:#fbfcfd;text-align:left;
+  width:100%;border-left:0;border-right:0;border-bottom:0;cursor:pointer;font:inherit}
+.fdoor:hover{background:#f3f8fc}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.ch{font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;color:var(--dim);
+  background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 11px;
+  display:flex;align-items:center;gap:6px}
+.ch:hover{border-color:var(--tools)}
+.ch:focus-visible{outline:2px solid var(--internal);outline-offset:2px}
+.ch.on{background:var(--tools);border-color:var(--tools);color:#fff}
+.ch em{font-style:normal;font-family:var(--mono);font-size:10px;opacity:.65}
+.ch.z{opacity:.5}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;align-items:start}
+.bcol{background:#f7f9fb;border:1px solid var(--line);border-radius:10px;
+  overflow:hidden}
+.bch{padding:8px 10px;border-bottom:1px solid var(--line);background:#fff;
+  position:relative}
+.bch::before{content:'';position:absolute;inset:0 0 auto 0;height:3px}
+.bcol.g-internal .bch::before{background:var(--internal)}
+.bcol.g-external .bch::before{background:var(--external)}
+.bcol.g-completed .bch::before{background:var(--completed)}
+.bcol.g-off .bch::before{background:var(--off)}
+.bch b{font-size:12.5px;font-weight:800}
+.bch em{font-style:normal;float:right;font-family:var(--mono);font-size:13px;
+  color:var(--faint)}
+.bcol .bbody{max-height:330px;overflow-y:auto;padding:6px;display:flex;
+  flex-direction:column;gap:5px}
+.bcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;
+  text-align:left;font:inherit;cursor:pointer;width:100%}
+.bcard:hover{border-color:var(--internal)}
+.bcard:focus-visible{outline:2px solid var(--internal);outline-offset:1px}
+.bcard b{display:block;font-size:11.5px;font-weight:600;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.bcard span{display:block;font-size:10px;color:var(--faint);margin-top:1px}
+.bsub{padding:4px 7px 2px;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint)}
+
+/* map stand-in */
+.map{position:relative;border:1px solid var(--line);border-radius:10px;
+  background:linear-gradient(#f6f9fb,#eef3f7);height:300px;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.maplab{position:absolute;left:10px;top:9px;font-family:var(--mono);font-size:9px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:6px;
+  padding:3px 8px}
+.mapkey{display:flex;flex-wrap:wrap;gap:12px;padding:8px 2px 0;font-size:11px;
+  color:var(--faint)}
+.mapkey span{display:flex;align-items:center;gap:5px}
+.mapkey i{width:9px;height:9px;border-radius:50%;display:block}
+
+.swr{display:flex;gap:6px;flex-wrap:wrap;padding:9px 16px;
+  border-bottom:1px solid var(--line);background:#fbfcfd;position:sticky;top:46px;
+  z-index:12}
+.swb{font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--dim);
+  background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 11px;
+  display:flex;gap:7px;align-items:center}
+.swb.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.swb em{font-style:normal;font-family:var(--mono);font-size:10px;opacity:.6}
+.band{border-top:1px solid var(--line);padding:14px 16px}
+.bandh{display:flex;align-items:baseline;gap:10px;margin:0 0 9px}
+.bandh b{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.bandh em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:14px;
+  color:var(--faint)}
+
+.olap{padding:7px 11px;font-size:11px;color:#7c3a06;background:#fffbf5;
+  border:1px solid #fde7c7;border-radius:9px;margin:0 0 10px}
+.olap b{color:#7c3a06}
+
+@media (max-width:1150px){
+  .board{grid-template-columns:1fr 1fr}
+  .quad{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  .app,.app.icons,.app.wide{grid-template-columns:1fr}
+  .rail{border-right:0;border-bottom:1px solid var(--line);min-height:0}
+  .r .l{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>Council account</h1>
+  <span class="num" id="num">1 / 6</span>
+  <span class="nm" id="nm"></span>
+  <span class="scope" id="scope">
+    <button type="button" data-scope="beirut">Beirut</button>
+    <button type="button" data-scope="all">All Lebanon</button>
+  </span>
+  <span class="dots" id="dots"></span>
+  <span class="nav">
+    <button type="button" data-step="-1">&larr;</button>
+    <button type="button" data-step="1">&rarr;</button>
+  </span>
+</div>
+
+<div class="page">
+  <h2 class="lhead" id="lh"></h2>
+  <p class="lsub" id="ls"></p>
+  <div id="stage"></div>
+  <div class="note" id="nt"></div>
+</div>
+
+<script src="draft-rows.js?d=5"></script>
+<script>
+/* ===================================================================
+   SIX SHELLS FOR THE COUNCIL ACCOUNT — sidebar, dashboard and the
+   features breakdown together, because they only make sense together.
+
+   HIS STRUCTURE, 28 Dec 2026, used in all six:
+     Internal   approve (one press · built in phases) · scope · price · certified
+     External   expert (bid · fix) · sponsor (fund) · verify (major · could cross)
+     Completed
+     Tools      bundles · season running out · no photograph
+     Off chain  answered by a notice · nothing in the catalogue
+   Plus "All projects", which he asked for, and which does not exist today.
+
+   HIS RULING, 29 Dec: structure now, data later. A zero is fine as long
+   as the logic holds. So the Beirut switch is the real test — nine of
+   his eighteen nodes read zero there, and a shell that falls apart on
+   zeros fails whatever it looks like full.
+
+   WHAT EACH SHELL BETS, in one line:
+     1  one surface, many filters        (Zoho / Attio / Linear)
+     2  you land on work, not navigation (Pega's worklist + urgent panel)
+     3  the pipeline IS the page         (Pipedrive)
+     4  nothing ever collapses           (Salesforce)
+     5  the breakdown IS the dashboard   (HubSpot)
+     6  no navigation at all             (control case)
+
+   FROM THE RESEARCH, applied in all six:
+     · a summary panel stops at about seven items (Pega's design system)
+     · act from the row; don't make them navigate to act (Dynamics 365)
+     · one shared queue, so two clerks don't answer the same thing (Jadu,
+       which is UK local government — the closest real analogue there is)
+     · a stage without a count and a clear state is the classic failure
+
+   Every number is derived from the 127 real requests in draft-rows.js,
+   read out of v6 through its own functions. The map is a STAND-IN — a
+   schematic scatter, not Leaflet — because this page is about where the
+   map sits, not what it draws.
+=================================================================== */
+
+var ALL = (window.__DRAFT_ROWS__ || []).slice();
+var BUN = window.__DRAFT_BUNDLES__ || {};
+if(!ALL.length) document.getElementById('stage').innerHTML =
+  '<p style="padding:30px;color:#b91c1c">draft-rows.js did not load \u2014 ' +
+  'serve this page over http, not file://</p>';
+
+var SCOPE = 'beirut';
+function rows(){ return SCOPE === 'all' ? ALL
+  : ALL.filter(function(r){ return /Beirut/.test(r.l || ''); }); }
+function scopeName(){ return SCOPE === 'all' ? 'All Lebanon' : 'Beirut'; }
+
+var GOF = { approve:'internal', scope:'internal', price:'internal',
+  certified:'internal', bid:'external', fix:'external', verify:'external',
+  fund:'external', done:'completed', enf:'off', notpl:'off' };
+function gOf(r){ return GOF[r.s] || 'off'; }
+var SNAME = { approve:'Approve', scope:'Scope', price:'Price', certified:'Certified',
+  bid:'Bid', fix:'Fix', verify:'Fix', fund:'Fund', done:'Done',
+  enf:'Notice', notpl:'No fit' };
+function has(k){ return function(r){ return r.s === k; }; }
+
+/* ---- his tree, plus All projects ---- */
+var TREE = [
+ { k:'internal', n:'Internal', g:'internal', w:'the council, alone',
+   q:'Nobody else has to move first',
+   kids:[
+    { k:'approve', n:'Approve', f:has('approve'), q:'Is it real, and is it ours?',
+      act:'Approve',
+      kids:[
+       { k:'press', n:'One press', q:'One-pass template under the invoice limit',
+         f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; } },
+       { k:'phases', n:'Built in phases', q:'Commits you to a release schedule',
+         f:function(r){ return r.s === 'approve' && r.sh === 'staged'; } }]},
+    { k:'scope', n:'Scope', f:has('scope'), q:'How big is it?', act:'Measure it' },
+    { k:'price', n:'Price', f:has('price'), q:'What does it cost?',
+      act:'Put a figure on it' },
+    { k:'certified', n:'Certified', f:has('certified'),
+      q:'Signed off, ready to go out', act:'Send it out',
+      note:'Empty everywhere, and that is the finding: 28 requests carry a ' +
+        'certified flag but no button in the app sets one.' }]},
+ { k:'external', n:'External', g:'external', w:'somebody outside',
+   q:'An expert or a sponsor holds it \u2014 you can chase, and that is all',
+   kids:[
+    { br:'Expert', k:'bid', n:'Bid', f:has('bid'), q:'An organisation has bid',
+      act:'Choose the bidder' },
+    { br:'Expert', k:'fix', n:'Fix', q:'A crew or a contractor has it',
+      act:'Chase it',
+      f:function(r){ return r.s === 'fix' || r.s === 'verify'; } },
+    { br:'Sponsor', k:'fund', n:'Fund', f:has('fund'), q:'Sponsors are putting it up',
+      act:'Open the file' },
+    { br:'Verify', k:'verify', n:'Verify', over:1, act:'Open the file',
+      q:'Priced high enough that somebody outside signs the finished work',
+      f:function(r){ return !!(r.mv || r.mb); },
+      kids:[
+       { k:'major', n:'Major works', f:function(r){ return !!r.mv; },
+         q:'Over ~$16,760 \u2014 quotations, not an invoice' },
+       { k:'maybe', n:'Could cross the limit', f:function(r){ return !!r.mb; },
+         q:'Under it today, but the range reaches above' }]}]},
+ { k:'completed', n:'Completed', g:'completed', w:'finished',
+   q:'Signed off, paid, closed',
+   kids:[ { k:'done', n:'Completed', f:has('done'), q:'Signed off, paid, closed',
+     act:'Open the file' } ]},
+ { k:'tools', n:'Tools', g:'tools', over:1, w:'ways of working a pile',
+   q:'Not places a request stands \u2014 they cut across every group above',
+   kids:[
+    { k:'bundles', n:'Bundles', f:function(r){ return !!r.b; },
+      q:'Neighbouring jobs one crew clears in one trip', act:'Agree the group' },
+    { k:'season', n:'Season running out', f:function(r){ return !!r.sq; },
+      q:'A calendar window the work has to land inside', act:'Open the file' },
+    { k:'nophoto', n:'No photograph', act:'Ask for a photograph',
+      f:function(r){ return !r.ph && gOf(r) !== 'off'; },
+      q:'Nobody can size or certify what nobody has seen' }]},
+ { k:'off', n:'Off the chain', g:'off', w:'at no step, and never will be',
+   q:'Two reasons, and they do not overlap',
+   kids:[
+    { k:'enf', n:'Answered by a notice', f:has('enf'), act:'Answer it',
+      q:'Somebody is breaking a rule; nothing gets built' },
+    { k:'notpl', n:'Nothing in the catalogue fits', f:has('notpl'), act:'Answer it',
+      q:'A real problem, but not a job this council builds' }]}
+];
+
+var NODES = {}, FLAT = [];
+TREE.forEach(function(g){
+  g.lvl = 1; NODES[g.k] = g; FLAT.push(g);
+  g.kids.forEach(function(s){
+    s.lvl = 2; s.g = g.g; s.over = s.over || g.over; s.up = g;
+    NODES[s.k] = s; FLAT.push(s);
+    (s.kids || []).forEach(function(x){
+      x.lvl = 3; x.g = g.g; x.over = x.over || s.over; x.up = s;
+      x.act = x.act || s.act; NODES[x.k] = x; FLAT.push(x); });
+  });
+});
+/* An overlapping child never feeds the node above it, or External reads
+   17 and the register stops adding to 127. */
+function collect(n, up){
+  if(n.k === 'allp') return rows();
+  if(n.f) return rows().filter(n.f);
+  var out = [], seen = {};
+  (n.kids || []).forEach(function(k){
+    if(up && k.over && !n.over) return;
+    collect(k, true).forEach(function(r){
+      if(!seen[r.i]){ seen[r.i] = 1; out.push(r); } }); });
+  return out;
+}
+var ALLP = { k:'allp', n:'All projects', g:'all', lvl:1,
+  q:'Everything on the register, whatever step it is at',
+  w:'the whole register', act:'Open the file' };
+NODES.allp = ALLP;
+function recount(){
+  FLAT.concat([ALLP]).forEach(function(n){
+    n._rows = collect(n, true); n.v = n._rows.length; });
+}
+function cnt(k){ return (NODES[k] || { v:0 }).v; }
+function sumTop(){ return TREE.filter(function(g){ return !g.over; })
+  .reduce(function(a, g){ return a + g.v; }, 0); }
+
+/* ---- the eleven shortcut features, as v6 has them ---- */
+var FEATS = [
+ { k:'onepress', n:'One press away', act:'Approve it',
+   f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; },
+   w:'A one-pass template under the invoice limit already carries the scope, ' +
+     'the figure and the route \u2014 one press answers all three.' },
+ { k:'bundle', n:'Bundles', act:'Agree the group', unit:'groups',
+   f:function(r){ return !!r.b; },
+   w:'Neighbouring jobs one crew clears in a single trip.' },
+ { k:'urgent', n:'Urgent on the record', act:'Approve it',
+   f:function(r){ return !!r.ug; }, w:'Residents marked it critical or high.' },
+ { k:'forecast', n:'Priced from a forecast', act:'Set the real price',
+   f:function(r){ return r.k === 'forecast'; },
+   w:'The figure is a typical job on that template, not this job.' },
+ { k:'nophoto', n:'No photograph yet', act:'Ask for a photograph',
+   f:function(r){ return !r.ph && gOf(r) !== 'off'; },
+   w:'Nobody can size or certify what nobody has seen.' },
+ { k:'staged', n:'Built in phases', act:'Open the file',
+   f:function(r){ return r.sh === 'staged'; },
+   w:'Approving commits you to a release schedule, not to one job.' },
+ { k:'season', n:'Season running out', act:'Open the file',
+   f:function(r){ return !!r.sq; },
+   w:'A calendar window the work has to land inside.' },
+ { k:'offchain', n:'Off the chain', act:'Answer it',
+   f:function(r){ return gOf(r) === 'off'; },
+   w:'A notice or a referral, not a job you build.' },
+ { k:'ceiling', n:'Over the invoice limit', act:'Open the file',
+   f:function(r){ return !!r.mv; },
+   w:'Quotations rather than an invoice, and an independent sign-off.' },
+ { k:'study', n:'Needs a study first', act:'Commission the study',
+   f:function(r){ return !!r.sd; },
+   w:'Nothing can be priced until somebody surveys it.' },
+ { k:'noprice', n:'No figure at all', act:'Put a figure on it',
+   f:function(r){ return !!r.np; },
+   w:'Not even a forecast \u2014 no template fits well enough.' }
+];
+function featRows(f){ return rows().filter(f.f); }
+function featN(f){
+  if(f.k === 'bundle'){
+    var seen = {}; featRows(f).forEach(function(r){ seen[r.b] = 1; });
+    return Object.keys(seen).length;
+  }
+  return featRows(f).length;
+}
+
+/* ---- shared drawing ---- */
+function money(v){ return v ? '$' + v.toLocaleString('en-US') : '\u2014'; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+  .replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function rowHTML(r, act){
+  var g = gOf(r);
+  return '<button type="button" class="r g-' + g + '" data-row="' + r.i + '">' +
+    '<span class="id">#' + r.i + '</span>' +
+    '<span class="t">' + esc(r.t) + '</span>' +
+    '<span class="l">' + esc(r.l) + '</span>' +
+    '<span class="st"><span class="pill p-' + g + '">' +
+      esc(SNAME[r.s] || r.s) + '</span></span>' +
+    '<span class="v">' + money(r.v) + '</span>' +
+    '<span class="go">Open</span>' +
+    (act ? '<span class="go pri">' + esc(act) + '</span>' : '') + '</button>';
+}
+function listHTML(rs, act, cap, empty){
+  if(!rs.length) return '<div class="list"><div class="empty">' +
+    (empty || 'Nothing is waiting here \u2014 and that is the finding, not a gap.') +
+    '</div></div>';
+  return '<div class="list">' +
+    rs.slice(0, cap || 99).map(function(r){ return rowHTML(r, act); }).join('') +
+    (rs.length > (cap || 99) ? '<button type="button" class="fdoor">All ' +
+      rs.length + ' \u2192</button>' : '') + '</div>';
+}
+function olapHTML(n){
+  if(!n || !n.over) return '';
+  var t = n.k === 'tools' || (n.up && (n.up.k === 'tools' ||
+    (n.up.up && n.up.up.k === 'tools')));
+  return '<div class="olap"><b>Counted elsewhere already.</b> ' + (t
+    ? 'A tool is a way of working a pile, not a place a request stands.'
+    : 'These sit at five different steps, so only one is really External.') +
+  '</div>';
+}
+
+/* the toggle he wants on every page */
+function viewRowHTML(){
+  return '<div class="vrow">' +
+    ['map', 'board', 'list'].map(function(v){
+      return '<button type="button" class="vt' + (VIEW === v ? ' on' : '') +
+        '" data-view="' + v + '">' +
+        v.charAt(0).toUpperCase() + v.slice(1) + '</button>'; }).join('') +
+    '<span class="sp"></span>' +
+    '<button type="button" class="alleb">All of Lebanon \u2192</button></div>';
+}
+var MAPC = { internal:'#0369A1', external:'#7C61D2', completed:'#16A34A',
+  off:'#64748B' };
+function mapHTML(rs){
+  /* A schematic, not Leaflet: the point of this page is where the map
+     sits in the shell, not what it draws. Dots are placed from the id so
+     the picture is stable between renders. */
+  var d = rs.slice(0, 90).map(function(r){
+    var a = (r.i * 2654435761) % 1000 / 1000, b = (r.i * 40503) % 997 / 997;
+    var x = 7 + a * 86, y = 10 + b * 78;
+    return '<circle cx="' + x.toFixed(2) + '%" cy="' + y.toFixed(2) + '%" r="5" ' +
+      'fill="' + MAPC[gOf(r)] + '" fill-opacity=".82" stroke="#fff" ' +
+      'stroke-width="1.5"></circle>'; }).join('');
+  return '<div class="map"><svg>' + d + '</svg>' +
+    '<span class="maplab">Map \u2014 stand-in, ' + rs.length + ' pins</span></div>' +
+    '<div class="mapkey">' + Object.keys(MAPC).map(function(k){
+      return '<span><i style="background:' + MAPC[k] + '"></i>' +
+        esc(NODES[k] ? NODES[k].n : k) + '</span>'; }).join('') +
+    '<span>Real pins come from Leaflet, as Workflow already draws them.</span>' +
+  '</div>';
+}
+function boardHTML(rs){
+  return '<div class="board">' + TREE.filter(function(g){ return !g.over; })
+    .map(function(g){
+      var inn = rs.filter(function(r){ return gOf(r) === g.g; });
+      var body = '';
+      g.kids.forEach(function(s){
+        var sr = inn.filter(s.f || function(){ return false; });
+        if(!sr.length && !s.kids) return;
+        body += '<div class="bsub">' + esc(s.n) + ' \u00b7 ' + sr.length + '</div>' +
+          sr.slice(0, 6).map(function(r){
+            return '<button type="button" class="bcard" data-row="' + r.i + '">' +
+              '<b>' + esc(r.t) + '</b><span>' + esc(r.l) + ' \u00b7 ' +
+              money(r.v) + '</span></button>'; }).join('') +
+          (sr.length > 6 ? '<div class="bsub">+ ' + (sr.length - 6) +
+            ' more</div>' : '');
+      });
+      return '<div class="bcol g-' + g.g + '"><div class="bch">' +
+        '<em>' + inn.length + '</em><b>' + esc(g.n) + '</b></div>' +
+        '<div class="bbody">' + (body ||
+          '<div class="empty">Nothing here yet</div>') + '</div></div>';
+    }).join('') + '</div>';
+}
+function surfaceHTML(rs, act){
+  if(VIEW === 'map') return mapHTML(rs);
+  if(VIEW === 'board') return boardHTML(rs);
+  return listHTML(rs, act, 14);
+}
+
+/* the chain strip — his four steps, with who acts under each */
+function chainHTML(){
+  var legs = [
+   { k:'approve', n:'Report', who:'resident', f:null, v:rows().length, yours:0 },
+   { k:'internal', n:'Certify', who:'you', v:cnt('internal'), yours:1 },
+   { k:'external', n:'Fix', who:'expert \u00b7 sponsor', v:cnt('external'), yours:0 },
+   { k:'completed', n:'Completed', who:'you', v:cnt('completed'), yours:1 }];
+  return '<div class="chain">' + legs.map(function(l){
+    return '<div class="cn' + (l.yours ? ' yours' : '') + (l.v ? '' : ' zero') +
+      '"><b>' + l.v + '</b><span>' + esc(l.n) + '</span>' +
+      '<i>' + esc(l.who) + '</i></div>'; }).join('') + '</div>';
+}
+
+/* ---- rails ---- */
+function railLine(n, cls){
+  var z = n.v ? '' : ' z';
+  return '<button type="button" class="ri ' + (cls || '') + ' g-' +
+    (n.over ? 'tools' : (n.g || 'all')) + (n.over ? ' olp' : '') +
+    (PICK === n.k ? ' on' : '') + '" data-pick="' + n.k + '">' + esc(n.n) +
+    '<span class="n' + z + '">' + n.v + '</span></button>';
+}
+function railTop(){
+  return '<div class="railtop"><i>' + (SCOPE === 'all' ? 'LB' : 'BE') + '</i>' +
+    '<div><b>' + esc(scopeName()) + '</b><span>Municipality \u00b7 demo</span>' +
+    '</div></div>';
+}
+function caret(){
+  return '<svg class="car" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+    '<path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2.4" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+/* The rail's own overview, for the shell that has no dashboard band above
+   the records. The four group totals plus the register, so you never need
+   to leave a queue to remember what the shape is. */
+function railSumHTML(){
+  var C = { internal:'var(--internal)', external:'var(--external)',
+    completed:'var(--completed)', off:'var(--off)' };
+  return '<div class="railsum">' + TREE.filter(function(g){ return !g.over; })
+    .map(function(g){
+      return '<div class="rsrow"><i style="background:' + C[g.g] + '"></i>' +
+        esc(g.n) + '<b class="' + (g.v ? '' : 'z') + '" style="margin-left:auto">' +
+        g.v + '</b></div>'; }).join('') +
+    '<div class="rsrow tot"><span>On the register</span>' +
+      '<b style="margin-left:auto">' + rows().length + '</b></div></div>';
+}
+/* full tree rail. opt.fold = groups close, and the whole rail can shrink
+   to icons (shell 1). opt.summary = the rail carries the overview (shell 4). */
+function railFullHTML(opt){
+  opt = opt || {};
+  if(opt.fold && RAILCOL) return railIconsHTML();
+  var out = railTop() +
+    (opt.summary ? railSumHTML() : '') +
+    '<button type="button" class="ri' + (PICK === 'home' ? ' on' : '') +
+      '" data-pick="home">Dashboard</button>' +
+    railLine(ALLP, 'g-all');
+  if(opt.features !== false)
+    out += '<button type="button" class="ri' + (PICK === 'feat' ? ' on' : '') +
+      '" data-pick="feat">Shortcut features<span class="n">' +
+      FEATS.length + '</span></button>';
+  TREE.forEach(function(g){
+    if(opt.tools === false && g.k === 'tools') return;
+    var open = !opt.fold || groupOpen(g.k);
+    out += opt.fold
+      ? '<button type="button" class="rgrpb' + (open ? ' open' : '') +
+          '" data-fold="' + g.k + '">' + caret() + '<span>' + esc(g.n) +
+          '</span><em>' + (g.over ? 'overlaps' : g.v) + '</em></button>'
+      : '<div class="rgrp"><span>' + esc(g.n) + '</span><em>' +
+          (g.over ? 'overlaps' : g.v) + '</em></div>';
+    var inner = '';
+    g.kids.forEach(function(s){
+      inner += railLine(s, 'l2');
+      if(opt.depth !== 2) (s.kids || []).forEach(function(x){
+        inner += railLine(x, 'l3'); });
+    });
+    out += opt.fold
+      ? '<div class="rkid' + (open ? ' open' : '') + '">' + inner + '</div>'
+      : inner;
+  });
+  out += '<div class="sp"></div><div class="rfoot">' +
+    '<button type="button" class="ri" data-pick="team">Members<span class="n">4' +
+      '</span></button>' +
+    '<button type="button" class="ri" data-pick="acct">Handbook</button>' +
+    (opt.fold ? '<button type="button" class="rtog" data-railcol="1">' +
+      '\u00ab Collapse the rail</button>' : '') + '</div>';
+  return '<aside class="rail">' + out + '</aside>';
+}
+/* A group is open if you opened it, or if what you are looking at is in it.
+   Default: the one you are in, and nothing else. */
+var FOLD = {};
+function groupOpen(k){
+  if(FOLD[k] != null) return FOLD[k];
+  var n = NODES[PICK], c = n;
+  while(c && c.up) c = c.up;
+  return !!(c && c.k === k);
+}
+/* short rail: five doors, no sub-levels */
+function railShortHTML(){
+  var out = railTop() +
+    '<button type="button" class="ri' + (PICK === 'home' ? ' on' : '') +
+      '" data-pick="home">Dashboard</button>' +
+    railLine(ALLP, 'g-all') +
+    '<div class="rgrp"><span>The chain</span></div>' +
+    TREE.filter(function(g){ return !g.over; }).map(function(g){
+      return railLine(g, ''); }).join('') +
+    '<div class="rgrp"><span>Cuts across</span></div>' +
+    railLine(NODES.tools, '') +
+    '<button type="button" class="ri' + (PICK === 'feat' ? ' on' : '') +
+      '" data-pick="feat">Shortcut features<span class="n">' + FEATS.length +
+      '</span></button>' +
+    '<div class="sp"></div><div class="rfoot">' +
+      '<button type="button" class="ri" data-pick="team">Members' +
+      '<span class="n">4</span></button></div>';
+  return '<aside class="rail">' + out + '</aside>';
+}
+function railIconsHTML(){
+  var items = [{ k:'home', l:'\u2302' }, { k:'allp', l:'\u2261', n:ALLP.v }]
+    .concat(TREE.map(function(g){
+      return { k:g.k, l:g.n.charAt(0), n:(g.over ? null : g.v) }; }))
+    .concat([{ k:'feat', l:'\u2726' }]);
+  return '<aside class="rail"><div class="icw">' + items.map(function(x){
+    return '<button type="button" class="icb' + (PICK === x.k ? ' on' : '') +
+      '" data-pick="' + x.k + '" title="' +
+      esc(NODES[x.k] ? NODES[x.k].n : x.k) + '">' + x.l +
+      (x.n ? '<em>' + x.n + '</em>' : '') + '</button>'; }).join('') +
+    (RAILCOL ? '<button type="button" class="icb" data-railcol="0" ' +
+      'title="Open the rail">\u00bb</button>' : '') +
+  '</div></aside>';
+}
+function topNav(){
+  return '<div class="topnav"><span class="mk"><i></i>BaladiSolve</span>' +
+    '<nav><span>Home</span><span>Projects</span><span>Map</span>' +
+      '<span>Network</span><span>How it works</span></nav>' +
+    '<span class="who"><i>' + (SCOPE === 'all' ? 'LB' : 'BE') + '</i>' +
+      esc(scopeName()) + '</span></div>';
+}
+
+/* ---- dashboards ---- */
+function dashQuadHTML(){
+  return '<div class="quad">' + TREE.filter(function(g){ return !g.over; })
+    .map(function(g){
+      return '<button type="button" class="qc g-' + g.g + (g.v ? '' : ' zero') +
+        '" data-pick="' + g.k + '"><b>' + g.v + '</b><span>' + esc(g.n) +
+        '</span><i>' + esc(g.w) + '</i></button>'; }).join('') + '</div>';
+}
+function featChipsHTML(){
+  return '<div class="chips">' + FEATS.map(function(f){
+    var n = featN(f);
+    return '<button type="button" class="ch' + (n ? '' : ' z') +
+      '" data-feat="' + f.k + '">' + esc(f.n) + '<em>' + n +
+      (f.unit ? ' ' + f.unit : '') + '</em></button>'; }).join('') + '</div>';
+}
+function featCardsHTML(cap, only){
+  var fs = only ? FEATS.slice(0, only) : FEATS;
+  return '<div class="fgrid">' + fs.map(function(f){
+    var rs = featRows(f), n = featN(f);
+    return '<div class="fc"><div class="fch' + (n ? '' : ' zero') + '">' +
+      '<b>' + n + '</b><span>' + esc(f.n) + '</span>' +
+      (f.unit ? '<em>' + f.unit + '</em>' : '') + '</div>' +
+      '<p class="fcw">' + esc(f.w) + '</p>' +
+      (rs.length
+        ? '<div class="list">' + rs.slice(0, cap || 3).map(function(r){
+            return rowHTML(r, f.act); }).join('') + '</div>' +
+          (rs.length > (cap || 3) ? '<button type="button" class="fdoor">' +
+            'All ' + rs.length + ' \u2192</button>' : '')
+        : '<div class="empty">Nothing here \u2014 which is worth knowing.</div>') +
+    '</div>'; }).join('') + '</div>';
+}
+/* Pega's worklist + urgent panel, capped at seven as its design system says */
+function worklistHTML(){
+  var u = rows().filter(function(r){ return r.ug && gOf(r) !== 'completed'; });
+  var p = rows().filter(function(r){
+    return r.s === 'approve' && r.sh !== 'staged'; });
+  return '<div class="dgrid" style="grid-template-columns:1.25fr 1fr">' +
+    '<div class="dbox" style="padding:0;overflow:hidden">' +
+      '<div class="sect">Urgent on the record <i>residents marked it critical ' +
+        'or high</i><em>' + u.length + '</em></div>' +
+      listHTML(u, 'Approve it', 7, 'Nothing urgent today.') + '</div>' +
+    '<div class="dbox" style="padding:0;overflow:hidden">' +
+      '<div class="sect">One press away <i>answers all three questions at ' +
+        'once</i><em>' + p.length + '</em></div>' +
+      listHTML(p, 'Approve it', 7, 'Nothing is one press away.') + '</div>' +
+  '</div>';
+}
+
+/* ---- the page body each rail opens ---- */
+function pageHTML(opt){
+  opt = opt || {};
+  var n = NODES[PICK];
+  if(PICK === 'home') return opt.bare ? dashBareHTML() : (opt.dash || dashHome)();
+  if(PICK === 'feat') return '<div class="ph"><h3>Shortcut features</h3>' +
+      '<em>' + FEATS.length + ' ways in</em></div>' +
+    '<div class="decl">Each one is something that can be TRUE of a request, ' +
+      'whatever step it has reached \u2014 so they overlap, and they never ' +
+      'add up to the register.</div>' +
+    '<div class="mbody">' + featCardsHTML(3) + '</div>';
+  if(!n) return '<div class="ph"><h3>' + esc(PICK) + '</h3></div>' +
+    '<div class="mbody"><div class="empty">Not drawn in this draft.</div></div>';
+  var crumb = [], c = n;
+  while(c){ crumb.unshift(c.n); c = c.up; }
+  return '<div class="ph"><span class="crumb">' + esc(scopeName()) + ' \u203a ' +
+      esc(crumb.join(' \u203a ')) + '</span>' +
+    '<h3>' + esc(n.n) + '</h3><em>' + n.v + '</em></div>' +
+    '<div class="decl">' + n.v + ' of ' + rows().length + ' \u00b7 ' +
+      esc(n.q || n.w || '') + (n.over ? ' \u00b7 counted elsewhere too' : '') +
+    '</div>' + viewRowHTML() +
+    '<div class="mbody">' + olapHTML(n) +
+      (n.note ? '<div class="olap" style="background:#f3f8fc;' +
+        'border-color:#cfe3f3;color:#0b4a6f">' + esc(n.note) + '</div>' : '') +
+      surfaceHTML(n._rows, n.act) + '</div>';
+}
+/* Shell 4's Dashboard. The rail already carries every total, so the only
+   thing left for a dashboard to do is the work itself. */
+function dashBareHTML(){
+  return '<div class="ph"><h3>Dashboard</h3><em>' + rows().length + '</em></div>' +
+    '<div class="decl">The totals are in the rail. This page is the work.</div>' +
+    '<div class="mbody">' + worklistHTML() + '</div>';
+}
+function dashHome(){
+  return '<div class="ph"><h3>Dashboard</h3><em>' + rows().length +
+      ' on the register</em></div>' +
+    '<div class="decl">' + esc(scopeName()) + ' \u00b7 what is yours, what is ' +
+      'with somebody else, and what is finished</div>' +
+    '<div class="mbody"><div style="display:flex;flex-direction:column;gap:11px">' +
+      chainHTML() + dashQuadHTML() + worklistHTML() +
+      '<div><h4 style="margin:4px 0 7px;font-family:var(--mono);font-size:9px;' +
+        'letter-spacing:.12em;text-transform:uppercase;color:var(--faint)">' +
+        'Shortcut features</h4>' + featChipsHTML() + '</div>' +
+    '</div></div>';
+}
+
+/* ------------------------------------------------------------------
+   the six shells
+------------------------------------------------------------------ */
+var LAYOUTS = [
+
+{ n:'One surface, many filters \u2014 the rail folds',
+  borrow:'Zoho \u00b7 Attio \u00b7 Linear',
+  s:'<b>The rail folds.</b> Only the group you are working in is open, so you ' +
+    'see about eight lines, not twenty-three \u2014 and \u00ab Collapse the ' +
+    'rail shrinks it to icons entirely when you want the width. Everything to ' +
+    'the right is <b>the same surface every time</b>: a declaration line, ' +
+    'Map / Board / List, then the rows. Dashboard and Shortcut features are ' +
+    'rail items like any other, so the view toggle reaches all of them free.',
+  nt:'<b>Strongest:</b> the zeros stay out of your way until you go looking for ' +
+     'them, and one page is built once and reused. <b>Weakest:</b> you cannot ' +
+     'see the whole structure at a glance \u2014 a folded group hides what it ' +
+     'holds, which is the known cost of this pattern. <b>Research:</b> the ' +
+     'collapsible sidebar most CRM guidance recommends, and what Zoho does.',
+  html:function(){
+    return '<div class="app' + (RAILCOL ? ' icons' : '') + '">' + topNav() +
+    railFullHTML({ fold:true }) +
+    '<div class="main">' + pageHTML() + '</div></div>'; }},
+
+{ n:'You land on work, not navigation', borrow:'Pega \u00b7 Dynamics 365',
+  s:'The rail drops to eight doors \u2014 his five groups, All projects, ' +
+    'features, team. The dashboard does the rest: the chain, four numbers, ' +
+    'then <b>two live queues you can act on without going anywhere</b> ' +
+    '(Urgent, and One press away), capped at seven rows each. The features ' +
+    'breakdown sits under them as chips, not a page.',
+  nt:'<b>Strongest:</b> a clerk opening this on a Monday is already working; ' +
+     'Pega caps a summary panel at seven for exactly this reason, and Dynamics ' +
+     'acts from the row. <b>Weakest:</b> the sub-levels (one press, major works, ' +
+     'bundles) have no door of their own \u2014 they are filters inside a page.',
+  html:function(){ return '<div class="app">' + topNav() + railShortHTML() +
+    '<div class="main">' + pageHTML() + '</div></div>'; }},
+
+{ n:'The pipeline is the page', borrow:'Pipedrive',
+  s:'The rail collapses to icons and the <b>four-column board is home</b>. ' +
+    'Internal, External, Completed, Off the chain as columns; each step is a ' +
+    'band inside its column, so Approve 20 and Scope 1 are visible without a ' +
+    'click. A thin strip of four numbers sits above it; the features are ' +
+    'chips that filter the board rather than a page of their own.',
+  nt:'<b>Strongest:</b> the shape of the work in one screen, and it is the only ' +
+     'shell where moving a request between groups would be a drag. ' +
+     '<b>Weakest:</b> a column of 23 against three empty ones looks broken at ' +
+     'Beirut, and icon rails hide what they hold \u2014 the known cost of the ' +
+     'command-palette style.',
+  html:function(){
+    var rs = rows();
+    return '<div class="app icons">' + topNav() + railIconsHTML() +
+    '<div class="main">' +
+      '<div class="ph"><h3>' + esc(scopeName()) + '</h3>' +
+        '<em>' + rs.length + '</em></div>' +
+      '<div class="mbody" style="padding-top:0">' +
+        '<div style="display:flex;flex-direction:column;gap:11px">' +
+        dashQuadHTML() +
+        '<div>' + featChipsHTML() + '</div>' +
+        boardHTML(rs) + '</div></div></div></div>'; }},
+
+{ n:'Nothing ever folds \u2014 the rail carries the overview',
+  borrow:'Salesforce',
+  s:'<b>Nothing folds, ever.</b> 286px, all twenty-three lines on screen at all ' +
+    'times, and the four group totals pinned at the top of the rail. Because ' +
+    'the rail holds the overview, <b>the right-hand pane is records only</b> ' +
+    '\u2014 no chain strip, no four boxes, no summary band above the list. ' +
+    'You trade width for never having to go back to a dashboard to remember ' +
+    'what the shape is.',
+  nt:'<b>Strongest:</b> the structure is permanently legible and Certified 0 is ' +
+     'always in your eye; you reach any queue in one click from anywhere. ' +
+     '<b>Weakest:</b> twenty-three lines and nine zeros before you have done ' +
+     'anything, and 286px gone forever on every screen.',
+  html:function(){ return '<div class="app wide bare">' + topNav() +
+    railFullHTML({ summary:true }) +
+    '<div class="main">' + pageHTML({ bare:true }) + '</div></div>'; }},
+
+{ n:'The breakdown is the dashboard', borrow:'HubSpot',
+  s:'One landing page, and the <b>features breakdown is its body</b> \u2014 all ' +
+    'eleven as working cards with rows and the verb on the row, exactly as the ' +
+    'features page already builds them. The chain and the four group numbers ' +
+    'sit above as a header. The rail is thin: five groups, no sub-levels, ' +
+    'because the dashboard already answers "what should I do next".',
+  nt:'<b>Strongest:</b> it deletes a page \u2014 the dashboard and the features ' +
+     'page stop being two answers to the same question, which is the real ' +
+     'duplication in the current account. <b>Weakest:</b> eleven cards is a ' +
+     'long scroll, and the chain steps get less room than the shortcuts.',
+  html:function(){
+    return '<div class="app">' + topNav() + railShortHTML() +
+    '<div class="main">' +
+      (PICK === 'home' || PICK === 'feat'
+        ? '<div class="ph"><h3>Dashboard</h3><em>' + rows().length +
+            ' on the register</em></div>' +
+          '<div class="decl">' + esc(scopeName()) +
+            ' \u00b7 the chain above, every way in below</div>' +
+          '<div class="mbody"><div style="display:flex;flex-direction:column;' +
+            'gap:11px">' + chainHTML() + dashQuadHTML() +
+            featCardsHTML(3) + '</div></div>'
+        : pageHTML()) +
+    '</div></div>'; }},
+
+{ n:'No navigation at all', borrow:'the control case',
+  s:'No rail. A sticky switcher scrolls you down one page that holds ' +
+    'everything: the chain, the four numbers, then <b>every group as its own ' +
+    'band</b> with its steps inside, and the features at the foot. The one ' +
+    'shell where you can read two groups at once, and the one where nothing ' +
+    'can hide behind a click.',
+  nt:'<b>Strongest:</b> no structure to learn, and the zeros read as facts ' +
+     'rather than as dead doors. <b>Weakest:</b> Approve\u2019s 20 of 23 swamp ' +
+     'everything under them, and "each one being a page" \u2014 his words \u2014 ' +
+     'is exactly what this throws away.',
+  html:function(){
+    var rs = rows();
+    return '<div class="app norail">' + topNav() +
+      '<div class="swr">' +
+        ['Dashboard'].concat(TREE.map(function(g){ return g.n; }))
+          .concat(['Features']).map(function(t, j){
+          return '<button type="button" class="swb' + (j === 0 ? ' on' : '') +
+            '">' + esc(t) + (j > 0 && j <= TREE.length
+              ? '<em>' + (TREE[j-1].over ? '\u00b7' : TREE[j-1].v) + '</em>'
+              : '') + '</button>'; }).join('') + '</div>' +
+      '<div class="main">' +
+        '<div class="mbody" style="padding:14px 16px">' +
+          '<div style="display:flex;flex-direction:column;gap:11px">' +
+          chainHTML() + dashQuadHTML() + '</div></div>' +
+        TREE.map(function(g){
+          return '<div class="band"><div class="bandh"><b>' + esc(g.n) +
+            '</b><i style="font-style:normal;font-size:11.5px;color:var(--faint)">' +
+            esc(g.over ? 'cuts across the four above' : g.w) + '</i>' +
+            '<em>' + g.v + '</em></div>' + olapHTML(g) +
+            g.kids.map(function(s){
+              return '<div class="sect">' + esc(s.n) + ' <i>' + esc(s.q || '') +
+                '</i><em>' + s.v + '</em></div>' +
+                listHTML(s._rows, s.act, 4); }).join('') + '</div>'; }).join('') +
+        '<div class="band"><div class="bandh"><b>Shortcut features</b>' +
+          '<em>' + FEATS.length + '</em></div>' + featCardsHTML(2) + '</div>' +
+      '</div></div>'; }}
+];
+
+/* ------------------------------------------------------------------
+   chooser
+------------------------------------------------------------------ */
+var AT = 0, PICK = 'home', VIEW = 'list', RAILCOL = false;
+function go(i){
+  AT = (i + LAYOUTS.length) % LAYOUTS.length;
+  recount();
+  var L = LAYOUTS[AT];
+  document.getElementById('num').textContent = (AT + 1) + ' / ' + LAYOUTS.length;
+  document.getElementById('nm').textContent = L.n;
+  document.getElementById('lh').innerHTML = (AT + 1) + '. ' + esc(L.n) +
+    '<span class="borrow">' + esc(L.borrow) + '</span>';
+  document.getElementById('ls').innerHTML = L.s;
+  document.getElementById('nt').innerHTML = L.nt +
+    ' <b>Adds up:</b> ' + sumTop() + ' of ' + rows().length + '.';
+  document.getElementById('stage').innerHTML = L.html();
+  document.getElementById('dots').innerHTML = LAYOUTS.map(function(x, j){
+    return '<i class="' + (j === AT ? 'on' : '') + '" data-go="' + j +
+      '" title="' + esc(x.n) + '"></i>'; }).join('');
+  [].slice.call(document.querySelectorAll('[data-scope]')).forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-scope') === SCOPE); });
+  if(sumTop() !== rows().length)
+    console.error('TREE DOES NOT CLOSE: ' + sumTop() + ' vs ' + rows().length);
+  if(location.hash !== '#' + (AT + 1))
+    history.replaceState(null, '', '#' + (AT + 1));
+}
+
+document.addEventListener('click', function(e){
+  var g = e.target.closest('[data-go]');
+  if(g){ go(+g.getAttribute('data-go')); return; }
+  var st = e.target.closest('[data-step]');
+  if(st){ go(AT + (+st.getAttribute('data-step'))); return; }
+  var sc = e.target.closest('[data-scope]');
+  if(sc){ SCOPE = sc.getAttribute('data-scope'); go(AT); return; }
+  var fd = e.target.closest('[data-fold]');
+  if(fd){ var fk = fd.getAttribute('data-fold');
+    FOLD[fk] = !groupOpen(fk); go(AT); return; }
+  var rc = e.target.closest('[data-railcol]');
+  if(rc){ RAILCOL = rc.getAttribute('data-railcol') === '1'; go(AT); return; }
+  var p = e.target.closest('[data-pick]');
+  if(p){ PICK = p.getAttribute('data-pick');
+    /* following a link opens its group; it does not close the others */
+    FOLD = {}; go(AT); return; }
+  var v = e.target.closest('[data-view]');
+  if(v){ VIEW = v.getAttribute('data-view'); go(AT); return; }
+  var f = e.target.closest('[data-feat]');
+  if(f){ f.classList.toggle('on'); return; }
+  /* A row opens nothing in a draft, so it says so rather than doing nothing. */
+  var r = e.target.closest('[data-row]');
+  if(r && !r.dataset.said){
+    r.dataset.said = '1';
+    var tx = r.querySelector('.t') || r.querySelector('b'), old = tx.textContent;
+    tx.textContent = 'draft \u2014 would open #' + r.getAttribute('data-row');
+    setTimeout(function(){ tx.textContent = old; delete r.dataset.said; }, 1100);
+  }
+});
+document.addEventListener('keydown', function(e){
+  if(e.target.closest('input,textarea')) return;
+  if(e.key === 'ArrowRight') go(AT + 1);
+  if(e.key === 'ArrowLeft') go(AT - 1);
+});
+
+go((parseInt((location.hash || '').slice(1), 10) || 1) - 1);
+</script>
+</body></html>
