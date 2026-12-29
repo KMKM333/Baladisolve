@@ -4750,6 +4750,13 @@ button.cn:hover{border-color:var(--accent)}
 /* The three bands. A band is a heading over cards, never a card itself:
    adding a box would give a request a second place to live, which is the
    whole thing these bands were drawn to stop. */
+/* Out of season. Amber, not red: a closed window is a fact about the
+   calendar, not a failure, and half the register carries one. */
+.seat6 .sfl{display:inline-block;margin-left:6px;padding:1px 6px;
+  border-radius:6px;background:#fff7ed;border:1px solid #f3d8ae;
+  color:#92400e;font-size:10.5px;font-weight:700;white-space:nowrap}
+.seat6 .r.nr .sfl{margin-left:0}
+
 .seat6 .fam.bd-r{border-left:4px solid #DC2626;padding-left:9px}
 .seat6 .fam.bd-g{border-left:4px solid #16A34A;padding-left:9px}
 .seat6 .fam.bd-b{border-left:4px solid #0369A1;padding-left:9px}
@@ -12409,6 +12416,10 @@ function seatRows(d){
       b:  b ? b.key : '',
       sq: sn ? 1 : 0,
       so: (sn && sn.open) ? 1 : 0,
+      /* the window itself, so a row can say WHICH season it missed */
+      sst: sn ? sn.state : '',
+      slb: sn ? (sn.opens ? sn.opens + ' to ' + sn.closes
+                          : 'by ' + sn.closes) : '',
       ug: (!onSiding(p) && /critical|high/i.test(p.urg || '')) ? 1 : 0,
       sd: (m && m.shape === 'study') ? 1 : 0,
       np: (!onSiding(p) && !pr.v) ? 1 : 0
@@ -19634,16 +19645,28 @@ var FEATS = [
    
    f:function(r){ return r.sh === 'staged'; },
    w:'Approving commits you to a release schedule, not to one job.' },
- /* SEASON IS TWO QUESTIONS and the draft answered the wrong one. `sq` is
-    "this template carries a calendar window" \u2014 51 of the 127 do, all year
-    round. v6's card is "In season" and asks whether the window is OPEN
-    TODAY, which is `so`. Counting one under the other's name is how the
-    board came to claim fifteen urgent seasonal jobs on 29 December. */
+ /* SEASON IS TWO QUESTIONS and the draft answered only one. `sq` is "this
+    template carries a calendar window" \u2014 51 of the 127 do, all year round.
+    `so` is "that window is open TODAY", which on 29 December is one.
+    Counting the first under the second's name is how the board came to
+    claim fifteen seasonal jobs in midwinter.
+
+    HIS RULING, 29 Dec: the HEADLINE counts what is in season right now and
+    is allowed to read 0 \u2014 that is the honest answer to "what can I start?"
+    The LIST holds every job with a window, and each row says plainly
+    whether it is in season or out, with its dates. A card that hid 50
+    missed windows to avoid showing a zero would be the worse lie. */
  { k:'season', n:'In season', act:'Open the file', shp:'cal',
    why:'They share a window in the year, not a corner of the town \u2014 so '
      + 'a map tells you nothing a list of dates would not.',
-   f:function(r){ return !!r.so; },
-   w:'A calendar window the work has to land inside, open right now.' },
+   f:function(r){ return !!r.sq; },
+   count:function(r){ return !!r.so; },
+   /* The card headlines what is open today, so what is open today has to
+      be the first thing under it. Without this the one live job sat
+      fifty rows down and the card read "1" above four closed windows. */
+   sort:function(a, b){ return (b.so || 0) - (a.so || 0); },
+   w:'A calendar window the work has to land inside. The number is what is ' +
+     'open today; the list is every job that has a window.' },
  { k:'offchain', n:'Off the chain', act:'Answer it',shp:'list',
    why:'A verdict queue — answer them one at a time.',
    
@@ -19695,6 +19718,15 @@ function caret(){
     '<path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2.4" ' +
     'stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
+/* His spec, 29 Dec: in season reads normally; out of season carries a
+   warning and the dates. Only on rows that have a window at all — the
+   other 76 are not late for anything. */
+function seasonFlagHTML(r){
+  if(!r.sq || r.so) return '';
+  return '<span class="sfl" title="' + esc(r.slb) + '">⚠ ' +
+    (r.sst === 'missed' ? 'window closed' : 'out of season') +
+    ' · ' + esc(r.slb) + '</span>';
+}
 function rowHTML(r, act){
   var g = gOf(r);
   return '<button type="button" class="r g-' + g + '" data-s6row="' + r.i +
@@ -19703,7 +19735,7 @@ function rowHTML(r, act){
     '<span class="t">' + esc(r.t) + '</span>' +
     '<span class="l">' + esc(r.l) + '</span>' +
     '<span class="st"><span class="pill p-' + g + '">' +
-      esc(SNAME[r.s] || r.s) + '</span></span>' +
+      esc(SNAME[r.s] || r.s) + '</span>' + seasonFlagHTML(r) + '</span>' +
     '<span class="v">' + money(r.v) + '</span>' +
     '<span class="go">Open</span>' +
     (act ? '<span class="go pri">' + esc(act) + '</span>' : '') + '</button>';
@@ -20310,7 +20342,11 @@ function cardGrid(list, per){
        the card must then show the rows it actually owns, not everything
        its own filter matches, or the band will not add up. */
     var rs = (per && per[f.k]) ? per[f.k] : featRows(f);
-    var n = rs.length;
+    if(f.sort) rs = rs.slice().sort(f.sort);
+    /* Usually the headline is just how many rows are listed. Season is the
+       exception: it lists every job with a window and counts only the ones
+       whose window is open today. */
+    var n = f.count ? rs.filter(f.count).length : rs.length;
     return '<div class="fc"><div class="fch' + (n ? '' : ' zero') + '">' +
       '<b>' + n + '</b><span>' + esc(f.n) + '</span>' +
       (f.k === 'bundle' && n
