@@ -5635,16 +5635,46 @@ var REFDIR = [
         'medical care.', tel:'' }
     ] },
   { k:'health', n:'Public health and animals',
-    when:'Real, and often unpleasant, but nothing is built to answer it: ' +
-      'rodents, strays, infestation, contamination. The council inspects and ' +
-      'refers; the fix is a programme, not a project.',
+    when:'Real, and often unpleasant. Rodents, infestation and ' +
+      'contamination are a programme, not a project: the council inspects ' +
+      'and refers. Strays are different \u2014 Law 47/2017 makes the stray ' +
+      'plan the council\u2019s own duty, carried out directly or by a ' +
+      'licensed body it contracts.',
     bodies:[
       { id:'moph',    n:'Ministry of Public Health', d:'Disease, contamination ' +
         'and food safety.', tel:'' },
       { id:'health-i',n:'Your own health inspector', d:'The council\u2019s own ' +
         'officer. Inspects premises and serves health notices.', tel:'' },
-      { id:'animal',  n:'Animal welfare organisations', d:'Strays, dog packs, ' +
-        'neutering programmes. Mostly NGOs, by area.', tel:'' }
+      /* RESEARCHED 29 Dec, and the finding changed the entry. There is NO
+         Lebanese RSPCA \u2014 no national animal welfare society, no charter
+         body. What exists is Law 47/2017. Article 12 read in the official
+         text: the Ministry of Agriculture must set the guidelines for
+         stray management, and THE MUNICIPALITY must set a management plan
+         and enforce it, "whether directly or through contracts with any of
+         the bodies" of Article 23. Article 23: NGOs and non-profits
+         working in animal protection may run rescue centres only on a
+         prior LICENCE from the Ministry of Agriculture.
+
+         So this is not work the council hands away. It is the council's
+         own duty, which it may contract out \u2014 and only to a licensed
+         body. The three numbers below are each off the organisation's own
+         site, never a directory, per the rule this list was built under. */
+      { id:'animal',  n:'A licensed animal welfare body',
+        d:'Catching, neutering, vaccinating and rehoming. Under Article 23 ' +
+          'they need a Ministry of Agriculture licence to run a rescue ' +
+          'centre \u2014 ask to see it before you contract.', tel:'' },
+      { id:'moa',     n:'Ministry of Agriculture',
+        d:'Writes the stray-management guidelines your plan must follow, ' +
+          'and licenses the bodies you can contract. Hotline 1789.',
+        tel:'+961 1 849618' },
+      { id:'animals-lb', n:'Animals Lebanon',
+        d:'Registered charity #1036, founded 2008. Drove this law through ' +
+          'and works with authorities on enforcing it. Hamra, Beirut.',
+        tel:'+961 1 751 678' },
+      { id:'beta',    n:'BETA Lebanon',
+        d:'Built Lebanon\u2019s first catch-neuter-return programme with ' +
+          'municipalities, which is exactly this work. Baabda.',
+        tel:'+961 70 248 765' }
     ] },
   { k:'state', n:'Ministries and state offices',
     when:'Inside the state, but above or beside the council: a decision only a ' +
