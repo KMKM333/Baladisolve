@@ -4941,8 +4941,8 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .ri.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .seat6 .ri.on .n,
 .seat6 .ri.on .wth{color:var(--accent)}
-.seat6 .ri.l2{padding-left:34px}
-.seat6 .ri.l3{padding-left:48px}
+.seat6 .ri.l2{padding-left:40px}
+.seat6 .ri.l3{padding-left:54px}
 /* The caret is pulled into the row's left padding and the text keeps its
    place, so a row with children and one without still line up. */
 /* His call, 29 Dec: the five steps carry their number, in the chain's own
@@ -4952,10 +4952,18 @@ button.cn:hover{border-color:var(--accent)}
    one start their text at different places and the numbers stop reading as
    a column. */
 .seat6 .ri .rgut{display:flex;align-items:center;gap:3px;flex:none;
-  width:24px;margin-left:-25px}
-.seat6 .ri .rnum{font-family:var(--mono);font-size:10px;color:var(--faint);
-  flex:none;width:9px;text-align:right}
-.seat6 .ri.on .rnum{color:var(--accent)}
+  width:30px;margin-left:-31px}
+/* HIS POINT 2, 29 Dec: the step's number wears the chain's own circle.
+   Copied from .oneflow li .n — round, white fill, a ring in the step's
+   colour, mono — at the size a 28px rail row can hold: 17px across with
+   a 1.5px ring instead of 30px and 2.5px. Nothing else about it is new. */
+.seat6 .ri .rnum{flex:none;width:17px;height:17px;border-radius:50%;
+  background:var(--card);border:1.5px solid var(--gc,var(--line));
+  color:var(--gc,var(--faint));
+  font-family:var(--mono);font-size:9px;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.seat6 .ri .rnum:empty{border:0;background:transparent}
+.seat6 .ri.on .rnum{box-shadow:0 0 0 3px var(--accent-soft)}
 .seat6 .ri .rcar{width:12px;height:12px;flex:none;
   display:flex;align-items:center;justify-content:center;border-radius:3px;
   color:var(--faint);cursor:pointer}
@@ -4964,7 +4972,7 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .ri .rcar .car{width:8px;height:8px;flex:none;transition:transform .15s}
 .seat6 .ri .rcar.open .car{transform:rotate(90deg)}
 .seat6 .ri.on .rcar{color:var(--accent)}
-.seat6 .ri.l4{padding-left:62px;font-size:11.5px;color:var(--dim);font-weight:400}
+.seat6 .ri.l4{padding-left:68px;font-size:11.5px;color:var(--dim);font-weight:400}
 .seat6 .ri.l4::before{content:'';width:8px;height:1px;background:var(--line);
   margin-left:-14px;margin-right:6px;flex:none}
 .seat6 .ri.on.l3,
@@ -4974,12 +4982,14 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .ri .n{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--faint);
   font-variant-numeric:tabular-nums;flex:none}
 .seat6 .ri .n.z{opacity:.42}
-.seat6 .ri.g-internal{border-left-color:var(--internal)}
-.seat6 .ri.g-external{border-left-color:var(--external)}
-.seat6 .ri.g-completed{border-left-color:var(--completed)}
-.seat6 .ri.g-tools{border-left-color:var(--tools)}
-.seat6 .ri.g-off{border-left-color:var(--off)}
-.seat6 .ri.g-all{border-left-color:var(--ink)}
+/* The group's colour, named once: the row's left edge and the step's
+   circle are the same colour by construction, not by coincidence. */
+.seat6 .ri.g-internal{--gc:var(--internal);border-left-color:var(--gc)}
+.seat6 .ri.g-external{--gc:var(--external);border-left-color:var(--gc)}
+.seat6 .ri.g-completed{--gc:var(--completed);border-left-color:var(--gc)}
+.seat6 .ri.g-tools{--gc:var(--tools);border-left-color:var(--gc)}
+.seat6 .ri.g-off{--gc:var(--off);border-left-color:var(--gc)}
+.seat6 .ri.g-all{--gc:var(--ink);border-left-color:var(--gc)}
 .seat6 .ri.olp{border-left-style:dashed}
 .seat6 .rail .sp{flex:1}
 /* His call, 29 Dec: there were two lines above My team — this border and
@@ -4995,6 +5005,10 @@ button.cn:hover{border-color:var(--accent)}
   cursor:pointer;display:grid;place-items:center;font-family:var(--mono);font-size:11px;
   font-weight:600;color:var(--dim);position:relative}
 .seat6 .icb:hover{background:#eef2f6}
+.seat6 .icb.rop{border:1px solid var(--line);background:var(--card);
+  color:var(--dim);font-size:14px;line-height:1}
+.seat6 .icb.rop:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.seat6 .icdiv{width:24px;height:1px;background:var(--line);margin:3px 0 4px}
 .seat6 .icb.on{background:var(--ink);color:#fff}
 .seat6 .icb em{position:absolute;top:1px;right:1px;font-style:normal;font-size:9px;
   background:#fff;border:1px solid var(--line);border-radius:4px;padding:0 2px;
@@ -20433,13 +20447,21 @@ function railIconsHTML(){
   var items = [{ k:'home', l:'\u2302' }, { k:'allp', l:'\u2261', n:ALLP.v }]
     .concat(TREE.map(function(g){
       return { k:g.k, l:g.n.charAt(0), n:(g.over ? null : g.v) }; }));
-  return '<aside class="rail"><div class="icw">' + items.map(function(x){
+  /* HIS POINT 1, 29 Dec: collapsing the rail worked, but there was no way
+     back. The » button was there all along — at the BOTTOM, 11px, the same
+     faint grey as the nine single-letter page buttons above it, so it read
+     as a tenth page, not as the way out. It goes first now, bordered, with
+     a line under it: a control, separated from the pages. */
+  return '<aside class="rail"><div class="icw">' +
+    '<button type="button" class="icb rop" data-s6railcol="0" ' +
+      'title="Open the rail" aria-label="Open the rail">\u00bb</button>' +
+    '<span class="icdiv"></span>' +
+    items.map(function(x){
       return '<button type="button" class="icb' + (PICK === x.k ? ' on' : '') +
         '" data-s6pick="' + x.k + '" title="' +
         esc(NODES[x.k] ? NODES[x.k].n : 'Dashboard') + '">' + x.l +
         (x.n ? '<em>' + x.n + '</em>' : '') + '</button>'; }).join('') +
-    '<button type="button" class="icb" data-s6railcol="0" title="Open the rail">' +
-      '\u00bb</button></div></aside>';
+    '</div></aside>';
 }
 function railHTML(){
   if(RAILCOL) return railIconsHTML();
