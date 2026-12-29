@@ -818,6 +818,12 @@ a.qthumb:hover{outline:2px solid var(--accent);outline-offset:1px}
 /* "How a template works" — deliberately NOT a card grid. The card grid
    on this page is for links; this is an explanation, so it is a numbered
    list that opens instead, and the two can no longer be confused. */
+/* The catalogue inside the contractor seat. The templates carry the
+   public page's own widths, which are wider than a seat's main column,
+   so they are held to it here rather than restyled. */
+.seat6 .x7tpl{max-width:100%}
+.seat6 .x7tpl .tplsep{margin-top:18px}
+.seat6 .x7tpl > *:first-child{margin-top:0}
 .tplhow{list-style:none;margin:0 0 30px;padding:0;border:1px solid var(--line);
   border-radius:12px;background:var(--card);overflow:hidden}
 .tplhow > li + li{border-top:1px solid var(--line2)}
@@ -22312,15 +22318,37 @@ function xPageHTML(){
     return '<div class="ph"><h3>Roles &amp; permissions</h3>' +
       '<em>What each of them is allowed to do</em></div>' +
       '<div class="mbody">' + rolesPageHTML() + '</div>';
-  if(XPICK === 'tpl')
+  if(XPICK === 'tpl'){
+    /* HIS CALL, 29 Dec: no button. The catalogue opens HERE.
+
+       tplListHTML is the catalogue on its own — the 84 grouped under
+       their headings, without the public page's hero, figures and
+       explainer, none of which belong inside a seat. So this is the
+       same markup the public page shows, not a second copy of it.
+
+       The templates are a ~1MB sidecar loaded only on demand, so the
+       page has three states and says which one it is in. The reload
+       hook checks we are still on this rail item before redrawing,
+       because the file can land after the reader has moved on. */
+    var body;
+    if(TPLSTATE === 'error'){
+      body = '<div class="empty">The templates file could not be loaded.</div>';
+    } else if(!TPL){
+      body = '<div class="empty">Loading the ' + num(TMETA.length) +
+        ' templates\u2026</div>';
+      loadTemplates(function(){
+        if(XPICK === 'tpl' && document.getElementById('seat7')) xGo();
+      });
+    } else {
+      body = '<div class="x7tpl">' + tplListHTML(TPL) + '</div>';
+    }
     return '<div class="ph"><h3>Templates</h3><em>' + num(TMETA.length) +
         ' of them</em></div>' +
-      '<div class="mbody"><p class="dbxw" style="margin:0 0 12px">' +
+      '<div class="mbody"><p class="dbxw" style="margin:0 0 14px">' +
         'A template is the council\u2019s own price for a kind of job. It is ' +
         'what a bid is judged against, so it is worth knowing before you ' +
-        'put a number in.</p>' +
-      '<p><a class="btn" href="#/templates">Open the full catalogue</a></p>' +
-      '</div>';
+        'put a number in.</p>' + body + '</div>';
+  }
   return '<div class="ph"><h3>' + esc(XPICK) + '</h3></div>' +
     '<div class="mbody"><div class="empty">Not rebuilt yet.</div></div>';
 }
