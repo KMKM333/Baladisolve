@@ -5328,6 +5328,42 @@ button.cn:hover{border-color:var(--accent)}
   font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .seat6 .big.z{color:var(--faint)}
 .seat6 .dbxw{margin:8px 0 0;font-size:11px;color:var(--faint);line-height:1.45}
+/* ---- the Templates page in the rail's Account section ---- */
+/* Tokens copied from .dbx above, not eyeballed, so the page reads as the
+   same platform: same card, same line, same radius, same mono label. */
+.seat6 .s6lede{margin:0 0 16px;font-size:13.5px;line-height:1.6;color:var(--ink);
+  max-width:72ch}
+.seat6 .s6tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  margin-bottom:22px}
+@media(max-width:900px){.seat6 .s6tg{grid-template-columns:1fr}}
+.seat6 .s6tgi{display:flex;gap:11px;background:var(--card);border:1px solid var(--line);
+  border-radius:13px;padding:13px 14px 14px}
+.seat6 .s6tgn{flex:0 0 22px;height:22px;border-radius:50%;background:var(--accent-soft);
+  color:var(--accent);font-family:var(--mono);font-size:11px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;margin-top:1px}
+.seat6 .s6tgi b{display:block;font-size:14px;font-weight:800;letter-spacing:-.2px;
+  margin-bottom:5px}
+.seat6 .s6tgi p{margin:0;font-size:11.5px;line-height:1.5;color:var(--faint)}
+.seat6 .s6tsep{display:flex;align-items:baseline;gap:8px;padding-top:16px;
+  border-top:1px solid var(--line);margin-bottom:14px}
+.seat6 .s6tsep b{font-size:14px;font-weight:800;letter-spacing:-.2px}
+.seat6 .s6tsep span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--faint)}
+.seat6 .s6tgrp{margin-bottom:18px}
+.seat6 .s6tgrp h4{display:flex;align-items:center;gap:7px;margin:0 0 8px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--faint);font-weight:400}
+.seat6 .s6tgrp h4 .n{font-size:10px;color:var(--faint);opacity:.7}
+.seat6 .s6tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+@media(max-width:900px){.seat6 .s6tl{grid-template-columns:1fr}}
+.seat6 .s6tr{display:block;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:9px 11px;text-decoration:none;color:inherit}
+.seat6 .s6tr:hover{border-color:var(--accent)}
+.seat6 .s6tr:hover b{text-decoration:underline;text-decoration-color:var(--accent);
+  text-decoration-thickness:1.5px;text-underline-offset:2px}
+.seat6 .s6tr b{display:block;font-size:12.5px;font-weight:600;letter-spacing:-.1px;
+  margin-bottom:3px}
+.seat6 .s6tr span{font-family:var(--mono);font-size:10px;color:var(--faint)}
 .seat6 .pie{display:flex;gap:12px;align-items:center}
 /* HIS MARK-UP, 29 Dec: the donut belongs in the left half of the box and
    the colour key in the right half. It was a small centred donut with the
@@ -15244,11 +15280,13 @@ VIEWS.projects = function(){
       '</div>' +
       '<a class="tplcard" href="#/templates">' +
         '<div><div class="kick">Milestone templates</div>' +
-        '<div class="h3">What a verifier checks, problem by problem</div>' +
-        '<p class="sub" style="margin-top:6px">A template sets the milestones, the evidence ' +
-        'required at each, and the unit rates for one class of work.</p>' +
-        '<p class="sub" style="margin-top:6px">Every request is matched to one; it then ' +
-        'governs the price bracket and what must be proved before funds are released.</p></div>' +
+        '<div class="h3">Template Project Milestones &amp; Prices</div>' +
+        '<p class="sub" style="margin-top:6px">A template is the recipe for one kind of job. ' +
+        'It scopes the work, sets the milestones it passes through in order, and carries the ' +
+        'rate card that turns a quantity into a price range.</p>' +
+        '<p class="sub" style="margin-top:6px">Every request is matched to one. The money is ' +
+        'then released milestone by milestone, against the evidence the template asks for \u2014 ' +
+        'and the calculator on each page shows how the figure was reached.</p></div>' +
         '<span class="btn">Open the templates</span></a>' +
     '</div></div></section>' +
     '<section class="sec tight halftop" id="pfilters"><div class="wrap">' +
@@ -19686,8 +19724,8 @@ VIEWS.templates = function(parts){
     };
     return '<section class="sec"><div class="wrap">' +
       '<div class="kick">Milestone templates</div>' +
-      '<h1 class="h1">What a verifier actually checks, problem by problem.</h1>' +
-      '<p class="lede">80 templates, 531 milestones — about a megabyte, so they load only here.</p>' +
+      '<h1 class="h1">Template Project Milestones &amp; Prices</h1>' +
+      '<p class="lede">84 templates, 548 milestones — about a megabyte, so they load only here.</p>' +
       '<div class="loading">Loading the templates…</div></div></section>';
   }
   if(TPLSTATE === 'error') return notFound('The templates file could not be loaded.');
@@ -19726,9 +19764,9 @@ VIEWS.templates = function(parts){
               : '<a href="#/projects">Projects</a>') +
           ' &rsaquo; <span>Milestone templates</span></div>' +
         '<div class="kick">Milestone templates</div>' +
-        '<h1 class="h1">What a verifier actually checks, problem by problem.</h1>' +
-        '<p class="lede">One per problem: how to classify it, the milestones in order, the evidence ' +
-          'at each, and the pass mark escrow waits for.</p>' +
+        '<h1 class="h1">Template Project Milestones &amp; Prices</h1>' +
+        '<p class="lede">One per problem: how the work is scoped, the milestones in order, the ' +
+          'price range its rate card gives, and how much money each milestone releases.</p>' +
       '</div>' +
       '<a class="tplcard side" href="' + TPL_REVIEW_URL + '" target="_blank" rel="noopener">' +
         '<div><div class="kick">Template assignment</div>' +
@@ -19825,7 +19863,7 @@ function tplMiniHTML(rk){
       (rk === 'verifier' ? 'You sign against these, not against your own judgement of the day.'
         : 'Bid against these, so your milestones match what will be checked.') + '</p>' +
     (rows || '<p class="empty-note">Nothing at your stage yet.</p>') +
-    '<p style="margin-top:14px"><a class="btn" href="#/templates">All 80 templates →</a></p></div>';
+    '<p style="margin-top:14px"><a class="btn" href="#/templates">All 84 templates →</a></p></div>';
 }
 
 
@@ -20654,6 +20692,9 @@ function railHTML(){
       '" data-s6pick="roles"><span>Roles &amp; permissions</span></button>' +
     '<div class="rdiv"></div>' +
     '<div class="rgrpb nf"><span>Account</span></div>' +
+    '<button type="button" class="ri' + (PICK === 'tpl' ? ' on' : '') +
+      '" data-s6pick="tpl"><span>Templates</span>' +
+      '<span class="n">' + TMETA.length + '</span></button>' +
     '<button type="button" class="ri' + (PICK === 'dir' ? ' on' : '') +
       '" data-s6pick="dir"><span>Referral directory</span></button>' +
     '<a class="ri" href="#/handbook/' + HB_FOR.municipality + '">' +
@@ -21133,7 +21174,76 @@ function cardGrid(list, per){
    draft answered all four with "Not drawn in this draft", because in the
    draft they were not. Here they are, so the seat calls them rather than
    drawing a second version that would drift. */
+/* HIS PAGE, 29 Dec: the council's own door to the catalogue. The six
+   things he listed, then every template in its group.
+
+   It reads TMETA (bs4-tplmeta.js, already loaded) rather than
+   bs3-templates.js, which is a megabyte and loads only on the public
+   templates page. So this page costs nothing to open, and each row
+   links through to the full template when the reader wants it. */
+var TPLGUIDE = [
+  ['Scoping the project',
+   'The first thing a template does is say how this kind of work is ' +
+   'measured \u2014 metres of road, number of streetlights, tonnes a week. ' +
+   'Every figure after this one is built on it, so it is the one thing ' +
+   'that cannot be vague.'],
+  ['Milestones',
+   'The job in order, with what has to be shown at each one. A template ' +
+   'carries between three and eight of them, and the work cannot skip ' +
+   'ahead.'],
+  ['The price range',
+   'The template\u2019s rate card turns the scope into a figure, as a Low, ' +
+   'Mid and High band rather than a single number. Until the council ' +
+   'prices it properly, a request shows the Template price \u2014 what a ' +
+   'typical job of this kind costs.'],
+  ['Price releases',
+   'Money is not paid in one go. Each template sets what share of the ' +
+   'price each milestone releases, and every one of them holds 20% back ' +
+   'until the final check.'],
+  ['Project price calculator',
+   'On each template page, a box where you put in the quantity and it ' +
+   'shows the figure and how it was reached \u2014 rate by rate, with the ' +
+   'retention taken off.'],
+  ['Verifier guide',
+   'What an independent verifier looks for at each milestone before the ' +
+   'money moves. Only work over the invoice limit needs one.']
+];
+function seatTplGuideHTML(){
+  return '<div class="s6tg">' + TPLGUIDE.map(function(g, i){
+    return '<div class="s6tgi"><span class="s6tgn">' + (i + 1) + '</span>' +
+      '<div><b>' + esc(g[0]) + '</b><p>' + g[1] + '</p></div></div>'; }).join('') +
+    '</div>';
+}
+function seatTplGroupsHTML(){
+  var by = {};
+  TMETA.forEach(function(t){ (by[t.g] = by[t.g] || []).push(t); });
+  return TPL_GROUPS.map(function(g){
+    var list = (by[g[0]] || []).slice().sort(function(a, b){ return a.r - b.r; });
+    if(!list.length) return '';
+    return '<section class="s6tgrp"><h4>' + esc(g[1]) +
+      '<span class="n">' + list.length + '</span></h4><div class="s6tl">' +
+      list.map(function(t){
+        var ms = (t.ms || []).length, rc = !!(window.__BS_RATES__ || {})[t.id];
+        return '<a class="s6tr" href="#/templates/' + esc(t.g) + '/' + t.r +
+          '/from/seat/municipality">' +
+          '<b>' + esc(t.t) + '</b>' +
+          '<span>' + esc(t.shape || 'one-pass') + ' \u00b7 ' + ms +
+          (ms === 1 ? ' milestone' : ' milestones') +
+          (rc ? '' : ' \u00b7 no rate card yet') + '</span></a>'; }).join('') +
+      '</div></section>'; }).join('');
+}
+function seatTplPageHTML(){
+  return '<p class="s6lede">Every job BaladiSolve can build has a template ' +
+    'behind it. It is the recipe: how the work is scoped, the milestones it ' +
+    'passes through, and what each one costs and releases. Nothing gets ' +
+    'priced or funded without one.</p>' +
+    seatTplGuideHTML() +
+    '<div class="s6tsep"><b>All ' + TMETA.length + ' templates</b>' +
+      '<span>in their nine groups</span></div>' +
+    seatTplGroupsHTML();
+}
 var SEATPAGE = {
+  tpl:   { n:'Templates',          f:function(){ return seatTplPageHTML(); } },
   team:  { n:'Members',            f:function(){ return membersPageHTML('municipality'); } },
   /* Raw text here, not an entity: the page title goes through esc(), so
      an &amp; written in would come out on screen as "&amp;". */
