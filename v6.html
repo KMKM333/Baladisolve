@@ -4829,7 +4829,8 @@ button.cn:hover{border-color:var(--accent)}
 /* A floating card with its own shadow was the draft showing itself off on
    a grey page. Inside v6 the account page IS the page, so the rail keeps
    its hairline and nothing else. */
-.seat6 .app{display:grid;grid-template-columns:238px 1fr;background:var(--card);
+.seat6 .app{display:grid;grid-template-columns:252px 1fr;background:var(--card);
+  align-items:start;
   border:0;border-radius:0;overflow:visible;box-shadow:none}
 .seat6 .app.icons{grid-template-columns:56px 1fr}
 .seat6 .topnav{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:9px 15px;
@@ -4846,20 +4847,32 @@ button.cn:hover{border-color:var(--accent)}
   display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--dim);
   font-style:normal}
 
+/* Measured off .wsrail on a seat that still uses it (#/role/expert) and
+   copied, not approximated: 252px wide, no top padding, white, one
+   hairline. THE SCROLL IS THE BUG HE HIT: the draft's rail was a plain
+   620px-min column, so once the tree grew, My team and Account were
+   pushed past the bottom of the window with no way to reach them. They
+   were in the document the whole time, 294px below the fold. v6's rail
+   is a sticky full-height box with its own scroller, so this one is too. */
 .seat6 .rail{border-right:1px solid var(--line);background:var(--card);
-  padding:10px 0 12px;min-height:620px;display:flex;flex-direction:column}
-.seat6 .railtop{display:flex;gap:9px;align-items:center;padding:3px 13px 11px;
-  margin-bottom:4px;border-bottom:1px solid var(--line)}
+  padding:0 0 12px;position:sticky;top:var(--toph);
+  height:calc(100vh - var(--toph));overflow:hidden;
+  display:flex;flex-direction:column;min-height:0}
+.seat6 .railscroll{flex:1 1 auto;overflow-y:auto;padding:12px 10px 16px;
+  display:flex;flex-direction:column;min-height:0}
+/* Fixed head: it never scrolls away, same as the other seats' rails. */
+.seat6 .railtop{display:flex;gap:9px;align-items:center;padding:13px 13px 11px;
+  flex:none;border-bottom:1px solid var(--line)}
 .seat6 .railtop i{width:28px;height:28px;border-radius:7px;background:#dbe3ec;flex:none;
   display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;
   color:var(--dim)}
-.seat6 .railtop b{display:block;font-size:13px;font-weight:800;letter-spacing:-.2px}
+.seat6 .railtop b{display:block;font-size:15px;font-weight:800;letter-spacing:-.2px}
 .seat6 .railtop span{display:block;font-size:11.5px;color:var(--faint)}
 /* v6's section heading (.wsgrp): 10px, .08em, sans. The draft's 8.5px
    mono was a different typeface at a different size in the same rail. */
 .seat6 .rgrpb{display:flex;align-items:center;gap:7px;width:100%;text-align:left;
-  font:inherit;background:transparent;border:0;cursor:pointer;padding:14px 13px 5px;
-  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  font:inherit;background:transparent;border:0;cursor:pointer;padding:13px 8px 6px;
+  font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
   color:var(--faint)}
 .seat6 .rgrpb:hover{color:var(--ink)}
 .seat6 .rgrpb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -4885,7 +4898,7 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .rkid.open{display:block}
 /* v6's .wsnav: 13.5px, dim until it is the open page, 8px radius. */
 .seat6 .ri{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;
-  background:transparent;border:0;cursor:pointer;padding:8px 13px;font-size:13.5px;
+  background:transparent;border:0;cursor:pointer;padding:7px 9px;font-size:14px;
   line-height:1.3;border-radius:8px;border-left:3px solid transparent;color:var(--dim)}
 .seat6 .ri:hover{background:var(--line2);color:var(--ink)}
 .seat6 .ri:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -4902,7 +4915,7 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .ri.on.l3{color:var(--accent)}
 /* who you are dealing with, on the External lines */
 .seat6 .ri .wth{font-size:11px;color:var(--faint);font-weight:400;white-space:nowrap}
-.seat6 .ri .n{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;color:var(--faint);
+.seat6 .ri .n{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--faint);
   font-variant-numeric:tabular-nums;flex:none}
 .seat6 .ri .n.z{opacity:.42}
 .seat6 .ri.g-internal{border-left-color:var(--internal)}
@@ -4931,7 +4944,7 @@ button.cn:hover{border-color:var(--accent)}
 
 .seat6 .main{min-width:0;display:flex;flex-direction:column}
 .seat6 .ph{display:flex;align-items:baseline;gap:11px;padding:14px 16px 8px;flex-wrap:wrap}
-.seat6 .ph h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.seat6 .ph h3{margin:0;font-size:23px;font-weight:800;letter-spacing:-.018em}
 .seat6 .ph .crumb{font-family:var(--mono);font-size:10px;letter-spacing:.1em;
   text-transform:uppercase;color:var(--faint);width:100%;margin-bottom:-6px}
 .seat6 .ph em{font-style:normal;margin-left:auto;font-family:var(--mono);font-size:13px;
@@ -5120,7 +5133,9 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .dg>*{min-width:0}
 .seat6 .dbx{display:flex;flex-direction:column}
 .seat6 .dbx .grow{flex:1;min-height:0}
-.seat6 .hero .dbxk{font-size:10.5px}
+/* The hero box had a label half a pixel larger than every other box's,
+   which is the kind of thing that makes a page read as "not quite the
+   platform" without anyone being able to say why. One size everywhere. */
 /* age buckets */
 .seat6 .age{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:2px 0 4px}
 .seat6 .ag{padding:0 10px 2px 0;border-top:2px solid var(--line)}
@@ -5192,14 +5207,17 @@ button.cn:hover{border-color:var(--accent)}
   font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
 .seat6 .dband{display:grid;gap:11px;grid-template-columns:repeat(auto-fit,minmax(262px,1fr));
   margin-bottom:11px;align-items:start}
-.seat6 .dbx{background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 13px}
-.seat6 .dbxk{margin:0 0 9px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--faint);font-weight:600}
+/* The platform's box, measured, not guessed: radius 13 (not 11), padding
+   13/14/14 (not 12/13), white on one 1px --line hairline, no shadow. */
+.seat6 .dbx{background:var(--card);border:1px solid var(--line);border-radius:13px;
+  padding:13px 14px 14px}
+.seat6 .dbxk{margin:0 0 9px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--faint);font-weight:400}
 .seat6 .dbx h5{margin:0 0 7px;font-size:14px;font-weight:800;letter-spacing:-.2px}
 .seat6 .big{font-family:var(--mono);font-size:30px;font-weight:600;line-height:1;
   font-variant-numeric:tabular-nums;letter-spacing:-1px}
 .seat6 .big.z{color:var(--faint)}
-.seat6 .dbxw{margin:8px 0 0;font-size:12px;color:var(--faint);line-height:1.45}
+.seat6 .dbxw{margin:8px 0 0;font-size:11px;color:var(--faint);line-height:1.45}
 .seat6 .pie{display:flex;gap:12px;align-items:center}
 /* HIS MARK-UP, 29 Dec: the donut belongs in the left half of the box and
    the colour key in the right half. It was a small centred donut with the
@@ -20268,10 +20286,10 @@ function railIconsHTML(){
 function railHTML(){
   if(RAILCOL) return railIconsHTML();
   /* Shortcut features is NOT here any more — it is the dashboard's second tab. */
-  var out = '<div class="railtop"><i>' + (SCOPE === 'all' ? 'LB' : 'BE') + '</i>' +
+  var head = '<div class="railtop"><i>' + (SCOPE === 'all' ? 'LB' : 'BE') + '</i>' +
       '<div><b>' + esc(scopeName()) + '</b><span>Municipality \u00b7 demo</span>' +
-      '</div></div>' +
-    '<div class="rscope"><button type="button" data-s6scope="beirut">Beirut</button>' +
+      '</div></div>';
+  var out = '<div class="rscope"><button type="button" data-s6scope="beirut">Beirut</button>' +
       '<button type="button" data-s6scope="all">All Lebanon</button></div>' +
     '<button type="button" class="ri' + (PICK === 'home' ? ' on' : '') +
       '" data-s6pick="home"><span>Dashboard</span></button>' +
@@ -20298,7 +20316,7 @@ function railHTML(){
       '" data-s6pick="team"><span>Members</span>' +
       '<span class="n">' + COUNCIL_PEOPLE.length + '</span></button>' +
     '<button type="button" class="ri' + (PICK === 'roles' ? ' on' : '') +
-      '" data-s6pick="roles"><span>Roles and permissions</span></button>' +
+      '" data-s6pick="roles"><span>Roles &amp; permissions</span></button>' +
     '<div class="rgrpb nf"><span>Account</span></div>' +
     '<button type="button" class="ri' + (PICK === 'dir' ? ' on' : '') +
       '" data-s6pick="dir"><span>Referral directory</span></button>' +
@@ -20307,7 +20325,8 @@ function railHTML(){
     '<a class="ri" href="#/attributes/municipality"><span>Attribute system</span></a>' +
     '<button type="button" class="rtog" data-s6railcol="1">\u00ab Collapse the rail' +
       '</button></div>';
-  return '<aside class="rail">' + out + '</aside>';
+  return '<aside class="rail">' + head +
+    '<div class="railscroll">' + out + '</div></aside>';
 }
 /* The draft page drew its own header because it had none. In the app that
    made two headers, one under the other, so the mark and the nav come out
@@ -20731,7 +20750,9 @@ function cardGrid(list, per){
    drawing a second version that would drift. */
 var SEATPAGE = {
   team:  { n:'Members',            f:function(){ return membersPageHTML('municipality'); } },
-  roles: { n:'Roles and permissions', f:function(){ return rolesPageHTML(); } },
+  /* Raw text here, not an entity: the page title goes through esc(), so
+     an &amp; written in would come out on screen as "&amp;". */
+  roles: { n:'Roles & permissions', f:function(){ return rolesPageHTML(); } },
   dir:   { n:'Referral directory', f:function(){ return dirPageHTML(); } }
 };
 function pageHTML(){
