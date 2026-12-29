@@ -4774,6 +4774,12 @@ button.cn:hover{border-color:var(--accent)}
   border-radius:6px;background:#fff7ed;border:1px solid #f3d8ae;
   color:#92400e;font-size:10.5px;font-weight:700;white-space:nowrap}
 .seat6 .r.nr .sfl{margin-left:0}
+/* The split-job tag borrows the season flag's shape so the row keeps one
+   kind of chip, in External's purple because that is who is doing it. */
+.seat6 .bfl{display:inline-block;margin-left:6px;padding:1px 6px;
+  border-radius:6px;background:rgba(124,97,210,.09);border:1px solid rgba(124,97,210,.3);
+  color:#5B43A8;font-size:10.5px;font-weight:700;white-space:nowrap}
+.seat6 .r.nr .bfl{margin-left:0}
 
 .seat6 .fam.bd-r{border-left:4px solid #DC2626;padding-left:9px}
 .seat6 .fam.bd-g{border-left:4px solid #16A34A;padding-left:9px}
@@ -4964,7 +4970,10 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .ri.g-all{border-left-color:var(--ink)}
 .seat6 .ri.olp{border-left-style:dashed}
 .seat6 .rail .sp{flex:1}
-.seat6 .rfoot{border-top:1px solid var(--line);margin-top:7px;padding-top:6px}
+/* His call, 29 Dec: there were two lines above My team — this border and
+   the .rdiv just below it. One goes. The .rdiv stays, because it is inset
+   9px like the platform's own .wsdiv; this one ran the full width. */
+.seat6 .rfoot{margin-top:7px;padding-top:6px}
 .seat6 .rtog{display:flex;align-items:center;gap:7px;width:100%;text-align:left;font:inherit;
   font-size:12px;font-weight:700;color:var(--faint);background:transparent;border:0;
   cursor:pointer;padding:7px 13px;border-top:1px solid var(--line)}
@@ -19868,16 +19877,19 @@ var TREE = [
    kids:[
     { k:'bid', n:'Bid', wth:'Experts', f:has('bid'), act:'Choose the bidder',
       q:'An organisation has bid against your bracket' },
-    { k:'fix', n:'Fix', wth:'Experts', act:'Chase it',
-      q:'A contractor has it \u2014 appointed, or the winner of a bid',
-      f:function(r){ return r.s === 'fix' && routeSide(r.rt) !== 'internal'; },
-      kids:[
-       { k:'fixboth', n:'With your own crew too',
-         q:'The council does part of it and a firm does the rest',
-         f:function(r){ return r.s === 'fix' && r.rt === 'both'; },
-         act:'Chase it' } ] },
+    /* HIS CALL, 29 Dec: Fund sits above Fix, because the money is settled
+       before the work starts \u2014 the rail reads in the order the steps
+       actually happen. */
     { k:'fund', n:'Fund', wth:'Sponsors', f:has('fund'), act:'Open the file',
       q:'Sponsors are pledging against the target' },
+    /* "With your own crew too" was a node under Fix. His call: it is not
+       a place a request stands, it is something TRUE OF a request that is
+       at Fix \u2014 the council doing part of it while a firm does the rest.
+       So it is a tag on the row (bothFlagHTML), and the rail is one line
+       shorter. Same test the node used, r.rt === 'both'. */
+    { k:'fix', n:'Fix', wth:'Experts', act:'Chase it',
+      q:'A contractor has it \u2014 appointed, or the winner of a bid',
+      f:function(r){ return r.s === 'fix' && routeSide(r.rt) !== 'internal'; } },
     { k:'verify', n:'Verify', wth:'Verifiers', over:1, act:'Open the file',
       q:'Priced high enough that somebody outside signs the finished work',
       f:function(r){ return !!(r.mv || r.mb); },
@@ -20084,6 +20096,13 @@ function seasonFlagHTML(r){
     (r.sst === 'missed' ? 'window closed' : 'out of season') +
     ' · ' + esc(r.slb) + '</span>';
 }
+/* His call, 29 Dec: a split job is not a place on the rail, it is a fact
+   about a row at Fix. The wording is the node's own, unchanged. */
+function bothFlagHTML(r){
+  if(r.rt !== 'both') return '';
+  return '<span class="bfl" title="The council does part of it and a firm ' +
+    'does the rest">With your own crew too</span>';
+}
 function rowHTML(r, act){
   var g = gOf(r);
   return '<button type="button" class="r g-' + g + '" data-s6row="' + r.i +
@@ -20092,7 +20111,8 @@ function rowHTML(r, act){
     '<span class="t">' + esc(r.t) + '</span>' +
     '<span class="l">' + esc(r.l) + '</span>' +
     '<span class="st"><span class="pill p-' + g + '">' +
-      esc(SNAME[r.s] || r.s) + '</span>' + seasonFlagHTML(r) + '</span>' +
+      esc(SNAME[r.s] || r.s) + '</span>' + bothFlagHTML(r) +
+      seasonFlagHTML(r) + '</span>' +
     '<span class="v">' + money(r.v) + '</span>' +
     '<span class="go">Open</span>' +
     (act ? '<span class="go pri">' + esc(act) + '</span>' : '') + '</button>';
