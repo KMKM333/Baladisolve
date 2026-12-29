@@ -4936,10 +4936,12 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .ri.on .n,
 .seat6 .ri.on .wth{color:var(--accent)}
 .seat6 .ri.l2{padding-left:26px}
-.seat6 .ri.l3{padding-left:40px;font-size:11.5px;color:var(--dim);font-weight:400}
-.seat6 .ri.l3::before{content:'';width:8px;height:1px;background:var(--line);
+.seat6 .ri.l3{padding-left:40px}
+.seat6 .ri.l4{padding-left:54px;font-size:11.5px;color:var(--dim);font-weight:400}
+.seat6 .ri.l4::before{content:'';width:8px;height:1px;background:var(--line);
   margin-left:-14px;margin-right:6px;flex:none}
-.seat6 .ri.on.l3{color:var(--accent)}
+.seat6 .ri.on.l3,
+.seat6 .ri.on.l4{color:var(--accent)}
 /* who you are dealing with, on the External lines */
 .seat6 .ri .wth{font-size:11px;color:var(--faint);font-weight:400;white-space:nowrap}
 .seat6 .ri .n{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--faint);
@@ -19819,16 +19821,28 @@ var TREE = [
  { k:'internal', n:'Internal', g:'internal', w:'the council, alone',
    q:'Nobody else has to move first',
    kids:[
-    { k:'approve', n:'Approve', f:has('approve'), q:'Is it real, and is it ours?',
-      act:'Approve',
+    /* HIS CALL, 29 Dec, and it is the one that makes the chain link
+       possible. Approve, Scope and Price were three flat lines with
+       nothing above them saying what they are, so the rail had no node
+       that meant the same thing as the chain's Certify step — five rows
+       mapped onto it and not one of them was it. They now sit INSIDE a
+       Certify node, which is that step. Certified comes out to sit
+       beside it, because it is not a step you do: it is the state a
+       request is in once the three are done. */
+    { k:'certify', n:'Certify', q:'Is it real, how big, and what is it worth?',
+      f:function(r){ return r.s === 'approve' || r.s === 'scope' ||
+        r.s === 'price'; },
       kids:[
-       { k:'press', n:'One press', q:'One-pass template under the invoice limit',
-         f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; } },
-       { k:'phases', n:'Built in phases', q:'Commits you to a release schedule',
-         f:function(r){ return r.s === 'approve' && r.sh === 'staged'; } }]},
-    { k:'scope', n:'Scope', f:has('scope'), q:'How big is it?', act:'Measure it' },
-    { k:'price', n:'Price', f:has('price'), q:'What does it cost?',
-      act:'Put a figure on it' },
+       { k:'approve', n:'Approve', f:has('approve'), q:'Is it real, and is it ours?',
+         act:'Approve',
+         kids:[
+          { k:'press', n:'One press', q:'One-pass template under the invoice limit',
+            f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; } },
+          { k:'phases', n:'Built in phases', q:'Commits you to a release schedule',
+            f:function(r){ return r.s === 'approve' && r.sh === 'staged'; } }]},
+       { k:'scope', n:'Scope', f:has('scope'), q:'How big is it?', act:'Measure it' },
+       { k:'price', n:'Price', f:has('price'), q:'What does it cost?',
+         act:'Put a figure on it' }]},
     { k:'certified', n:'Certified', f:has('certified'), act:'Send it out',
       q:'Signed off, ready to go out',
       note:'Empty everywhere, and that is the finding: 28 requests carry a ' +
@@ -19896,16 +19910,23 @@ var TREE = [
 ];
 
 var NODES = {}, FLAT = [];
+/* Was unrolled to exactly three levels, so when Certify was put in above
+   Approve on 29 Dec, One press and Built in phases fell off the end: they
+   were rendered by the rail but never indexed, so their count came out
+   undefined. Walking it means the index follows TREE's real shape, however
+   deep it goes. */
 TREE.forEach(function(g){
   g.lvl = 1; NODES[g.k] = g; FLAT.push(g);
-  g.kids.forEach(function(s){
-    s.lvl = 2; s.g = g.g; s.over = s.over || g.over; s.up = g;
-    NODES[s.k] = s; FLAT.push(s);
-    (s.kids || []).forEach(function(x){
-      x.lvl = 3; x.g = g.g; x.over = x.over || s.over; x.up = s;
-      x.act = x.act || s.act; x.wth = x.wth || s.wth;
-      NODES[x.k] = x; FLAT.push(x); });
-  });
+  (function walk(ns, lvl, up){
+    (ns || []).forEach(function(s){
+      s.lvl = lvl; s.g = g.g; s.over = s.over || up.over; s.up = up;
+      /* a child inherits its parent's verb and its counterparty unless it
+         names its own — as it did at level 3 before. */
+      if(lvl > 2){ s.act = s.act || up.act; s.wth = s.wth || up.wth; }
+      NODES[s.k] = s; FLAT.push(s);
+      walk(s.kids, lvl + 1, s);
+    });
+  })(g.kids, 2, g);
 });
 var ALLP = { k:'allp', n:'All projects', g:'all', lvl:1, act:'Open the file',
   q:'Everything on the register, whatever step it is at', w:'the whole register' };
@@ -20326,11 +20347,17 @@ function railHTML(){
     out += '<button type="button" class="rgrpb' + (open ? ' open' : '') +
       '" data-s6fold="' + g.k + '">' + caret() + '<span>' + esc(g.n) + '</span>' +
       '<em>' + (g.over ? 'overlaps' : g.v) + '</em></button>';
+    /* Was two hardcoded levels (l2 then l3), which capped the tree at a
+       depth the new Certify node breaks: Internal > Certify > Approve >
+       One press is four. Walking it instead of unrolling it means the
+       rail follows whatever shape TREE has. */
     var inner = '';
-    g.kids.forEach(function(s){
-      inner += railLine(s, 'l2');
-      (s.kids || []).forEach(function(x){ inner += railLine(x, 'l3'); });
-    });
+    (function walk(ns, lvl){
+      (ns || []).forEach(function(s){
+        inner += railLine(s, 'l' + lvl);
+        walk(s.kids, lvl + 1);
+      });
+    })(g.kids, 2);
     out += '<div class="rkid' + (open ? ' open' : '') + '">' + inner + '</div>';
   });
   /* HIS CALL, 29 Dec: the five lines v6's rail carries below the queues
