@@ -5377,6 +5377,18 @@ button.cn:hover{border-color:var(--accent)}
    from a job without having to be bigger or louder than one. */
 /* The steps on a let-not-priced template. Sized off .rt-b, the rate
    card's own basis list, so the two blocks read as one component. */
+/* "Use this one instead" \u2014 sized off .rt-b, the rate card's basis list,
+   so the whole block still reads as one component. */
+.tplins{margin:13px 0 0;padding:11px 13px;border:1px solid var(--line);
+  border-radius:10px;background:#fbfcfd}
+.tplins > b{display:block;font-size:13.5px}
+.tplins > p{margin:5px 0 9px;font-size:13px;color:var(--dim);line-height:1.5}
+.tplins a{display:block;padding:8px 10px;margin-bottom:6px;border:1px solid var(--line);
+  border-radius:8px;background:#fff;text-decoration:none;color:inherit}
+.tplins a:last-child{margin-bottom:0}
+.tplins a:hover{border-color:var(--accent)}
+.tplins a b{display:block;font-size:13px}
+.tplins a span{display:block;margin-top:2px;font-size:12.5px;color:var(--faint)}
 .tplref{margin:13px 0 0;padding-left:20px}
 .tplref li{margin:0 0 7px;font-size:13.5px;line-height:1.5;color:var(--ink)}
 .seat6 .x7me i{display:block;width:14px;height:14px;border-radius:3px;
@@ -5500,12 +5512,12 @@ button.cn:hover{border-color:var(--accent)}
 <!-- Template metadata: release schedules as numbers, work shape, units of
      measure and milestone titles for all 80 templates. Extracted once from
      bs3-templates.js so nothing downstream has to read the prose. -->
-<script src="bs4-tplmeta.js?d=5"></script>
+<script src="bs4-tplmeta.js?d=6"></script>
 <!-- Which checklist belongs to which request. Reviewed by hand, one at a
      time; the nine that fit nothing are simply absent from this map. -->
-<script src="bs4-assign.js?d=5"></script>
-<script src="bs4-rates.js?d=5"></script>
-<script src="bs4-forecast.js?d=5"></script>
+<script src="bs4-assign.js?d=6"></script>
+<script src="bs4-rates.js?d=6"></script>
+<script src="bs4-forecast.js?d=6"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -10282,27 +10294,100 @@ var TPLREFER = {
       'Contract a licensed body to carry it out, and ask to see the ' +
         'licence before you sign.'
     ],
-    bodies: ['moa', 'animals-lb', 'beta']
+    bodies: ['moa', 'animals-lb', 'beta'],
+    foot: 'There is no Lebanese RSPCA \u2014 no national animal welfare ' +
+      'society. These are the bodies that do this work, each number ' +
+      'taken off its own site.'
+  },
+  /* HIS CALL, 29 Dec: "municipality uses template to call the
+     organisations that deal with it and can outsource issue to a
+     contractor/expert \u2014 in this case pest control."
+
+     AND A FINDING THAT CAME WITH IT. The rats template is three jobs,
+     not one, and the biggest of the three is already solved. Its own
+     Step 1 says a street or block programme is about "fixing what the
+     rodents are living on \u2014 collection frequency, bin condition, an
+     uncleared dump". That is Uncollected waste or Illegal dumping, and
+     both of those carry a rate card. So the page sends a street problem
+     to the priced template that already covers it, and keeps the
+     let-not-priced route for the two that nothing else answers. */
+  'tpl-waste-11': {
+    head: 'This one is let, not priced',
+    why: 'No Lebanese figure exists for pest treatment \u2014 no council ' +
+      'publishes what it paid, and no tender is online \u2014 so none is ' +
+      'invented here. The work is still buyable: a council puts it out ' +
+      'to a pest control firm the same way it puts out any other job.',
+    instead: {
+      head: 'First, check it is really a pest job',
+      line: 'Rodents follow what feeds them. If the cause is a street ' +
+        'rather than a building, the answer is a waste job \u2014 and those ' +
+        'templates already carry a price.',
+      tpls: [
+        ['waste', 3, 'Uncollected waste',
+          'Bins overflowing, or a round that does not come.'],
+        ['waste', 9, 'Illegal dumping',
+          'An uncleared dump or fly-tipping feeding the population.']
+      ]
+    },
+    steps: [
+      'Decide which of the three it is: one building, a street, or the ' +
+        'drains. A street is usually a waste job \u2014 see above.',
+      'For one building or the drains, write the scope: the survey, what ' +
+        'feeds them, the treatment, and the re-inspection that proves it ' +
+        'worked.',
+      'Put it out to a pest control firm, and ask for the price in the ' +
+        'template\u2019s own units \u2014 per site, per block, per manhole per ' +
+        'cycle \u2014 so two quotes can be compared.',
+      'Sewer baiting needs the water or sewage authority\u2019s agreement ' +
+        'before anybody opens a manhole.'
+    ],
+    firms: [
+      ['Rentokil Boecker', '+961 1 285 111',
+        'Beirut. Part of Rentokil Initial, the largest public health ' +
+        'company in the region.'],
+      ['Schtager', '+961 71 623 370',
+        'Adma w Dafneh, Keserwan. ISO 9001 certified, rodent control ' +
+        'among its services.'],
+      ['PestOFF', '1680 \u00b7 +961 70 781 005',
+        'Furn el Chebbak. Pest control and disinfection across Lebanon.']
+    ]
   }
 };
 function tplReferHTML(id){
   var r = TPLREFER[id];
   if(!r) return '';
-  return '<div class="ratec">' +
-    '<div class="kick">' + esc(r.head) + '</div>' +
-    '<p class="rt-head">' + esc(r.why) + '</p>' +
-    '<div class="rt-b"><div><b>What the law says</b><span>' + esc(r.law) +
-      '</span></div></div>' +
-    '<ol class="tplref">' + r.steps.map(function(x){
-      return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
-    '<div class="rt-b">' + r.bodies.map(function(k){
+  /* Some of these are answered by a law, some by another template that
+     already has a price, some by a list of firms. Each part draws only
+     if the entry carries it. */
+  var ins = r.instead ? '<div class="tplins"><b>' + esc(r.instead.head) +
+      '</b><p>' + esc(r.instead.line) + '</p>' +
+      r.instead.tpls.map(function(t){
+        return '<a href="#/templates/' + t[0] + '/' + t[1] + '">' +
+          '<b>' + esc(t[2]) + '</b><span>' + esc(t[3]) + '</span></a>';
+      }).join('') + '</div>' : '';
+
+  var contacts = (r.bodies || []).map(function(k){
       var b = REFBODY[k];
       if(!b) return '';
       return '<div><b>' + esc(b.n) + (b.tel ? ' \u00b7 ' + esc(b.tel) : '') +
-        '</b><span>' + esc(b.d) + '</span></div>'; }).join('') + '</div>' +
-    '<p class="rt-asof">There is no Lebanese RSPCA \u2014 no national animal ' +
-      'welfare society. These are the bodies that do this work, each ' +
-      'number taken off its own site.</p>' +
+        '</b><span>' + esc(b.d) + '</span></div>'; }).join('') +
+    (r.firms || []).map(function(f){
+      return '<div><b>' + esc(f[0]) + ' \u00b7 ' + esc(f[1]) + '</b><span>' +
+        esc(f[2]) + '</span></div>'; }).join('');
+
+  return '<div class="ratec">' +
+    '<div class="kick">' + esc(r.head) + '</div>' +
+    '<p class="rt-head">' + esc(r.why) + '</p>' +
+    (r.law ? '<div class="rt-b"><div><b>What the law says</b><span>' +
+      esc(r.law) + '</span></div></div>' : '') +
+    ins +
+    '<ol class="tplref">' + r.steps.map(function(x){
+      return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
+    '<div class="rt-b">' + contacts + '</div>' +
+    '<p class="rt-asof">' + esc(r.foot || 'Each number is taken off the ' +
+      'organisation\u2019s own site, never a directory. They are on the ' +
+      'network because they do this work here \u2014 not because they have ' +
+      'signed up to anything.') + '</p>' +
   '</div>';
 }
 function rateCardHTML(id){
@@ -19822,7 +19907,7 @@ function loadTemplates(then){
      plain visit to v6.html kept serving a cached copy, and the page showed
      80 templates and 531 milestones long after the file held 84 and 548.
      location.search is kept as well so a ?p= test load still busts it. */
-  s.src = 'bs3-templates.js?d=5' +
+  s.src = 'bs3-templates.js?d=6' +
     (location.search ? '&' + location.search.slice(1) : '');
   s.onload = function(){ TPL = window.__BS_TPL__ || []; TPLSTATE = 'ready'; then(); };
   s.onerror = function(){ TPLSTATE = 'error'; then(); };
