@@ -5706,8 +5706,15 @@ var REFER = {
     'municipality. Every operator takes a coverage complaint directly.' },
   1042:{ to:'moph',   why:'A rat problem is answered by baiting, waste discipline ' +
     'and a health notice \u2014 a standing programme, not a job anybody bids for.' },
-  1157:{ to:'animal', why:'Street dogs are handled by catch-neuter-release, run ' +
-    'almost everywhere in Lebanon by animal welfare organisations, not councils.' }
+  /* THIS LINE WAS WRONG, and reading Law 47/2017 is what caught it. It
+     said street dogs are handled by welfare organisations "not councils".
+     Article 12 says the opposite: the municipality must set a stray
+     management plan and enforce it. Contracting a licensed body is one
+     way of carrying that out, not a way of passing it on. */
+  1157:{ to:'animal', why:'Under Article 12 of Law 47/2017 the stray plan is ' +
+    'the council\u2019s own duty. It can be carried out by a welfare body the ' +
+    'council contracts, but only one the Ministry of Agriculture has ' +
+    'licensed \u2014 so this is a contract to let, not a problem to hand on.' }
 };
 function referOf(p){
   var r = (REFER || {})[p.id] || (p.ref && typeof p.ref === 'object' ? p.ref : null);
