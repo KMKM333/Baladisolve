@@ -5375,6 +5375,10 @@ button.cn:hover{border-color:var(--accent)}
    is .dbxn em, 11px gap and 1px --line are the grid's. Nothing invented. */
 /* The office pin: a square, so it reads as a different kind of thing
    from a job without having to be bigger or louder than one. */
+/* The steps on a let-not-priced template. Sized off .rt-b, the rate
+   card's own basis list, so the two blocks read as one component. */
+.tplref{margin:13px 0 0;padding-left:20px}
+.tplref li{margin:0 0 7px;font-size:13.5px;line-height:1.5;color:var(--ink)}
 .seat6 .x7me i{display:block;width:14px;height:14px;border-radius:3px;
   background:var(--ink);border:2px solid #fff;box-shadow:0 1px 3px rgba(15,23,42,.4)}
 .seat6 .x7steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
@@ -5496,12 +5500,12 @@ button.cn:hover{border-color:var(--accent)}
 <!-- Template metadata: release schedules as numbers, work shape, units of
      measure and milestone titles for all 80 templates. Extracted once from
      bs3-templates.js so nothing downstream has to read the prose. -->
-<script src="bs4-tplmeta.js?d=4"></script>
+<script src="bs4-tplmeta.js?d=5"></script>
 <!-- Which checklist belongs to which request. Reviewed by hand, one at a
      time; the nine that fit nothing are simply absent from this map. -->
-<script src="bs4-assign.js?d=4"></script>
-<script src="bs4-rates.js?d=4"></script>
-<script src="bs4-forecast.js?d=4"></script>
+<script src="bs4-assign.js?d=5"></script>
+<script src="bs4-rates.js?d=5"></script>
+<script src="bs4-forecast.js?d=5"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -10236,6 +10240,65 @@ var RATES = window.__BS_RATES__ || {};
    in one line. Shown under Time/Money/Release, where a reader is already
    asking what it costs. */
 function usd(n){ return '$' + (n % 1 ? n.toFixed(2) : num(Math.round(n))); }
+/* ---- a template that is LET, not priced -------------------------
+   HIS CALL, 29 Dec. Two of the 84 templates carry no rate card because
+   no Lebanese figure exists for them. For Stray animals that is not a
+   gap waiting to be filled: reading Law 47/2017 showed the work has a
+   route of its own.
+
+   Article 12: the Ministry of Agriculture sets the guidelines, and the
+   MUNICIPALITY sets a stray management plan and enforces it, "whether
+   directly or through contracts with any of the bodies" of Article 23.
+   Article 23: a welfare body needs a prior Ministry licence to run a
+   rescue centre.
+
+   So the page stops pretending a price is missing and says what the
+   next step actually is \u2014 a contract to let, and who can hold it. The
+   bodies are the directory's own, so one list serves both and they
+   cannot drift apart. A map, so the other uncosted template can be
+   given one when somebody has rung a pest firm. */
+var TPLREFER = {
+  'tpl-environment-11': {
+    head: 'This one is let, not priced',
+    why: 'No Lebanese rate exists for catching, holding or rehoming an ' +
+      'animal, and a made-up number would be worse than none. But there ' +
+      'is a law, and it says what to do instead.',
+    law: 'Law 47/2017, Article 12: the Ministry of Agriculture sets the ' +
+      'guidelines for stray management, and the municipality sets a ' +
+      'management plan and enforces it \u2014 directly, or by contracting one ' +
+      'of the bodies named in Article 23. Article 23: a welfare body needs ' +
+      'a prior licence from the Ministry to run a rescue centre.',
+    steps: [
+      'Ask the Ministry of Agriculture for the current stray-management ' +
+        'guidelines. Your plan has to follow them.',
+      'Write the plan. It is the council\u2019s, and the law does not let ' +
+        'anybody else hold it.',
+      'Contract a licensed body to carry it out, and ask to see the ' +
+        'licence before you sign.'
+    ],
+    bodies: ['moa', 'animals-lb', 'beta']
+  }
+};
+function tplReferHTML(id){
+  var r = TPLREFER[id];
+  if(!r) return '';
+  return '<div class="ratec">' +
+    '<div class="kick">' + esc(r.head) + '</div>' +
+    '<p class="rt-head">' + esc(r.why) + '</p>' +
+    '<div class="rt-b"><div><b>What the law says</b><span>' + esc(r.law) +
+      '</span></div></div>' +
+    '<ol class="tplref">' + r.steps.map(function(x){
+      return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' +
+    '<div class="rt-b">' + r.bodies.map(function(k){
+      var b = REFBODY[k];
+      if(!b) return '';
+      return '<div><b>' + esc(b.n) + (b.tel ? ' \u00b7 ' + esc(b.tel) : '') +
+        '</b><span>' + esc(b.d) + '</span></div>'; }).join('') + '</div>' +
+    '<p class="rt-asof">There is no Lebanese RSPCA \u2014 no national animal ' +
+      'welfare society. These are the bodies that do this work, each ' +
+      'number taken off its own site.</p>' +
+  '</div>';
+}
 function rateCardHTML(id){
   var r = RATES[id];
   if(!r) return '';
@@ -10446,11 +10509,20 @@ function tplHTML(t){
     var s3 = html.indexOf('<div class="test-opt"><div class="test-opt-tag">Step 3 ');
     html = s3 < 0 ? html + ph : html.slice(0, s3) + ph + html.slice(s3);
   }
+  /* No rate card does not always mean a gap. A template that is LET
+     rather than priced puts its referral where the card would have gone
+     \u2014 inside the template, not after it. Appending to `html` was the
+     bug: html is the whole <details>, so the block landed outside it. */
   var card = rateCardHTML(t.id);
-  if(!card) return html;
-  var block = card + calcHTML(t.id);
+  var block = card ? card + calcHTML(t.id) : tplReferHTML(t.id);
+  if(!block) return html;
   var at = html.indexOf('<p class="p10-note p10-signoff">');
-  return at < 0 ? html + block : html.slice(0, at) + block + html.slice(at);
+  if(at < 0){
+    /* No sign-off note on this one, so go in just before the close. */
+    var end = html.lastIndexOf('</details>');
+    return end < 0 ? html + block : html.slice(0, end) + block + html.slice(end);
+  }
+  return html.slice(0, at) + block + html.slice(at);
 }
 /* A resident has no dashboard, so DASH['resident'] is undefined. Opening a
    request link cold — before any role is joined — used to throw here and
@@ -19744,7 +19816,7 @@ function loadTemplates(then){
      plain visit to v6.html kept serving a cached copy, and the page showed
      80 templates and 531 milestones long after the file held 84 and 548.
      location.search is kept as well so a ?p= test load still busts it. */
-  s.src = 'bs3-templates.js?d=4' +
+  s.src = 'bs3-templates.js?d=5' +
     (location.search ? '&' + location.search.slice(1) : '');
   s.onload = function(){ TPL = window.__BS_TPL__ || []; TPLSTATE = 'ready'; then(); };
   s.onerror = function(){ TPLSTATE = 'error'; then(); };
@@ -21341,7 +21413,8 @@ function seatTplGroupsHTML(){
           '<div class="h3">' + esc(t.t) + '</div>' +
           '<p class="sub" style="margin-top:7px">' + ms +
             (ms === 1 ? ' milestone' : ' milestones') +
-            (rc ? '' : ' \u00b7 no rate card yet') + '</p></a>'; }).join('') +
+            (rc ? '' : (TPLREFER[t.id] ? ' \u00b7 let, not priced'
+              : ' \u00b7 no rate card yet')) + '</p></a>'; }).join('') +
       '</div></section>'; }).join('');
 }
 function seatTplPageHTML(){
