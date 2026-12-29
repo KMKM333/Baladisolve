@@ -6663,7 +6663,7 @@ var STAGES = [
   { k:'fund',    n:'Fund',      simple:true,  bys:['sponsor'],
     holder:'sponsor',      with:'Sponsor' },
   { k:'fix',     n:'Fix',       simple:true,  bys:['expert'],
-    holder:'expert',       with:'Expert', covers:['fix', 'verify'] },
+    holder:'expert',       with:'Expert', covers:['fix'] },
   /* Every job closes the same way \u2014 the council signs, the photographs
      are in, and the residents who reported it say it is actually done.
      Work over the invoice limit adds a verifier on site to that list. It is
@@ -6671,7 +6671,10 @@ var STAGES = [
      rather than a separate step only the dear ones have. */
   { k:'done',    n:'Completed', simple:true,  bys:['municipality'],
     holder:'municipality', with:'Municipality',
-    covers:['done'],
+    /* 'verify' is kept here, not on Fix: a submitted job is being closed,
+       not still being built. Nothing emits that key since 29 Dec, but if
+       anything ever does it lands on the right step instead of on 0. */
+    covers:['done', 'verify'],
     hint:'the work is posted in the app and the council approves it \u2014 ' +
       'photographs and the residents who reported it behind that, and a ' +
       'verifier on work over the ceiling' }
@@ -6860,7 +6863,9 @@ function seedSignoff(){
   });
 }
 function signPanelHTML(p){
-  if(stageOf(p) !== 'verify' && p.st !== 'complete') return '';
+  /* Was keyed to 'verify'. A submitted job now sits on Completed waiting
+     for the tick, so that is where the panel has to appear. */
+  if(stageOf(p) !== 'done' && p.st !== 'complete') return '';
   var gates = signGates(p), ok = signDone(p), left = signLeft(p);
   var sc = signScore(p);
   function rows(list){ return list.map(function(x){
@@ -7019,7 +7024,15 @@ function pstageOf(p){
   switch(p.st){
     case 'funding':  return 'fund';
     case 'progress': return 'fix';
-    case 'fixed':    return 'verify';
+    /* HIS CALL, 29 Dec. "Fixed" is not a step \u2014 it is the moment the work
+       ends, and it drops the job straight onto the last step to be signed.
+       It used to return 'verify', a key STAGES has never contained, so
+       stageIdx() fell through to 0 and two finished jobs displayed as
+       "Approve, step 1 of 7". Sign-off is not a step either: it is the
+       checklist inside Completed, the way Approve/Scope/Price are three
+       questions inside Certify. So Completed now holds two states, and
+       signDone() says which. */
+    case 'fixed':    return 'done';
     case 'complete': return 'done';
     default:    return cstage(p);
   }
@@ -7071,7 +7084,17 @@ function pathAudit(){
   });
   return out;
 }
-function stageIdx(k){ for(var i=0;i<STAGES.length;i++) if(STAGES[i].k===k) return i; return 0; }
+/* `covers` exists because a stage node can stand for more than one key,
+   and this function used to ignore it and return 0 \u2014 Approve \u2014 for
+   anything it did not recognise. A wrong answer rather than a visible
+   failure, which is how 'verify' printed as step 1 for months. It reads
+   covers now, and an unknown key says so instead of guessing. */
+function stageIdx(k){
+  for(var i=0;i<STAGES.length;i++)
+    if(STAGES[i].k===k || (STAGES[i].covers||[]).indexOf(k)>=0) return i;
+  if(window.console && k) console.error('stageIdx: no stage for "'+k+'"');
+  return 0;
+}
 
 /* ---------------- network boxes ---------------- */
 var BOXES = [
@@ -9281,7 +9304,16 @@ function flowSteps(rk){
 }
 
 /* ---------------- queue ---------------- */
-function atStage(k){ return D.projects.filter(function(p){ return stageOf(p) === k; }); }
+function atStage(k){
+  /* 'verify' stopped being a step on 29 Dec \u2014 "fixed" now lands on
+     Completed and the verifier's signature is one tick on that step's
+     checklist. The verifier's own queue still has to exist, so the key
+     answers what it always meant: finished work, over the invoice limit,
+     not yet signed by a verifier. */
+  if(k === 'verify') return D.projects.filter(function(p){
+    return stageOf(p) === 'done' && signNeedsVerifier(p) && !signOf(p).ver; });
+  return D.projects.filter(function(p){ return stageOf(p) === k; });
+}
 var STAGECOUNT = {};
 STAGES.forEach(function(s){ STAGECOUNT[s.k] = atStage(s.k).length; });
 
@@ -12430,6 +12462,9 @@ function seatRows(d){
       /* who does the work: crew | named | bids | both. Fix is Internal or
          External depending on this, not on the step. */
       rt: routeOf(p) || '',
+      /* Completed holds two states: waiting for the council's tick, and
+         ticked. This is which. */
+      sg: signDone(p) ? 1 : 0,
       mv: needsVerifier(p) ? 1 : 0,
       mb: verifierMaybe(p) ? 1 : 0,
       ph: (onSiding(p) || imgOf(p, 260)) ? 1 : 0,
@@ -19532,7 +19567,7 @@ var GOF = { approve:'internal', scope:'internal', price:'internal',
    does. A job on both sides is counted once, under External, since an
    outsider is still someone you wait on; its row says the crew is on it. */
 function gOf(r){
-  if(r.s === 'fix' || r.s === 'verify'){
+  if(r.s === 'fix'){
     var side = routeSide(r.rt);
     if(side === 'internal') return 'internal';
     if(side === 'both') return 'external';
@@ -19571,8 +19606,7 @@ var TREE = [
        very jobs the One press card promises go straight to your own crew. */
     { k:'fixcrew', n:'Fix', wth:'Your own crew', act:'Chase it',
       q:'Your own works team is doing it \u2014 nobody outside to wait on',
-      f:function(r){ return (r.s === 'fix' || r.s === 'verify') &&
-        routeSide(r.rt) === 'internal'; } }]},
+      f:function(r){ return r.s === 'fix' && routeSide(r.rt) === 'internal'; } }]},
  { k:'external', n:'External', g:'external', w:'somebody outside',
    q:'An expert or a sponsor holds it \u2014 you can chase, and that is all',
    kids:[
@@ -19580,13 +19614,12 @@ var TREE = [
       q:'An organisation has bid against your bracket' },
     { k:'fix', n:'Fix', wth:'Experts', act:'Chase it',
       q:'A contractor has it \u2014 appointed, or the winner of a bid',
-      f:function(r){ return (r.s === 'fix' || r.s === 'verify') &&
-        routeSide(r.rt) !== 'internal'; },
+      f:function(r){ return r.s === 'fix' && routeSide(r.rt) !== 'internal'; },
       kids:[
        { k:'fixboth', n:'With your own crew too',
          q:'The council does part of it and a firm does the rest',
-         f:function(r){ return (r.s === 'fix' || r.s === 'verify') &&
-           r.rt === 'both'; }, act:'Chase it' } ] },
+         f:function(r){ return r.s === 'fix' && r.rt === 'both'; },
+         act:'Chase it' } ] },
     { k:'fund', n:'Fund', wth:'Sponsors', f:has('fund'), act:'Open the file',
       q:'Sponsors are pledging against the target' },
     { k:'verify', n:'Verify', wth:'Verifiers', over:1, act:'Open the file',
@@ -19597,10 +19630,19 @@ var TREE = [
          q:'Over ~$16,760 \u2014 quotations, not an invoice' },
        { k:'maybe', n:'Could cross the limit', f:function(r){ return !!r.mb; },
          q:'Under it today, but the range reaches above' }]}]},
- { k:'completed', n:'Completed', g:'completed', w:'finished',
-   q:'Signed off, paid, closed',
-   kids:[ { k:'done', n:'Completed', f:has('done'), q:'Signed off, paid, closed',
-     act:'Open the file' } ]},
+ /* Two states, one step. "Fixed" drops a job here and the council's tick
+    closes it \u2014 sign-off was never a step of its own, it is this step's
+    checklist, the way Approve/Scope/Price are three questions inside
+    Certify. Splitting the lines is what keeps "built but nobody has
+    looked" from reading the same as "closed". */
+ { k:'completed', n:'Completed', g:'completed', w:'the work is done',
+   q:'The crew has finished. One tick from you closes it.',
+   kids:[
+    { k:'signwait', n:'Waiting for your sign-off', act:'Sign it off',
+      q:'The work is posted. Nobody at the council has ticked it yet.',
+      f:function(r){ return r.s === 'done' && !r.sg; } },
+    { k:'done', n:'Signed off', f:function(r){ return r.s === 'done' && !!r.sg; },
+      q:'Ticked, paid, closed', act:'Open the file' } ]},
  { k:'tools', n:'Tools', g:'tools', over:1, w:'ways of working a pile',
    q:'Not places a request stands \u2014 they cut across every group above',
    kids:[
