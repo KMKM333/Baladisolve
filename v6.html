@@ -7906,6 +7906,8 @@ function route(){
   if((name === 'seat' ||
       (name === 'role' && parts[1] === 'municipality')) && window.SEAT6)
     window.SEAT6.render();
+  if(name === 'role' && parts[1] === 'expert' && window.SEAT7)
+    window.SEAT7.render();
   if(anchor){
     /* The browser does its own fragment jump after this handler and lands at
        the top, because "#/how#trio" is not an element id. Scroll on the next
@@ -14056,6 +14058,14 @@ VIEWS.role = function(parts){
   if(rk === 'municipality'){
     if(myRole() !== rk) setRole(rk);
     return VIEWS.seat();
+  }
+  /* HIS CALL, 29 Dec: the contractor's account page is the new layout too.
+     Same door, new room \u2014 #/role/expert keeps working and every link to
+     it still lands. The old expert page's code is untouched; only this
+     branch decides which one renders. */
+  if(rk === 'expert'){
+    if(myRole() !== rk) setRole(rk);
+    return '<div class="seat6" id="seat7"></div>';
   }
   if(!r) return '<section class="sec"><div class="wrap"><h1 class="h1">No such role</h1>' +
     '<p class="lede">Pick one from the home page.</p><p style="margin-top:16px">' +
@@ -21476,6 +21486,176 @@ document.addEventListener('click', function(e){
 
 /* The route calls this; nothing runs at parse time. */
 window.SEAT6 = { render: go, rows: function(){ return rows(); } };
+
+})();
+
+
+/* ==============================================================
+   THE CONTRACTOR SEAT. His, 29 December, settled with him line by
+   line in CONTRACTOR-SEAT.md before a character was written.
+
+   It reuses the council seat's CSS wholesale — the container carries
+   class "seat6" — because every size, colour and weight in
+   SEAT-SPEC.md was measured off that page and he asked for this one
+   to match it, not to resemble it. Nothing here restyles anything.
+
+   What it is NOT: a copy of the council seat. That one is 1,500
+   lines of council logic — the chain, the certification, the
+   pricing, thirteen dashboard boxes. A contractor does none of
+   that. This is the simpler page he asked for.
+
+   HIS VISIBILITY RULE: "they can see all, request all, but only work
+   on approved bids." Seeing is open. Acting is not.
+
+   Several lists are EMPTY until the bids data lands (BIDS-DATA.md).
+   That is deliberate and agreed: "thin and honest for now, focus is
+   logic and page layouts for now even if empty".
+   ============================================================== */
+(function(){
+
+/* ---- the lists, each one his ---- */
+
+/* Work a council has approved, priced and opened. This is how a
+   contractor finds a job at all, so it leads the section. Real: 7. */
+function xOpenToBids(){
+  return pool().filter(function(p){
+    return p.st === 'funding' && routeOf(p) === 'bids'; });
+}
+/* You bid, and are waiting to hear. Needs bs4-bids.js: nothing in the
+   record says who bid on what. Empty until then, and the page says so. */
+function xBidsSubmitted(){ return []; }
+/* You bid, somebody else won. Same file, same reason. */
+function xBidsLost(){ return []; }
+/* Jobs YOU asked the council to put out to bid — his "Asked to bid".
+   A different thing from bidding, and the one list here that is not
+   about work already on offer. */
+function xAskedToBid(){ return expReqAll(); }
+/* Won and in your hands. 'fixed' is still yours — the proof is in but
+   nobody has signed it off, so it is not finished. */
+function xCurrent(){
+  return pool().filter(function(p){
+    return p.st === 'progress' || p.st === 'fixed'; });
+}
+function xCompleted(){ return pool().filter(function(p){ return p.st === 'complete'; }); }
+/* Started and not finished. No such state exists in the record yet;
+   bs4-bids.js is what gives this list contents. */
+function xStopped(){ return []; }
+
+/* ---- the rail ---- */
+
+var XPICK = 'home';
+var XFOLD = { bids:1, fix:1 };
+
+var XTREE = [
+  { k:'bids', n:'Bids', kids:[
+    { k:'open',   n:'Open to bids',   of:xOpenToBids },
+    { k:'sub',    n:'Bids submitted', of:xBidsSubmitted },
+    { k:'lost',   n:'Bids lost',      of:xBidsLost },
+    { k:'asked',  n:'Asked to bid',   of:xAskedToBid }
+  ] },
+  { k:'fix', n:'Fix', kids:[
+    { k:'cur',    n:'Current projects',   of:xCurrent },
+    { k:'done',   n:'Completed projects', of:xCompleted },
+    { k:'stop',   n:'Stopped projects',   of:xStopped }
+  ] }
+];
+
+function xCaret(){
+  return '<span class="rgut"><svg viewBox="0 0 16 16" width="11" height="11" ' +
+    'aria-hidden="true"><path d="M6 4l5 4-5 4" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+}
+
+function xLine(node, cls){
+  var n = node.of().length;
+  return '<button type="button" class="ri ' + cls +
+    (XPICK === node.k ? ' on' : '') + '" data-x7pick="' + node.k + '">' +
+    '<span class="riname">' + esc(node.n) + '</span>' +
+    '<span class="n">' + num(n) + '</span></button>';
+}
+
+function xRailHTML(){
+  var head = '<div class="railtop"><i>EX</i>' +
+    '<div><b>Khatib &amp; Alami</b><span>Contractor \u00b7 demo</span></div></div>';
+  var out =
+    '<button type="button" class="ri' + (XPICK === 'home' ? ' on' : '') +
+      '" data-x7pick="home"><span class="riname">Dashboard</span></button>' +
+    '<button type="button" class="ri' + (XPICK === 'map' ? ' on' : '') +
+      '" data-x7pick="map"><span class="riname">Map</span></button>' +
+    '<div class="rdiv"></div>';
+
+  XTREE.forEach(function(g){
+    var open = !!XFOLD[g.k];
+    var tot = g.kids.reduce(function(a, k){ return a + k.of().length; }, 0);
+    out += '<button type="button" class="rgrpb' + (open ? ' open' : '') +
+      '" data-x7fold="' + g.k + '">' + xCaret() +
+      '<span>' + esc(g.n) + '</span><em>' + num(tot) + '</em></button>' +
+      '<div class="rkid' + (open ? ' open' : '') + '">' +
+        g.kids.map(function(k){ return xLine(k, 'l2'); }).join('') +
+      '</div>';
+  });
+
+  /* Carried over from the council unchanged \u2014 his call. */
+  out += '<div class="sp"></div><div class="rfoot">' +
+    '<div class="rdiv"></div>' +
+    '<div class="rgrpb nf"><span>My team</span></div>' +
+    '<button type="button" class="ri' + (XPICK === 'team' ? ' on' : '') +
+      '" data-x7pick="team"><span>Members</span></button>' +
+    '<button type="button" class="ri' + (XPICK === 'roles' ? ' on' : '') +
+      '" data-x7pick="roles"><span>Roles &amp; permissions</span></button>' +
+    '<div class="rdiv"></div>' +
+    '<div class="rgrpb nf"><span>Account</span></div>' +
+    '<button type="button" class="ri' + (XPICK === 'tpl' ? ' on' : '') +
+      '" data-x7pick="tpl"><span>Templates</span>' +
+      '<span class="n">' + TMETA.length + '</span></button>' +
+    '<a class="ri" href="#/handbook/' + (HB_FOR.expert || 'expert') + '">' +
+      '<span>Handbook</span></a>' +
+    '<a class="ri" href="#/attributes/expert"><span>Attribute system</span></a>' +
+    '</div>';
+
+  return '<aside class="rail">' + head +
+    '<div class="railscroll">' + out + '</div></aside>';
+}
+
+/* ---- the pages (filled in next) ---- */
+
+function xNodeOf(k){
+  var hit = null;
+  XTREE.forEach(function(g){ g.kids.forEach(function(n){ if(n.k === k) hit = n; }); });
+  return hit;
+}
+
+function xPageHTML(){
+  var n = xNodeOf(XPICK);
+  if(n){
+    var rs = n.of();
+    return '<h1 class="h1" style="font-size:19px;margin:0 0 4px">' + esc(n.n) + '</h1>' +
+      '<p class="sub" style="margin:0 0 14px">' + num(rs.length) +
+        (rs.length === 1 ? ' job' : ' jobs') + '.</p>';
+  }
+  return '<h1 class="h1" style="font-size:19px;margin:0 0 4px">Dashboard</h1>';
+}
+
+function xGo(){
+  var host = document.getElementById('seat7');
+  if(!host) return;
+  /* .app is what makes it two columns: .seat6 .app is the 252px + 1fr
+     grid. Without this wrapper the rail and the main both run full
+     width, which is exactly what happened on the first render. */
+  host.innerHTML = '<div class="app">' + xRailHTML() +
+    '<div class="main"><div class="mbody">' + xPageHTML() + '</div></div></div>';
+}
+
+document.addEventListener('click', function(e){
+  if(!document.getElementById('seat7')) return;
+  var f = e.target.closest ? e.target.closest('[data-x7fold]') : null;
+  if(f){ var k = f.getAttribute('data-x7fold'); XFOLD[k] = !XFOLD[k]; xGo(); return; }
+  var b = e.target.closest ? e.target.closest('[data-x7pick]') : null;
+  if(b){ XPICK = b.getAttribute('data-x7pick'); xGo(); return; }
+});
+
+/* The route calls this; nothing runs at parse time. */
+window.SEAT7 = { render: xGo };
 
 })();
 
