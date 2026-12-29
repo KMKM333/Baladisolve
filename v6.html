@@ -5457,12 +5457,12 @@ button.cn:hover{border-color:var(--accent)}
 <!-- Template metadata: release schedules as numbers, work shape, units of
      measure and milestone titles for all 80 templates. Extracted once from
      bs3-templates.js so nothing downstream has to read the prose. -->
-<script src="bs4-tplmeta.js?d=3"></script>
+<script src="bs4-tplmeta.js?d=4"></script>
 <!-- Which checklist belongs to which request. Reviewed by hand, one at a
      time; the nine that fit nothing are simply absent from this map. -->
-<script src="bs4-assign.js?d=3"></script>
-<script src="bs4-rates.js?d=3"></script>
-<script src="bs4-forecast.js?d=3"></script>
+<script src="bs4-assign.js?d=4"></script>
+<script src="bs4-rates.js?d=4"></script>
+<script src="bs4-forecast.js?d=4"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -5796,6 +5796,20 @@ function tmetaIsStaged(id){ var t = TMETA_BY[id]; return !!t && t.shape === 'sta
 /* The checklist a verifier would work from on this request, or null if the
    problem falls outside all eight categories. */
 function tmetaForProject(p){ return TMETA_BY[ASSIGN[p.id]] || null; }
+/* THE LOGIC CHANGE, 29 Dec. "No project needed" is a group of templates
+   like any other, and a request lands in it the same way it lands on
+   Potholes — by being assigned one. So the TEMPLATE decides whether
+   anything gets built, not a hand-kept list of ids.
+
+   What it replaces: ENFORCE, twelve ids typed into the page, plus a
+   second rule for requests with no template at all. Both pulled their
+   requests off the chain entirely. They are on it now, at Approve and
+   Scope like everything else — his call, and the audit showed not one
+   of them reaches Fix, so nothing downstream has to know about them. */
+function noProjectNeeded(p){
+  var m = tmetaForProject(p);
+  return !!m && m.g === 'answer';
+}
 
 /* ---------------- batching (step 13) ----------------
    Most of a small job is turning up. The call-out dominates, so one pothole
@@ -7930,7 +7944,7 @@ function stepsHTML(p){
    not an ordinary single job, and a list should say so before you open it.
    Only an agreed group is tagged \u2014 a suggestion is not a fact yet. */
 function enforceTagHTML(p){
-  return onEnforceSiding(p)
+  return noProjectNeeded(p)
     ? ' <span class="tag t-enforce" title="A notice, not a job \u2014 nothing to price ' +
       'or fund">Council action</span>' : '';
 }
@@ -9605,7 +9619,7 @@ function stageCols(){ return chainCols(); }
 var SIDING_DEFS = [
   { k:'notpl',   n:'No template fits', of:function(p){ return onNoTplSiding(p); },
     hint:'outside the eight kinds of work \u2014 real, but nothing here can price it' },
-  { k:'enforce', n:'Council action',   of:function(p){ return onEnforceSiding(p); },
+  { k:'enforce', n:'Council action',   of:function(p){ return noProjectNeeded(p); },
     hint:'answered by a notice, not by a job \u2014 nothing to price or fund' }
 ];
 function sidingBoxHTML(list){
@@ -9627,7 +9641,7 @@ function sidingBoxHTML(list){
       '</div></div>'; }).join('') + '</div></div>';
 }
 function onNoTplSiding(p){
-  return noTemplate(p) && !onEnforceSiding(p) &&
+  return noTemplate(p) && !noProjectNeeded(p) &&
     p.certSt !== 'certified' && p.st === 'proposed';
 }
 /* Every siding, in one test. Three lists leave the chain and each of the
@@ -9635,7 +9649,7 @@ function onNoTplSiding(p){
    would have been forgotten, and the fourth is how a request lands in two
    queues at once. */
 function onSiding(p){
-  return onNoTplSiding(p) || onEnforceSiding(p);
+  return onNoTplSiding(p) || noProjectNeeded(p);
 }
 /* Kept, and kept false. Nothing classifies a request as Referred any
    more — the council does that itself, off the app — but the name is read
@@ -9643,11 +9657,17 @@ function onSiding(p){
    one. referOf() still answers who owns a problem, for the directory
    and for the note on the request. */
 function onReferSiding(p){ return false; }
-function onEnforceSiding(p){
-  /* Either hand-matched in the list above, or answered that way by a council
-     at the scope step. */
-  return (!!(ENFORCE || {})[p.id] || !!p.enf) &&
-    p.certSt !== 'certified' && p.st !== 'complete';
+/* Kept, and kept false, the same way onReferSiding was. Nothing leaves
+   the chain any more: a notice is a template now, not a siding. The name
+   is read in nineteen places and a stub is cheaper and safer than chasing
+   every one. enforceWhy() still answers — the twelve hand-written
+   reasons are the most specific thing on those requests and are shown on
+   the request page exactly as before. Use noProjectNeeded(p) to ask
+   whether anything gets built. */
+function onEnforceSiding(p){ return false; }
+function isNotice(p){
+  var m = tmetaForProject(p);
+  return !!m && m.id === 'tpl-answer-1';
 }
 var EXPCOLS = [
   { n:'Asked',     hint:'you have asked the council to let you bid, and are waiting',
@@ -9732,7 +9752,7 @@ var DASH = {
            under the chain, with the share inside the target beside it.
            Keeping the tile here printed the same figure twice on one
            screen. */
-        [num(pool().filter(onEnforceSiding).length), 'Answered by a notice', null,
+        [num(pool().filter(noProjectNeeded).length), 'Answered by a notice', null,
           'fixed with no budget at all'] ]; },
     tabs:[
       /* Three questions, three lists, in the order a council answers them.
@@ -10495,7 +10515,7 @@ function dashRow(p, act, ck, extra){
     (p.interest ? ' · ' + num(p.interest) + ' experts interested' : '') +
     (agreedBundleFor(p) ? ' · in a bundle of ' +
       num(agreedBundleFor(p).members.length) : '') +
-    (onEnforceSiding(p) ? ' · a notice, not a job' : '') + '</span>' +
+    (noProjectNeeded(p) ? ' · a notice, not a job' : '') + '</span>' +
     /* On the row, not only on the file. The council decides from the
        list, so the caution about where the figure came from has to be
        where the deciding happens. */
@@ -10561,7 +10581,7 @@ function mostConfirmed(list){
    Approve pretending they are about to be funded. */
 function noTemplate(p){ return !tmetaForProject(p); }
 function noTemplateList(){ return oldestFirst(pool().filter(onNoTplSiding)); }
-function enforceList(){ return mostConfirmed(pool().filter(onEnforceSiding)); }
+function enforceList(){ return mostConfirmed(pool().filter(noProjectNeeded)); }
 /* Kept and empty: nothing is classified Referred any more. referOf()
    still answers who owns a problem, which the directory page uses. */
 function referList(){ return []; }
@@ -12587,7 +12607,7 @@ function dashDoneHTML(rk, d){
   var journey = medianOf(done.map(function(p){
     var a = reportedOn(p), b = deliveredOn(p);
     return a && b && b > a ? Math.round((b - a) / 86400000) : null; }));
-  var notice = mine.filter(onEnforceSiding).length;
+  var notice = mine.filter(noProjectNeeded).length;
   return '<section class="dbx dsq ddon">' +
     '<p class="dbxk">Finished</p>' +
     '<p class="dsqv">' + num(done.length) + '</p>' +
@@ -12679,8 +12699,10 @@ function seatRows(d){
       t:  p.t || '',
       l:  p.loc || '',
       ty: tyLabel(p),
-      /* the two sidings are different answers and must not share a label */
-      s:  onEnforceSiding(p) ? 'enf' : onNoTplSiding(p) ? 'notpl' : stageOf(p),
+      /* HIS CALL, 29 Dec: no request leaves the chain. What used to be a
+         siding is a template now, so a notice sits at Approve like any
+         other new report and the rail has no Off the chain section. */
+      s:  stageOf(p),
       v:  pr.v || 0,
       k:  pr.kind || 'none',
       sh: (m && m.shape) || '',
@@ -12702,7 +12724,11 @@ function seatRows(d){
                           : 'by ' + sn.closes) : '',
       ug: (!onSiding(p) && /critical|high/i.test(p.urg || '')) ? 1 : 0,
       sd: (m && m.shape === 'study') ? 1 : 0,
-      np: (!onSiding(p) && !pr.v) ? 1 : 0
+      np: (!onSiding(p) && !pr.v) ? 1 : 0,
+      /* Nothing gets built on this one: its template is in the No project
+         needed group. Carried on the row because the sorts below run on
+         rows, not on projects. */
+      nb: noProjectNeeded(p) ? 1 : 0
     };
   });
 }
@@ -12788,7 +12814,7 @@ function featureCards(rk, d){
     { k:'offchain', n:'Off the chain', list:off, tab:'offchain',
       v:off.length, u:'never get priced',
       s:num(all.filter(onNoTplSiding).length) + ' no template \u00b7 ' +
-        num(all.filter(onEnforceSiding).length) + ' answered by a notice',
+        num(all.filter(noProjectNeeded).length) + ' answered by a notice',
       w:'Real complaints that are not work the council prices and builds. ' +
         'Each one still needs an answer, just not a job.',
       empty:'Every request here is work you can price and build.' },
@@ -15756,8 +15782,10 @@ function sizeBand(f, tplKey, k){
 }
 function projPrice(p){
   /* Nothing is built, so there is no figure. Showing a template forecast
-     here was the whole fault: $1,160 to tell a restaurant to move a table. */
-  if(onEnforceSiding(p)) return { v:0, firm:false, est:null, kind:'none' };
+     here was the whole fault: $1,160 to tell a restaurant to move a table.
+     Now keyed to the template's own group rather than a list of ids, so a
+     request put on Notices by hand gets the same answer. */
+  if(noProjectNeeded(p)) return { v:0, firm:false, est:null, kind:'none' };
   /* A council's own measurement of this request beats everything below it. */
   var sc = scopedPrice(p);
   if(sc) return sc;
@@ -16526,7 +16554,7 @@ function scopeFloorHTML(p, pr){
    attached to a request now, and what it says can be saved. */
 var SCOPEOPEN = {};
 function scopeBoxHTML(p){
-  if(myRole() !== 'municipality' || onEnforceSiding(p)) return '';
+  if(myRole() !== 'municipality' || noProjectNeeded(p)) return '';
   var st = stageOf(p);
   if(st !== 'scope' && st !== 'price' && !p.scope) return '';
   /* Closed until the council asks for it: the page is read before it is
@@ -16579,7 +16607,7 @@ function bannerHTML(p){
   /* An enforcement report is not waiting for a price; there will never be
      one. Saying "awaiting certification" over it is the same error as the
      $1,160 forecast, in words. */
-  if(onEnforceSiding(p)) return '<div class="pbanner pb-warn"><b>Council action</b>' +
+  if(noProjectNeeded(p)) return '<div class="pbanner pb-warn"><b>Council action</b>' +
     '<span>This one is answered by telling somebody to stop \u2014 a visit and a notice ' +
     'from the council. Nothing is built, so there is nothing to scope, price, bid for ' +
     'or fund.</span></div>';
@@ -16701,13 +16729,13 @@ function fundSideHTML(p){
     '</div>';
   return '<div class="fundbox">' +
       '<div class="fb-raised">' + (p.goal ? money(p.raised)
-        : onEnforceSiding(p) ? 'No cost' : 'Not costed yet') + '</div>' +
+        : noProjectNeeded(p) ? 'No cost' : 'Not costed yet') + '</div>' +
       '<div class="fb-of">' + (p.goal ? pct + '% of ' + money(p.goal) + ' goal'
-        : onEnforceSiding(p) ? 'A notice, not a job'
+        : noProjectNeeded(p) ? 'A notice, not a job'
         : 'Awaiting a verifier’s bracket') + '</div>' +
       /* Why no template fits this one, in its own words. "No cost" without a
          reason reads like a figure nobody got round to. */
-      (onEnforceSiding(p) && enforceWhy(p)
+      (noProjectNeeded(p) && enforceWhy(p)
         ? '<p class="fb-why"><b>Why no template fits.</b> ' + esc(enforceWhy(p)) + '</p>'
         : '') +
       '<div class="bar" style="height:8px;margin:10px 0 7px"><i style="width:' + pct + '%"></i></div>' +
@@ -16843,7 +16871,7 @@ function moveFor(p){
 /* At the scope step the council's button opens the measuring form rather
    than ticking the step off, so it has to stay on the page body. */
 function SCOPEABLE(p){
-  return myRole() === 'municipality' && stageOf(p) === 'scope' && !onEnforceSiding(p) &&
+  return myRole() === 'municipality' && stageOf(p) === 'scope' && !noProjectNeeded(p) &&
     ASSIGN[p.id] && RATES[ASSIGN[p.id]] && !p.scope && !!moveFor(p);
 }
 function quickActionsHTML(p, compact){
@@ -16864,7 +16892,7 @@ function quickActionsHTML(p, compact){
   }
   /* At the scope step the button opens the measuring form rather than
      ticking the step off, because the step IS the measuring. */
-  var scopeable = rk === 'municipality' && st === 'scope' && !onEnforceSiding(p) &&
+  var scopeable = rk === 'municipality' && st === 'scope' && !noProjectNeeded(p) &&
     ASSIGN[p.id] && RATES[ASSIGN[p.id]] && !p.scope;
   /* The button moved to the card on the right; this keeps the sentence, so
      the same press is not offered twice on one screen. The scope form is the
@@ -19536,7 +19564,11 @@ function attrTableHTML(rk){
 var TPL_GROUPS = [
   ['roads','Roads & traffic'], ['waste','Waste'], ['water','Water'], ['sewage','Sewage'],
   ['electricity','Electricity'], ['environment','Environment'], ['publicland','Public land'],
-  ['ngoinit','NGO initiatives']
+  ['ngoinit','NGO initiatives'],
+  /* HIS NAME, 29 Dec. The ninth group is not a ninth kind of work — the
+     eight are the expert fields and stay eight. This one holds the two
+     templates where the council answers instead of building. */
+  ['answer','No project needed']
 ];
 var TPL_FOR_TYPE = {};
 TYPES.forEach(function(t){ TPL_FOR_TYPE[t] = [TYKEY[t]]; });
@@ -19923,7 +19955,7 @@ var TREE = [
          act:'Approve',
          kids:[
           { k:'press', n:'One press', q:'One-pass template under the invoice limit',
-            f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; } },
+            f:function(r){ return r.s === 'approve' && r.sh !== 'staged' && !r.nb; } },
           { k:'phases', n:'Built in phases', q:'Commits you to a release schedule',
             f:function(r){ return r.s === 'approve' && r.sh === 'staged'; } }]},
        { k:'scope', n:'Scope', f:has('scope'), q:'How big is it?', act:'Measure it' },
@@ -20004,13 +20036,11 @@ var TREE = [
     { k:'nophoto', n:'No photograph yet', act:'Ask for a photograph',
       f:function(r){ return !r.ph && gOf(r) !== 'off'; },
       q:'Nobody can size or certify what nobody has seen' }]},
- { k:'off', n:'Off the chain', g:'off', w:'at no step, and never will be',
-   q:'Two reasons, and they do not overlap',
-   kids:[
-    { k:'enf', n:'Answered by a notice', f:has('enf'), act:'Answer it',
-      q:'Somebody is breaking a rule; nothing gets built' },
-    { k:'notpl', n:'Nothing in the catalogue fits', f:has('notpl'), act:'Answer it',
-      q:'A real problem, but not a job this council builds' }]}
+/* REMOVED 29 Dec on his word: "move off chain from sidebar and add as
+   template types". Its two lines are templates now — Notices and Not
+   the council's to fix, under No project needed — and their requests
+   sit on the chain at Approve with everything else. The door to them is
+   the templates page, which is where he asked for it. */
 ];
 
 var NODES = {}, FLAT = [];
@@ -20068,9 +20098,15 @@ var SHAPE = {
   cal:  { l:'Calendar', w:'a window in the year, not a place on the ground' }
 };
 var FEATS = [
+ /* !r.nb, 29 Dec, here and in the two other places that share this test
+    — the rail's One press node and the dashboard's Start here count. The
+    moment notices came onto the chain they landed at Approve, and none of
+    these three ever tested the price, so the council was told a notice was
+    one press from its own crew. Nothing in the No project needed group is
+    ever one press from a crew: no crew goes. */
  { k:'onepress', n:'One press away', act:'Approve it', shp:'list',
    why:'Approving the twentieth costs exactly what approving the first did.',
-   f:function(r){ return r.s === 'approve' && r.sh !== 'staged'; },
+   f:function(r){ return r.s === 'approve' && r.sh !== 'staged' && !r.nb; },
    w:'A one-pass template under the invoice limit already carries the scope, ' +
      'the figure and the route \u2014 one press answers all three questions.' },
  { k:'bundle', n:'Bundles', act:'Agree the group',shp:'map',
@@ -20119,11 +20155,13 @@ var FEATS = [
    sort:function(a, b){ return (b.so || 0) - (a.so || 0); },
    w:'A calendar window the work has to land inside. The number is what is ' +
      'open today; the list is every job that has a window.' },
- { k:'offchain', n:'Off the chain', act:'Answer it',shp:'list',
+ { k:'noproject', n:'No project needed', act:'Answer it',shp:'list',
    why:'A verdict queue — answer them one at a time.',
    
-   f:function(r){ return gOf(r) === 'off'; },
-   w:'A notice or a referral, not a job you build.' },
+   f:function(r){ return !!r.nb; },
+   w:'Its template says the council answers this rather than building it: ' +
+     'a notice to whoever is responsible, or a body outside the council ' +
+     'that owns the problem.' },
  { k:'ceiling', n:'Over the invoice limit', act:'Open the file',shp:'list',
    why:'A money threshold. Two expensive jobs side by side are still two tender processes.',
    
@@ -20853,7 +20891,7 @@ function cell(area, html){
 function dashDataHTML(){
   var rs = rows(), mine = cnt('internal') + cnt('completed');
   var press = rows().filter(function(r){
-    return r.s === 'approve' && r.sh !== 'staged'; });
+    return r.s === 'approve' && r.sh !== 'staged' && !r.nb; });
   var worth = press.reduce(function(s, r){ return s + (r.v || 0); }, 0);
   /* ONE FIXED GRID, FOUR EQUAL COLUMNS.
      Every previous version stacked two independent columns and then tried
@@ -20940,7 +20978,13 @@ function dashHTML(){
    Dropped: No figure at all ("means little to me"), and Needs a study
    first, which sits wholly inside Off the chain.                      */
 var SPLACE = [
- { k:'offchain', f:function(r){ return gOf(r) === 'off'; } },
+ /* WAS offchain, testing gOf(r) === 'off'. Nothing is off the chain any
+    more — a notice sits at Approve like everything else — so that test
+    went permanently false and these fifteen fell through to One press,
+    which told the council a notice was one press from its own crew. The
+    place is kept, first and exclusive as before, and now asks the
+    template. */
+ { k:'noproject', f:function(r){ return !!r.nb; } },
  { k:'ceiling',  f:function(r){ return !!r.mv; } },
  { k:'staged',   f:function(r){ return r.sh === 'staged'; } },
  { k:'nophoto',  f:function(r){ return !r.ph; } },
@@ -20954,7 +20998,7 @@ var SPLACE = [
 ];
 var STOOL = ['bundle', 'season', 'urgent'];
 var SBAND = [
- { n:'Needs a reply',    cls:'bd-r', of:['offchain', 'nophoto'],
+ { n:'Needs a reply',    cls:'bd-r', of:['noproject', 'nophoto'],
    w:'Your next move is a message, not a step on the job.' },
  { n:'Small jobs',       cls:'bd-g', of:['forecast', 'onepress'],
    w:'One-pass work under the invoice limit — the council just buys it.' },
