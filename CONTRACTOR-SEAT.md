@@ -124,3 +124,59 @@ Two ways to get them for the demo, and the difference matters because of
 2. **Leave the box out** until real bidding happens.
 
 **Not decided.** Option 1 is only acceptable if the box says what it is.
+
+---
+
+## His six angles — all accepted, 29 Dec
+
+1. **What to photograph this week to get paid** — ordered by money waiting on evidence not yet sent.
+2. **Win rate** — how often their bids win.
+3. **Why they lost** — show the winning price.
+4. **The map as margin** — what else is open to bids *near* the job they are looking at, not only where their own jobs are.
+5. **The template as a free quote** — show their bid against the template's own price band.
+6. **Their record wins them work** — completed against stopped, in public.
+
+## THE BLOCKER: four of the six have no data behind them
+
+Checked in the code, not assumed.
+
+| Angle | Data today | Verdict |
+|---|---|---|
+| **4. Map, work open nearby** | pins, governorates, the bundles engine | **buildable now** |
+| **5. Template price band** | 84 templates, unit rates, `projPrice` | **buildable now** |
+| **1. Evidence to get paid** | milestone **definitions** exist (548 across 84 templates) \u2014 **nothing records which are done** on a given request | needs data |
+| **2. Win rate** | **none.** `bids` is a *route* (how a council chose to procure), not a set of bids. No bidders, no prices, no winner per request | needs data |
+| **3. Why they lost** | **none at all** | needs data |
+| **6. Completed vs stopped** | `st === 'complete'` exists; **there is no stopped state** | needs data |
+
+**The real finding.** The council seat worked because the record is
+council-shaped \u2014 reports, certification, pricing. **The contractor's world is
+almost entirely unmodelled:** bidding, winning, losing, delivering evidence and
+getting paid are not in the data at all.
+
+### The proposal: one new sidecar file
+
+Four sidecars already exist and are loaded the same way: `bs4-tplmeta.js`,
+`bs4-assign.js`, `bs4-rates.js`, `bs4-forecast.js`. A fifth, **`bs4-bids.js`**,
+would hold per request:
+
+- when it was **opened to bids** and when each contractor **replied** (this is
+  also what Option B needs for the speed box)
+- **who bid and at what price**, so win rate and "why you lost" become real
+- **who won**
+- **which milestones have been evidenced**, so the get-paid list works
+- a **stopped** state, so the third Fix list has something in it
+
+Generated once, stable, stored in the file \u2014 **never a hash at render time**,
+which is what made `waitDays` indefensible. Every page using it says plainly
+that bidding is demo data while the reports underneath are real.
+
+**Not decided.**
+
+## One more thing found: the expert's five steps already exist
+
+`EXPCOLS` defines them: **Asked \u00b7 Can bid \u00b7 Won \u00b7 Delivered \u00b7 Paid.**
+
+His sidebar is **Bids** (requested, won, lost) and **Fix** (current, completed,
+stopped). The two overlap but are not the same: **EXPCOLS has no "lost" and no
+"stopped"** \u2014 the two states the data cannot express. Reconcile before building.
