@@ -548,6 +548,11 @@ img{max-width:100%;display:block}
   color:var(--on-accent)}
 .pop .btn:hover,.leaflet-container a.btn:hover{color:var(--on-accent)}
 .pop img{width:100%;height:78px;object-fit:cover;border-radius:6px;margin-bottom:7px}
+/* The no-photograph panel stands in the picture's place, same box. */
+.pop .ph{height:78px;border-radius:6px;margin-bottom:7px;background:var(--line2);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--faint);line-height:1.5}
 .pop .popt,.leaflet-container a.popt{display:block;font-size:14px;font-weight:700;
   line-height:1.3;margin-bottom:3px;color:#0b0f19;text-decoration:none}
 .pop .popt:hover,.leaflet-container a.popt:hover{color:var(--navy);text-decoration:underline}
@@ -4941,8 +4946,8 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .ri.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .seat6 .ri.on .n,
 .seat6 .ri.on .wth{color:var(--accent)}
-.seat6 .ri.l2{padding-left:40px}
-.seat6 .ri.l3{padding-left:54px}
+.seat6 .ri.l2{padding-left:27px}
+.seat6 .ri.l3{padding-left:41px}
 /* The caret is pulled into the row's left padding and the text keeps its
    place, so a row with children and one without still line up. */
 /* His call, 29 Dec: the five steps carry their number, in the chain's own
@@ -4951,8 +4956,8 @@ button.cn:hover{border-color:var(--accent)}
    it whether or not it has either — otherwise a numbered line and a plain
    one start their text at different places and the numbers stop reading as
    a column. */
-.seat6 .ri .rgut{display:flex;align-items:center;gap:3px;flex:none;
-  width:30px;margin-left:-31px}
+.seat6 .ri .rgut{display:flex;align-items:center;flex:none;
+  width:17px;margin-left:-18px}
 /* HIS POINT 2, 29 Dec: the step's number wears the chain's own circle.
    Copied from .oneflow li .n — round, white fill, a ring in the step's
    colour, mono — at the size a 28px rail row can hold: 17px across with
@@ -4964,20 +4969,25 @@ button.cn:hover{border-color:var(--accent)}
   display:flex;align-items:center;justify-content:center}
 .seat6 .ri .rnum:empty{border:0;background:transparent}
 .seat6 .ri.on .rnum{box-shadow:0 0 0 3px var(--accent-soft)}
-.seat6 .ri .rcar{width:12px;height:12px;flex:none;
-  display:flex;align-items:center;justify-content:center;border-radius:3px;
+.seat6 .ri .rcar{width:16px;height:16px;flex:none;
+  display:flex;align-items:center;justify-content:center;border-radius:4px;
   color:var(--faint);cursor:pointer}
-.seat6 .ri .rcar.blank{cursor:default}
+/* At the right-hand end: margin-left:auto pushes it there, and the count
+   that used to claim auto now simply follows it. */
+.seat6 .ri .rcar.rt{margin-left:auto}
+.seat6 .ri .rcar.rt + .n{margin-left:7px}
 .seat6 .ri .rcar:hover{background:var(--line);color:var(--ink)}
 .seat6 .ri .rcar .car{width:8px;height:8px;flex:none;transition:transform .15s}
 .seat6 .ri .rcar.open .car{transform:rotate(90deg)}
 .seat6 .ri.on .rcar{color:var(--accent)}
-.seat6 .ri.l4{padding-left:68px;font-size:11.5px;color:var(--dim);font-weight:400}
+.seat6 .ri.l4{padding-left:55px;font-size:11.5px;color:var(--dim);font-weight:400}
 .seat6 .ri.l4::before{content:'';width:8px;height:1px;background:var(--line);
   margin-left:-14px;margin-right:6px;flex:none}
 .seat6 .ri.on.l3,
 .seat6 .ri.on.l4{color:var(--accent)}
 /* who you are dealing with, on the External lines */
+/* The line now does two things, so the word says it is the link. */
+.seat6 .ri:hover .riname{text-decoration:underline;text-underline-offset:2px}
 .seat6 .ri .wth{font-size:11px;color:var(--faint);font-weight:400;white-space:nowrap}
 .seat6 .ri .n{margin-left:auto;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--faint);
   font-variant-numeric:tabular-nums;flex:none}
@@ -20283,8 +20293,11 @@ function buildS6Map(){
     m.on('mouseover', function(){ s6Light(pin.id, true); });
     m.on('mouseout',  function(){ s6Light(pin.id, false); });
     var pr = projPrice(p), img = imgOf(p, 320);
-    m.bindPopup('<div class="pop">' +
-      (img ? '<img src="' + esc(img) + '" alt="">' : '') +
+    /* HIS CALL, 29 Dec: a report with no photograph still shows the box.
+       thumbHTML is the platform's own — it returns the picture when there
+       is one and the grey .ph panel when there is not, with the wording
+       the cards already use, so the popup is the same shape either way. */
+    m.bindPopup('<div class="pop">' + thumbHTML(p, 320) +
       '<a class="popt" href="#/work/' + p.id + '">' +
         esc(p.t || '(untitled report)') + '</a>' +
       '<span>' + esc(p.loc || '') + ' \u00b7 ' + esc(tyLabel(p)) + '<br>' +
@@ -20454,17 +20467,18 @@ function railLine(n, cls){
     (n.over ? 'tools' : (n.g || 'all')) + (n.over ? ' olp' : '') +
     (kids ? ' haskids' : '') + (PICK === n.k ? ' on' : '') +
     '" data-s6pick="' + n.k + '">' +
-    '<span class="rgut">' +
-      '<span class="rnum">' + (n.num || '') + '</span>' +
-      (kids
-        ? '<span class="rcar' + (open ? ' open' : '') + '" data-s6kfold="' + n.k +
-            '" role="button" tabindex="-1" aria-label="' +
-            (open ? 'Hide' : 'Show') + ' what is under ' + esc(n.n) + '">' +
-            caret() + '</span>'
-        : '<span class="rcar blank"></span>') +
-    '</span>' +
-    '<span>' + esc(n.n) + '</span>' +
+    '<span class="rgut"><span class="rnum">' + (n.num || '') + '</span></span>' +
+    '<span class="riname">' + esc(n.n) + '</span>' +
     (n.wth && n.lvl === 2 ? '<span class="wth">' + esc(n.wth) + '</span>' : '') +
+    /* HIS CALL, 29 Dec: the caret sits at the right-hand end, just left of
+       the count, not in the left gutter. The number keeps the gutter to
+       itself so the circles still read as a column. */
+    (kids
+      ? '<span class="rcar rt' + (open ? ' open' : '') + '" data-s6kfold="' + n.k +
+          '" role="button" tabindex="-1" aria-label="' +
+          (open ? 'Hide' : 'Show') + ' what is under ' + esc(n.n) + '">' +
+          caret() + '</span>'
+      : '') +
     '<span class="n' + (n.v ? '' : ' z') + '">' + n.v + '</span></button>';
 }
 var FOLD = {};
@@ -21094,6 +21108,17 @@ document.addEventListener('click', function(e){
     e.preventDefault(); e.stopPropagation(); go(); return;
   }
   var p = e.target.closest('[data-s6pick]');
+  /* HIS CALL, 29 Dec: on a line that has sub-items, the WORD opens the
+     page and the rest of the bar folds it in and out. A leaf has nothing
+     to fold, so there the whole bar still opens its page. The caret is
+     caught above and is "not the word" either way. */
+  if(p){
+    var pk0 = p.getAttribute('data-s6pick'), pn0 = NODES[pk0];
+    if(pn0 && pn0.kids && pn0.kids.length && !e.target.closest('.riname')){
+      KOPEN[pk0] = !nodeOpen(pn0);
+      e.preventDefault(); go(); return;
+    }
+  }
   if(p){
     PICK = p.getAttribute('data-s6pick'); FOLD = {};
     /* His fix: picking off the rail should MOVE you to the page, not
