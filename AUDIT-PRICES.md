@@ -1,6 +1,6 @@
 # Auditing all 80 priced templates against the Municipality Rate Card
 
-Analysis only. **Nothing has been changed.** 29 December 2026.
+29 December 2026. Written as analysis; **all four findings were then fixed on his word** — see section 7 at the foot for what changed. Sections 0–6 are left as they were written, so the reasoning that led to each fix is still readable.
 
 Method: every rate row read straight out of `bs4-rates.js` (427 of them across
 80 templates), then each "Turning up" row costed on the council side using the
@@ -197,3 +197,34 @@ In the order I would do them:
 
 None of this is urgent and none of it changes a headline price. The bands are
 sound, the ladder is consistent, and the median multiple is where it should be.
+
+---
+
+## 7. What was actually changed
+
+He said fix all. Seven edits to `bs4-rates.js`, two of them prices and five of
+them wording. No other file, and no headline price, moved.
+
+| template | was | is now | why |
+|---|---|---|---|
+| `roads-6` Road markings | *crew, machine, signs* $120/**250**/500 | *crew, **line-marking machine**, signs* $150/**300**/600 | clears the $280 van floor; moved to `roads-5`'s mixer rung, the same class of small towed plant |
+| `roads-7` Speed bumps | $200/**400**/750 | $250/**450**/800 | identical label to `roads-1` and `roads-8`, so identical price |
+| `roads-9` Crash black spots | *crew, **machine**, signs* | *crew, **post driver**, signs* | edge protection and delineation is post work |
+| `roads-3` Road drainage | *crew, **jet**, signs* | *crew, **drain jet**, signs* | so it cannot be read as the $700 sewer tanker |
+| `water-6` Water meters | ***fitter**, van, …* | ***crew**, van, …* | the word was wrong, not the $280 |
+| `environment-10` Soil erosion | *crew, **machine**, stone and mulch* | *crew, **loader**, …* | already on the loader rung with `waste-3` and `waste-9` |
+| `publicland-10` Flooding and heat | *crew, **machine**, trees and soil* | *crew, **loader**, …* | same |
+
+**After the fixes**, the bare word "machine" appears in no call-out anywhere in
+the file, every "crew, lorry, signs" row charges the same $450, and the
+comparable multiples run 2.9× to 5.2× — the 6.71× outlier is gone and the
+ladder has no rung below the one beneath it.
+
+The two price moves lift `roads-6` by $50 and `roads-7` by $50 at the mid. Both
+are call-out rows, so they change what a one-off visit costs, not any rate for
+the work itself.
+
+**Section 4 still stands and is still worth a phone call.** The implied plant
+rates shift only for the two renamed rows: the line-marker now implies $20 a day
+rather than minus $30, and the post driver $120. Everything else is unmoved.
+

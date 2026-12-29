@@ -67,7 +67,7 @@ window.__BS_RATES__ = {
       ['Gully and catch basin cleaning','per gully',      12,   25,   55],
       ['Cross culvert, new or replaced','per metre',      60,  120,  240],
       ['Removing an encroachment',      'per obstruction',120,  350,  900],
-      ['Turning up — crew, jet, signs', 'per visit', 180,  350,  650]
+      ['Turning up — crew, drain jet, signs', 'per visit', 180,  350,  650]
     ],
     headline: 'Clearing is cheap, building is not. One metre of new culvert costs '
       + 'what twenty metres of clearing costs.',
@@ -147,7 +147,7 @@ window.__BS_RATES__ = {
       ['Sign inventory and replacement',  'per sign',   90,   180,   380],
       ['Catseyes and road studs',         'per stud',    3,     7,    15],
       ['Flexible delineator post',        'per post',   25,    55,   110],
-      ['Turning up — crew, machine, signs', 'per visit', 120, 250, 500]
+      ['Turning up — crew, line-marking machine, signs', 'per visit', 150, 300, 600]
     ],
     headline: 'Paint is the cheapest safety you can buy and the shortest-lived. '
       + 'Thermoplastic costs four times as much and lasts five times as long.',
@@ -172,7 +172,7 @@ window.__BS_RATES__ = {
       ['Mark and sign an existing bump',   'per bump', 180,  350,  700],
       ['Rebuild to profile',               'per bump', 550,  950, 1700],
       ['Remove and reinstate',             'per bump', 150,  320,  650],
-      ['Turning up — crew, lorry, signs', 'per visit', 200, 400, 750]
+      ['Turning up — crew, lorry, signs', 'per visit', 250, 450, 800]
     ],
     headline: 'Making an existing bump visible costs a fifth of rebuilding it, and '
       + 'removing one costs less than building one.',
@@ -223,7 +223,7 @@ window.__BS_RATES__ = {
       ['Sight line and delineation','per site',     350,  800, 1800],
       ['Edge protection',           'per metre',     45,   80,  150],
       ['Village speed management',  'per village', 1500, 3500, 8000],
-      ['Turning up — crew, machine, signs', 'per visit', 200, 400, 750]
+      ['Turning up — crew, post driver, signs', 'per visit', 200, 400, 750]
     ],
     headline: 'Edge protection is the expensive answer. Sight lines, studs and a lower '
       + 'limit cost a fraction and are what a village can do this year.',
@@ -632,7 +632,7 @@ Object.assign(window.__BS_RATES__, {
       ['Bulk and production metering','per meter',      900, 2200, 5000],
       ['Customer metering pilot',     'per connection',  90,  170,  320],
       ['Smart metering pilot',        'per connection', 180,  350,  700],
-      ['Turning up — fitter, van, meters and fittings', 'per visit', 150, 280, 500]
+      ['Turning up — crew, van, meters and fittings', 'per visit', 150, 280, 500]
     ],
     headline: 'A customer meter is mostly the box, the stop tap and putting the '
       + 'pavement back — not the meter.',
@@ -792,23 +792,36 @@ Object.assign(window.__BS_RATES__, {
   'tpl-sewage-3': {
     asof: 'November 2026',
     rows: [
-      ['Outfall and discharge inventory','per km of coastline',  250,   550,   1200],
-      ['Bathing-water sampling programme','per sample',           40,    85,    180],
-      ['Screening and grit upgrade',     'per station',        25000, 70000, 180000],
-      ['Secondary treatment feasibility','per study',          25000, 70000, 160000],
+      ['Outfall survey, walking',        'per km of shore or bank', 250,   600,   1400],
+      ['— each outfall recorded',        'per outfall',               12,    25,     55],
+      ['Sampling programme',             'per sample',                40,    85,    180],
+      ['Closing a cheap outfall',        'per outfall',              600,  1800,   5000],
+      ['Screening and grit upgrade',     'per station',            25000, 70000, 180000],
+      ['Treatment feasibility and design','per study',             25000, 70000, 160000],
+      ['Community monitoring, training', 'per monitor',              150,   350,    750],
+      ['— then monitoring',              'per month',                 80,   180,    400],
       ['Turning up — two people, a car, sample bottles', 'per visit', 60, 120, 220]
     ],
-    headline: 'Screens are the cheapest thing you can put between a town and the sea, '
-      + 'and the only one that works next summer.',
+    headline: 'Twelve months of sampling costs more than the survey that found the pipes. '
+      + 'Budget the year, not the week.',
     basis: [
-      ['Inventory', 'Walk the coast, record every pipe, photograph and GPS it. Two people '
-        + 'cover 2–4 km a day.'],
-      ['Sampling', 'Laboratory fee shown separately in the bid. Weekly bathing-water '
-        + 'testing of one beach for a season is $600–$2,500.'],
+      ['Survey', 'Walk the shore or both banks, record every pipe, photograph and GPS it. '
+        + 'Two people cover 2–4 km a day. A river needs a second pass after rain, which '
+        + 'a coast does not, so a river kilometre costs a little more.'],
+      ['Sampling', 'Laboratory fee shown separately in the bid, because the distance to an '
+        + 'accredited laboratory is half the cost. Weekly bathing-water testing of one '
+        + 'beach for a season is $600–$2,500. River work is paired upstream and '
+        + 'downstream, so a river point is two samples, not one.'],
+      ['Closing the cheap ones', 'A broken manhole or a septic tank overflowing to a ditch '
+        + 'is stopped for a few hundred dollars and takes real load out of the water. '
+        + 'Ranked by load removed per dollar, which is the only ranking that matters here.'],
       ['Screens and grit', 'Stops the visible part — plastics, rag, grit — within '
         + 'months. It is not treatment and the template says so.'],
-      ['Feasibility', 'Secondary treatment is a decade project. The study is what makes it '
-        + 'fundable, and it costs about what one screening station costs.']
+      ['Feasibility', 'Treatment is a decade project. The study is what makes it fundable, '
+        + 'and it costs about what one screening station costs.'],
+      ['Community monitoring', 'Only after a full year of paid sampling exists to compare '
+        + 'against. Kits and training are cheap; the quarterly laboratory check is what '
+        + 'keeps the numbers worth anything.']
     ]
   },
 
@@ -1250,25 +1263,37 @@ Object.assign(window.__BS_RATES__, {
   'tpl-environment-2': {
     asof: 'November 2026',
     rows: [
-      ['Class A: outfall survey, walking','per km of bank',       300,  650, 1400],
-      ['— each outfall recorded',    'per outfall',           12,   25,   55],
-      ['Class B: twelve months of sampling','per sample analysed', 40,   85,  180],
-      ['Class C: survey, sampling and quick fixes','per outfall closed',600,1800,5000],
-      ['Class D: community monitoring, training','per monitor',   150,  350,  750],
-      ['— then monitoring',          'per month',             80,  180,  400],
-      ['Turning up — two people, a car, sample bottles', 'per visit', 60, 120, 220]
+      ['Class A: find and measure a tip','per site registered',   180,  420,   950],
+      ['Class B: hazard screening',   'per site screened',        250,  600,  1400],
+      ['— asbestos identification',   'per bulk sample',            35,   75,   160],
+      ['Class C: remove and haul',    'per m³ removed',             9,   22,    55],
+      ['— haulage beyond 15 km',     'per m³ per extra km',       0.4,  0.9,   2.1],
+      ['Class D: crush and keep it',  'per m³ crushed',             6,   14,    32],
+      ['Class E: restore the ground', 'per m² restored',            9,   22,    50],
+      ['Class F: close the access',   'per access closed',        800, 2200,  6000],
+      ['— then watching it',         'per month',                 60,  140,   320],
+      ['Turning up — crew, van, fencing and marking', 'per visit', 150, 280, 500]
     ],
-    headline: 'Twelve months of sampling costs more than the survey that found the '
-      + 'pipes. Budget the year, not the week.',
+    headline: 'Haulage decides everything. Past about fifteen kilometres to the nearest '
+      + 'site that will take it, crushing on the spot is cheaper than moving it.',
     basis: [
-      ['The year is the cost', 'Monthly sampling of 12 points for a year is 144 samples '
-        + '— about $12,000 at the middle rate, several times the survey.'],
-      ['Walking rate', 'Two people cover 2–4 km of bank a day, recording and '
-        + 'photographing every pipe they find.'],
-      ['Quick fixes', 'Capping a dry-weather outfall or diverting it to a nearby sewer. '
-        + 'Cheap where a sewer exists, impossible where one does not.'],
-      ['Handover', 'Trained residents sampling monthly cost a fifth of a contractor, and '
-        + 'they are still there in year three.']
+      ['Registering a tip', 'Measure the footprint, estimate the depth, photograph from '
+        + 'four points, record what is downhill of it. Two people cover 3–5 sites a day '
+        + 'including the drive.'],
+      ['Screening', 'Laboratory fee shown separately. A positive asbestos result takes '
+        + 'the site out of this template entirely and into licensed removal, which is '
+        + 'several times the rate here and is not included.'],
+      ['Removal', 'Priced per cubic metre in place, measured the same way at the start '
+        + 'and the end. Haulage past fifteen kilometres is a separate line because the '
+        + 'distance to a site that will accept the material varies more than the digging.'],
+      ['Crushing', 'A mobile crusher turns clean concrete and stone into sub-base the '
+        + 'town would otherwise buy. Cheaper than hauling on any long haul, and it has to '
+        + 'pass a grading test before it goes into a road.'],
+      ['Restoration', 'Reshape, reopen the channel, soil and plant. Soil and plants are '
+        + 'separate lines with the source named: imported soil and a distant nursery move '
+        + 'the price more than the earthworks.'],
+      ['Closing the access', 'A bund or a ditch and a fixed photo point. The cheapest '
+        + 'line on the card and the only one that stops the tip coming back.']
     ]
   },
 
@@ -1444,7 +1469,7 @@ Object.assign(window.__BS_RATES__, {
       ['Class B: repair existing terraces','per metre of wall rebuilt',35, 75, 160],
       ['Class C: new contour measures','per metre of contour bank',     5,  11,  24],
       ['Class D: close one gully',     'per metre of gully treated',   25,  60, 140],
-      ['Turning up — crew, machine, stone and mulch', 'per visit', 250, 450, 800]
+      ['Turning up — crew, loader, stone and mulch', 'per visit', 250, 450, 800]
     ],
     headline: 'Post-fire treatment is the cheapest per square metre and has the '
       + 'shortest window — it works in the first rains or not at all.',
@@ -1678,7 +1703,7 @@ Object.assign(window.__BS_RATES__, {
       ['Porous surface retrofit',  'per m²',          35,  75, 160],
       ['Rain garden or holding square','per m³ of storage',150, 350, 750],
       ['Channel or stream restoration','per metre of channel',120, 280, 650],
-      ['Turning up — crew, machine, trees and soil', 'per visit', 250, 450, 800]
+      ['Turning up — crew, loader, trees and soil', 'per visit', 250, 450, 800]
     ],
     headline: 'A tree is the cheapest shade and the slowest to arrive. For water, a '
       + 'rain garden stores a cubic metre for less than half what porous paving does.',
