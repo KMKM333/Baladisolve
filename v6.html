@@ -206,15 +206,27 @@ img{max-width:100%;display:block}
   display:flex;flex-direction:column;text-align:left;padding:0;border-width:1px;
   transition:border-color .14s, transform .14s}
 .pcard:hover{border-color:var(--accent);transform:translateY(-2px)}
-/* Severity as the card's own left edge: a row of cards shows its urgency
-   before a word is read, and it costs no line in the tag row. */
+/* HIS CALL, 29 Dec: severity moves off the card's edge and onto the
+   picture, as a small dot in the top right corner.
+
+   It was a 4px bar down the whole left side, which on a grid of cards read
+   as a border treatment rather than as a reading of the job — and on the
+   gold "real project" cards it fought the gold border for the same edge.
+
+   A dot sits on the one place every card has: the picture. The thin white
+   rim is what makes it legible, since the dot lands on whatever the
+   photograph happens to be — pale sky, dark tarmac — and the ring holds
+   it apart from both. The soft shadow does the same job on a white sky.
+   On a card with no photograph it sits on the grey placeholder and still
+   reads. */
 .pcard{position:relative}
-.pcard[class*="sev-"]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
-  border-radius:13px 0 0 13px;background:var(--line);z-index:1}
-.pcard.sev-critical::before{background:#dc2626}
-.pcard.sev-high::before{background:var(--warn)}
-.pcard.sev-medium::before{background:var(--accent)}
-.pcard.sev-low::before{background:var(--line)}
+.pcard[class*="sev-"] .pthumb::after{content:"";position:absolute;top:12px;right:12px;
+  width:14px;height:14px;border-radius:50%;background:var(--line);
+  border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.28);z-index:2}
+.pcard.sev-critical .pthumb::after{background:#dc2626}
+.pcard.sev-high .pthumb::after{background:var(--warn)}
+.pcard.sev-medium .pthumb::after{background:var(--accent)}
+.pcard.sev-low .pthumb::after{background:#94a3b8}
 .pbody .ptags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:21px}
 /* A hover bubble the reader actually sees, instead of the browser's own
    tooltip, which takes about a second and cannot be styled. */
@@ -8282,8 +8294,9 @@ function pcardHTML(p){
     : '<div class="pconf none">No confirmations yet</div>';
   /* Eight kinds of tag wrapped to three lines and drove the row height from
      415px to 513px. His ruling, 27 Dec: two words of text — the status, and
-     whichever of staged or bundled applies — with severity carried by the
-     card's own left edge and the season by an icon. Both read at a glance and
+     whichever of staged or bundled applies — with severity carried by a
+     dot on the picture (HIS CALL, 29 Dec; it was the card's left edge) and
+     the season by an icon. Both read at a glance and
      neither costs a line. The four that went (real project, Baladi Map, the
      template price, enforcement) are all still on the request's own page, and
      a real project keeps its gold border. */
