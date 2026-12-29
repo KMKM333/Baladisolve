@@ -19931,7 +19931,11 @@ var TREE = [
        at Fix \u2014 the council doing part of it while a firm does the rest.
        So it is a tag on the row (bothFlagHTML), and the rail is one line
        shorter. Same test the node used, r.rt === 'both'. */
-    { k:'fix', n:'Fix', num:'5', wth:'External Contractor', act:'Chase it',
+    /* HIS CALL, 29 Dec: Bid and Fix both say Experts. "External
+       Contractor" was a fifth word for the same party — the platform's
+       own is Experts, which is what CWHO already puts under Bid on the
+       chain strip. */
+    { k:'fix', n:'Fix', num:'5', wth:'Experts', act:'Chase it',
       q:'A contractor has it \u2014 appointed, or the winner of a bid',
       f:function(r){ return r.s === 'fix' && routeSide(r.rt) !== 'internal'; } },
     ]},
