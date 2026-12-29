@@ -16,6 +16,7 @@ Items below use his name, not the figure.
 | ~~1.1~~ | ~~**Simplify template names**~~ ✅ | **Done 27 Dec.** All 80 renamed, 35% fewer words. 67 changed, 11 were already fine, 2 kept the names they got in 1.3. `TEMPLATE-NAMES.md` is the record. |
 | ~~1.2~~ | ~~**Shape tag on the templates page**~~ ✅ | **Done 27 Dec.** One pass / Staged / Study on every row, fixed column. 33 / 27 / 20. |
 | ~~1.3~~ | ~~**The duplicate templates**~~ ✅ | **Done 27 Dec.** Only one of the three pairs was real. Sewage 3 absorbed the river template and became *Outfalls into the sea and rivers*; Environment 2 is now *Rubble dumped in valleys*. Still 80, ten per group. |
+| 1.4 | **Rate cards for the two new build templates** | **29 Dec.** Waste 11 *Rats and pest control* and Environment 11 *Stray animals* were written with classes, units and milestones but **no rate card**, because the other 80 were each costed against published Lebanese figures and these two have not been. No figure was invented to fill the gap, and both template pages say so in plain words. Needed: a cost per site and per block for rodent work, and a cost per animal for catch, neuter, vaccinate and return, from Lebanese or regional sources. Separate from **4.0c**, which is the council's own staff and plant rates.
 
 ## 2. Home page
 
@@ -75,7 +76,7 @@ Items below use his name, not the figure.
 | 5.8 | Shape | **Staged** | Phases, money released per phase. |
 | 5.9 | Grouping | **Bundled** | Neighbouring jobs done as one trip. |
 | 5.10 | Grouping | **Seasonal** | Jobs with a calendar window. |
-| 5.11 | On its own | **No template fits** | Goes to the directory, off the platform. |
+| 5.11 | On its own | **No project needed** | Renamed 29 Dec: it is a group of two templates now — *Notices* and *Not the council's to fix* — not a siding off the chain. Explain both, and that the directory holds the numbers for the second.
 
 ### 5c. The rest
 
