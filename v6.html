@@ -15281,12 +15281,10 @@ VIEWS.projects = function(){
       '<a class="tplcard" href="#/templates">' +
         '<div><div class="kick">Milestone templates</div>' +
         '<div class="h3">Template Project Milestones &amp; Prices</div>' +
-        '<p class="sub" style="margin-top:6px">A template is the recipe for one kind of job. ' +
-        'It scopes the work, sets the milestones it passes through in order, and carries the ' +
-        'rate card that turns a quantity into a price range.</p>' +
-        '<p class="sub" style="margin-top:6px">Every request is matched to one. The money is ' +
-        'then released milestone by milestone, against the evidence the template asks for \u2014 ' +
-        'and the calculator on each page shows how the figure was reached.</p></div>' +
+        '<p class="sub" style="margin-top:6px">Each template defines one class of work: its ' +
+        'scope, its milestones, its unit rates and the price band they produce.</p>' +
+        '<p class="sub" style="margin-top:6px">Every request is matched to one. Funds release ' +
+        'milestone by milestone against the evidence it specifies.</p></div>' +
         '<span class="btn">Open the templates</span></a>' +
     '</div></div></section>' +
     '<section class="sec tight halftop" id="pfilters"><div class="wrap">' +
@@ -19659,7 +19657,13 @@ function loadTemplates(then){
   if(TPLSTATE === 'loading') return;
   TPLSTATE = 'loading';
   var s = document.createElement('script');
-  s.src = 'bs3-templates.js' + (location.search || '');
+  /* ?d= is the data version, bumped whenever bs3-templates.js changes; the
+     other four sidecars carry it in their own <script> tags. Without it a
+     plain visit to v6.html kept serving a cached copy, and the page showed
+     80 templates and 531 milestones long after the file held 84 and 548.
+     location.search is kept as well so a ?p= test load still busts it. */
+  s.src = 'bs3-templates.js?d=4' +
+    (location.search ? '&' + location.search.slice(1) : '');
   s.onload = function(){ TPL = window.__BS_TPL__ || []; TPLSTATE = 'ready'; then(); };
   s.onerror = function(){ TPLSTATE = 'error'; then(); };
   document.head.appendChild(s);
@@ -19725,7 +19729,9 @@ VIEWS.templates = function(parts){
     return '<section class="sec"><div class="wrap">' +
       '<div class="kick">Milestone templates</div>' +
       '<h1 class="h1">Template Project Milestones &amp; Prices</h1>' +
-      '<p class="lede">84 templates, 548 milestones — about a megabyte, so they load only here.</p>' +
+      '<p class="lede">' + num(TMETA.length) + ' templates, ' +
+        num(TMETA.reduce(function(a, t){ return a + (t.ms || []).length; }, 0)) +
+        ' milestones — about a megabyte, so they load only here.</p>' +
       '<div class="loading">Loading the templates…</div></div></section>';
   }
   if(TPLSTATE === 'error') return notFound('The templates file could not be loaded.');
@@ -19752,6 +19758,10 @@ VIEWS.templates = function(parts){
   var ms = TPL.reduce(function(a, t){ return a + t.milestones; }, 0);
   var tc = TPL.reduce(function(a, t){ return a + t.toConfirm; }, 0);
   var ranked = TPL_GROUPS.slice().sort(function(a, b){ return prev[b[0]] - prev[a[0]]; });
+  /* Groups that actually hold a template, so an empty group never inflates
+     the figure. */
+  var gcount = TPL_GROUPS.filter(function(g){
+    return TPL.some(function(t){ return t.group === g[0]; }); }).length;
 
   var fc = fromCrumb(parts);
   return '<section class="sec"><div class="wrap">' +
@@ -19778,7 +19788,9 @@ VIEWS.templates = function(parts){
       '</div>' +
       '<div class="stats" style="grid-template-columns:repeat(4,1fr);margin-top:26px">' +
         '<div class="stat"><div class="v">' + num(TPL.length) + '</div><div class="l">Templates</div>' +
-          '<div class="n">8 expert types, 10 each</div></div>' +
+          /* Counted, not typed. It read "8 expert types, 10 each", which
+             stopped being true the moment the ninth group arrived. */
+          '<div class="n">' + num(gcount) + ' groups</div></div>' +
         '<div class="stat"><div class="v">' + num(ms) + '</div><div class="l">Milestones</div>' +
           '<div class="n">Each with a pass mark</div></div>' +
         '<div class="stat"><div class="v">' + num(prev[ranked[0][0]]) + '</div>' +
@@ -19863,7 +19875,8 @@ function tplMiniHTML(rk){
       (rk === 'verifier' ? 'You sign against these, not against your own judgement of the day.'
         : 'Bid against these, so your milestones match what will be checked.') + '</p>' +
     (rows || '<p class="empty-note">Nothing at your stage yet.</p>') +
-    '<p style="margin-top:14px"><a class="btn" href="#/templates">All 84 templates →</a></p></div>';
+    '<p style="margin-top:14px"><a class="btn" href="#/templates">All ' +
+      num(TMETA.length) + ' templates →</a></p></div>';
 }
 
 
