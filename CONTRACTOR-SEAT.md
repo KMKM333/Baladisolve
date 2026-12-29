@@ -26,14 +26,18 @@ Closing soonest · Bundled projects · the templates behind their work.
 
 | Section | Lists |
 |---|---|
-| **Bids** | Open to bids · Bids requested · Bids lost |
+| **Bids** | Open to bids · **Bids submitted** · Bids lost · *(+ the “asked to open” list, name not settled)* |
 | **Fix** | Current projects · Completed projects · **Stopped projects** |
 
 **Settled 29 Dec:**
 - **Bids won is removed.** It was the same jobs as Current projects.
-- **Bids requested** means *jobs the contractor asked the council to put out to
-  bid.* Not bids they placed. His note: **"no one can bid on an expert's
-  behalf"** — a contractor places their own bids, nobody does it for them.
+- **Bids submitted** — his word, decided. The contractor has bid on a job the
+  council put up, and is waiting to hear. His note: **"no one can bid on an
+  expert's behalf"** — a contractor always places their own.
+- **A separate list** holds *jobs the contractor asked the council to put out
+  to bid* — a different thing entirely, and **its name is not settled.** The
+  app already calls it *Project requests* (the tab) and *Asked* (the board
+  column).
 - **Open to bids** is the list of work a council has approved, priced and
   opened. It is how a contractor finds a job at all, so it leads the section.
 
@@ -44,6 +48,12 @@ saying whose fault it was.
 1. **Their own office location**
 2. **Municipalities**
 3. **Projects in the area**
+
+Plus, from angle 4: **what else is open to bids near the job they are looking
+at** — the margin is in the travel not repeated.
+
+**Where it lives — DECIDED: both.** Its own line in the sidebar, and on the
+dashboard.
 
 ### 2. The lists — DECIDED
 
