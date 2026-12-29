@@ -815,6 +815,16 @@ a.qthumb:hover{outline:2px solid var(--accent);outline-offset:1px}
 /* The council's own rate card, at the top of the templates page.
    Built on .prov's expandable idiom — same summary, same "More info +"
    affordance — so it reads as part of the site, not bolted on. */
+/* Most reported projects — the count leads. 36px sits between .stat's
+   27px and the hero, so it reads as the biggest thing on the card
+   without competing with the two figures at the top of the page. */
+.tplfreq .v{font-size:36px;font-weight:800;line-height:.95;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums}
+.tplfreq .v u{text-decoration:none;font-size:12px;font-weight:600;color:var(--faint);
+  margin-left:7px;letter-spacing:0}
+.tplfreq .h3{margin-top:11px}
+.tplfreq .s{margin:4px 0 0;font-size:13px;color:var(--faint)}
+@media (max-width:560px){ .tplfreq .v{font-size:30px} }
 /* The two figures at the top of the templates page. Two of them, so
    they are centred and sized up rather than left as two narrow boxes in
    a four-wide grid. Sizes are a step up from .stat, not a new scale. */
@@ -20335,12 +20345,18 @@ VIEWS.templates = function(parts){
       /* HIS WORDING, 29 Dec. The kicker and the sub-line both said the same
          thing the card's own "N requests" already says, so both are gone. */
       '<h2 class="h2" style="margin-bottom:16px">Most reported projects</h2>' +
-      '<div class="grid g4">' + ranked.slice(0, 4).map(function(g){
+      /* HIS PICK, 29 Dec: "the number leads". The count WAS the smallest
+         thing on the card — grey, uppercase, above the name — on a row
+         whose entire job is to say how often each group is reported.
+         Same card, same four across, the order flipped. */
+      '<div class="grid g4 tplfreq">' + ranked.slice(0, 4).map(function(g){
         var top = TPL.filter(function(t){ return t.group === g[0]; })[0];
+        var rn = prev[g[0]];
         return '<a class="card" href="#/templates/' + g[0] + '">' +
-          '<div class="kick">' + num(prev[g[0]]) + ' request' + (prev[g[0]] === 1 ? '' : 's') + '</div>' +
+          '<div class="v">' + num(rn) +
+            '<u>request' + (rn === 1 ? '' : 's') + '</u></div>' +
           '<div class="h3">' + esc(g[1]) + '</div>' +
-          '<p class="sub" style="margin-top:7px">Top template: ' +
+          '<p class="s">Top template: ' +
             esc(top ? top.title.replace(/^\d+\s/, '') : '—') +
           '</p></a>'; }).join('') +
       '</div>' +
