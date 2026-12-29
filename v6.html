@@ -815,6 +815,23 @@ a.qthumb:hover{outline:2px solid var(--accent);outline-offset:1px}
 /* The council's own rate card, at the top of the templates page.
    Built on .prov's expandable idiom — same summary, same "More info +"
    affordance — so it reads as part of the site, not bolted on. */
+/* The rate card's overview: why the box exists, and where it came from. */
+.cown-ov{margin:0 0 20px;padding:0 0 18px;border-bottom:1px solid var(--line2)}
+.cown-ov p{margin:0 0 10px;font-size:13.5px;color:var(--dim);line-height:1.65;
+  max-width:88ch}
+.cown-ov p:last-child{margin-bottom:0}
+.cown-ov b{color:var(--ink);font-weight:700}
+.cown-ov.two{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;
+  margin:18px 0 0;padding:16px 0 0;border-bottom:0;border-top:1px solid var(--line2)}
+.cown-ov.two > div > b{display:block;font-size:13.5px;margin-bottom:6px}
+@media (max-width:760px){ .cown-ov.two{grid-template-columns:1fr;gap:14px} }
+/* HIS CALL, 29 Dec: separate the sections. A rule above each band and
+   real room around it, so the four things on this page stop reading as
+   one column. .first has no rule — the hero's own edge is above it. */
+.tplband{padding:34px 0 10px;border-top:1px solid var(--line);margin-top:30px}
+.tplband.first{border-top:0;margin-top:0;padding-top:4px}
+.tplband > .wrap > .kick{margin-bottom:9px}
+@media (max-width:620px){ .tplband{padding-top:26px;margin-top:22px} }
 /* Most reported projects — the count leads. 36px sits between .stat's
    27px and the hero, so it reads as the biggest thing on the card
    without competing with the two figures at the top of the page. */
@@ -10468,6 +10485,32 @@ function cRateHTML(){
       '<span class="cown-cta"></span>' +
     '</summary><div class="cown-b">' +
 
+    /* HIS CALL, 29 Dec: an overview, and more depth. The box opened
+       straight onto a table, which told you the answer without ever
+       saying where it came from or why anyone measured it. */
+    '<div class="cown-ov">' +
+      '<p><b>Why this exists.</b> Every price on this page answers one ' +
+        'question \u2014 what will a contractor charge? Not one of them ' +
+        'answered the other one: what does it cost us to send our own ' +
+        'people? A council choosing between the two had nothing to ' +
+        'choose with.</p>' +
+      '<p><b>Where the shape came from.</b> It was already written down, ' +
+        '66 times. Of the ' + num(427) + ' rate rows across the priced ' +
+        'templates, <b>66 are a \u201cTurning up\u201d row</b> \u2014 the most ' +
+        'common row in the whole rate card \u2014 and every one spells out ' +
+        'what it is made of: a crew ' + num(50) + ' times, a van ' +
+        num(29) + ', signs ' + num(14) + ', a car ' + num(14) + ', two ' +
+        'people ' + num(12) + ', a lorry ' + num(8) + ', a hoist ' +
+        num(4) + ', a machine ' + num(4) + ', a jetting tanker ' + num(2) +
+        '. That list is this rate card. Nobody had added it up.</p>' +
+      '<p><b>What was researched.</b> Lebanese sources only. The wage ' +
+        'comes from the decree that sets it and from the ILO\u2019s own ' +
+        'February 2025 figure; the social security share from the law ' +
+        'that makes a council pay it; the diesel from pump prices. ' +
+        '<b>Everything else came back empty</b>, and the amber box below ' +
+        'says exactly what.</p>' +
+    '</div>' +
+
     '<table class="cown-t"><thead><tr>' +
       '<th>Turning up with…</th><th class="n">People</th>' +
       '<th class="n">Wages</th><th class="n">Fuel</th>' +
@@ -10513,6 +10556,25 @@ function cRateHTML(){
       'whether or not it turns out, so a day it was going to pay for ' +
       'regardless is cheaper than this table makes it look.</p>' +
 
+    '<div class="cown-ov two">' +
+      '<div><b>The one thing Lebanon does publish</b>' +
+        '<p>Waste, and only waste, has published service costs: ' +
+        'collection at <b>$26.60 a tonne</b> in Beirut and <b>$34.60</b> ' +
+        'in Mount Lebanon (Ministry of Environment with UNDP, 2010), an ' +
+        'adopted average near <b>$33</b>, councils\u2019 own reported ' +
+        '<b>$35</b>, and <b>$73.50</b> all-in for the El Koura cluster ' +
+        '(World Bank). Those price a service, not a crew, so they do not ' +
+        'feed the table above \u2014 but Uncollected waste and Illegal ' +
+        'dumping already use them.</p></div>' +
+      '<div><b>What would close the gaps</b>' +
+        '<p>Three things, and all three are phone calls rather than ' +
+        'searches. <b>One real municipal pay slip</b>, or the staff ' +
+        'regulation, would replace the minimum wage with a true grade. ' +
+        '<b>One excavator day rate</b> from any Lebanese hire firm would ' +
+        'unlock every row above that says \u201c+ the machine\u201d. ' +
+        '<b>One past tender</b> with its schedule of rates would settle ' +
+        'both at once.</p></div>' +
+    '</div>' +
     '<p class="cown-s">Wages: Decree 699/2025 and ILO, February 2025. ' +
       'Social security: Social Security Law 1963, Article 68 — unpaid ' +
       'contributions come straight out of a council’s Independent ' +
@@ -20311,10 +20373,11 @@ VIEWS.templates = function(parts){
       '</div>' +
     '</div></section>' +
 
-    '<section class="sec tight"><div class="wrap">' +
+    '<section class="sec tplband first"><div class="wrap">' +
       /* HIS PLACEMENT, 29 Dec: an expandable box at the TOP of the page.
          Shut by default — it answers a question most readers do not have
          until they have seen a price. */
+      '<div class="kick">What the work costs</div>' +
       cRateHTML() +
       '<div class="tplbanner"><b>Draft.</b> Priced from published sources and real Lebanese ' +
         'quotes. ' + num(tc) + ' figures are still marked “(to confirm)”: no public Lebanese ' +
@@ -20332,6 +20395,16 @@ VIEWS.templates = function(parts){
          an honestly numbered one: a template really does work in this
          order, so the numbers carry information rather than decoration.
          Shut by default, so the six lines read as a contents page. */
+      /* HIS CALL, 29 Dec: separate the sections more. Everything from
+         the rate card to Most reported projects used to run together
+         inside ONE section, with nothing but a heading between them, so
+         four unrelated things read as one long column. Each is now its
+         own band: a rule above it, a mono label saying which it is, and
+         room around it. The labels are what they already are, not new
+         names for them. */
+      '</div></section>' +
+    '<section class="sec tplband"><div class="wrap">' +
+      '<div class="kick">The system</div>' +
       '<h2 class="h2" style="margin-bottom:7px">How a template works</h2>' +
       '<p class="sub" style="margin-bottom:14px">Six parts, in the order ' +
         'they happen. Open any one to see what it means.</p>' +
@@ -20344,6 +20417,9 @@ VIEWS.templates = function(parts){
       '</ol>' +
       /* HIS WORDING, 29 Dec. The kicker and the sub-line both said the same
          thing the card's own "N requests" already says, so both are gone. */
+      '</div></section>' +
+    '<section class="sec tplband"><div class="wrap">' +
+      '<div class="kick">How often each is reported</div>' +
       '<h2 class="h2" style="margin-bottom:16px">Most reported projects</h2>' +
       /* HIS PICK, 29 Dec: "the number leads". The count WAS the smallest
          thing on the card — grey, uppercase, above the name — on a row
@@ -20362,7 +20438,8 @@ VIEWS.templates = function(parts){
       '</div>' +
     '</div></section>' +
 
-    '<section class="sec tight"><div class="wrap">' +
+    '<section class="sec tplband"><div class="wrap">' +
+      '<div class="kick">All ' + num(TPL.length) + ' of them</div>' +
       '<div class="chips" id="tplchips">' +
         '<button type="button" class="chip' + (TPLFILTER === 'all' ? ' on' : '') +
           '" data-tplg="all">All<span class="c">' + TPL.length + '</span></button>' +
