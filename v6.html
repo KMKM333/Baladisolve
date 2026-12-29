@@ -5168,7 +5168,15 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .brow{display:flex;align-items:center;gap:9px;padding:0 16px 12px;
   margin-top:-4px;flex-wrap:wrap}
 .seat6 .bnote2{font-size:11px;color:var(--faint)}
-.seat6 .bswitch{display:flex;gap:7px}
+/* The register box's own header: the label left, the view switch right,
+   and the donut below both — his placement, 29 Dec. */
+.seat6 .dbxhd{display:flex;align-items:flex-start;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.seat6 .dbxhd .dbxk{margin:0;padding-top:4px}
+/* Smaller than the board's, because it rides in a box header. */
+.seat6 .bswitch.pies button{font-size:11.5px;padding:3px 10px;gap:6px}
+.seat6 .bswitch.pies em{font-size:10px}
+.seat6 .bswitch{display:flex;gap:7px;flex-wrap:wrap}
 .seat6 .bswitch button{font:inherit;font-size:12.5px;font-weight:700;
   color:var(--bc);background:var(--card);border:1.5px solid var(--bc);
   border-radius:999px;cursor:pointer;padding:4px 13px;display:flex;gap:7px;
@@ -20597,12 +20605,43 @@ function piePath(cx, cy, rO, rI, a0, a1){
   return 'M' + p0 + 'A' + rO + ',' + rO + ' 0 ' + big + ',1 ' + p1 +
     'L' + p2 + 'A' + rI + ',' + rI + ' 0 ' + big + ',0 ' + p3 + 'Z';
 }
+/* HIS CALL, 29 Dec: the register box gets a view switch — All projects,
+   Internal, External — and the donut drops below it.
+
+   It splits on gOf, the seat's OWN classifier, the same one that colours
+   the map pins and sorts the rail into its groups, so the three numbers
+   here cannot disagree with the rail's.
+
+   It is drawn as .bswitch, the pills the board's chain toggle already
+   uses, because it is the same question asked in the same place: which
+   side of the chain am I looking at. A third look for one more toggle is
+   what he objected to an hour ago. All projects takes the ink the rail
+   gives All projects; Internal and External take their own colours. */
+var PIEVS = [['all', 'All projects', 'var(--ink)'],
+             ['internal', 'Internal', 'var(--internal)'],
+             ['external', 'External', 'var(--external)']];
+function pieRows(){
+  var rs = rows();
+  if(PIEV === 'all') return rs;
+  return rs.filter(function(r){ return gOf(r) === PIEV; });
+}
+function pieSwitchHTML(){
+  return '<span class="bswitch pies">' + PIEVS.map(function(v){
+    var n = v[0] === 'all' ? rows().length
+      : rows().filter(function(r){ return gOf(r) === v[0]; }).length;
+    return '<button type="button" style="--bc:' + v[2] + '" class="' +
+      (PIEV === v[0] ? 'on' : '') + '" data-s6pie="' + v[0] + '">' +
+      esc(v[1]) + '<em>' + n + '</em></button>'; }).join('') + '</span>';
+}
 function dashPieHTML(hero){
-  var rs = rows(), by = {};
+  var rs = pieRows(), by = {};
   Object.keys(TYC).forEach(function(k){ by[k] = 0; });
   rs.forEach(function(r){ if(by[r.ty] == null) by[r.ty] = 0; by[r.ty]++; });
   var keys = Object.keys(by).sort(function(a, b){ return by[b] - by[a]; });
   var tot = rs.length || 1, a = -Math.PI / 2, arcs = '';
+  if(!rs.length)
+    arcs = '<path d="' + piePath(62, 62, 60, 30, -Math.PI / 2,
+      Math.PI * 1.5 - 0.0001) + '" fill="var(--line2)"></path>';
   keys.forEach(function(k){
     if(!by[k]) return;
     var a2 = a + (by[k] / tot) * Math.PI * 2;
@@ -20618,7 +20657,8 @@ function dashPieHTML(hero){
      size only — the geometry above does not change. */
   var R = hero ? 236 : 124;
   return '<section class="dbx' + (hero ? ' hero' : '') + '">' +
-    '<p class="dbxk">Your whole register \u00b7 ' + rs.length + ' requests</p>' +
+    '<div class="dbxhd"><p class="dbxk">Your whole register \u00b7 ' +
+      rs.length + ' requests</p>' + pieSwitchHTML() + '</div>' +
     '<div class="pie' + (hero ? ' col' : '') + '">' +
     '<svg width="' + R + '" height="' + R + '" viewBox="0 0 124 124">' + arcs +
       '</svg>' +
@@ -20626,10 +20666,16 @@ function dashPieHTML(hero){
       return '<span class="' + (by[k] ? '' : 'z') + '"><i style="background:' +
         (TYC[k] || '#cbd5e1') + '"></i><em>' + esc(k) + '</em><b>' + by[k] +
         '</b></span>'; }).join('') + '</div></div>' +
-    '<p class="dbxw"><b>' + esc(top) + '</b> is ' + pc + '% of what your town ' +
-      'reports, and ' + zero + ' of the eight fields have nothing on them at ' +
-      'all. ' + priced.length + ' carry a figure, worth ' + money(worth) +
-      ' between them.</p></section>';
+    '<p class="dbxw">' + (rs.length
+      ? '<b>' + esc(top) + '</b> is ' + pc + '% of what your town reports, ' +
+        'and ' + zero + ' of the eight fields have nothing on them at all. ' +
+        priced.length + ' carry a figure, worth ' + money(worth) +
+        ' between them.'
+      /* Same habit as the other boxes on this dashboard: when a number is
+         0, say why rather than printing 0% of nothing. */
+      : '<b>Nothing here yet.</b> Not one of the ' + rows().length +
+        ' requests has been routed outside the council, so this side of ' +
+        'the chain is empty.') + '</p></section>';
 }
 function dashWeekHTML(){
   var rs = rows();
@@ -21038,6 +21084,9 @@ function pageHTML(){
 
 /* ---------- state ---------- */
 var PICK = 'home', VIEW = 'map', DTAB = 'data', RAILCOL = false;
+/* Which side of the chain the register donut is counting. His call,
+   29 Dec. Not persisted: the dashboard opens on everything. */
+var PIEV = 'all';
 var BCHAIN = 'internal';
 function go(){
   recount();
@@ -21138,6 +21187,8 @@ document.addEventListener('click', function(e){
     if(c && (c.k === 'internal' || c.k === 'external')) BCHAIN = c.k;
     go(); focusPage(); return;
   }
+  var pv = e.target.closest('[data-s6pie]');
+  if(pv){ PIEV = pv.getAttribute('data-s6pie'); go(); return; }
   var bc = e.target.closest('[data-s6bchain]');
   if(bc){ BCHAIN = bc.getAttribute('data-s6bchain'); go(); return; }
   var v = e.target.closest('[data-s6view]');
