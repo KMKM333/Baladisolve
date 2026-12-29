@@ -5256,6 +5256,11 @@ button.cn:hover{border-color:var(--accent)}
   margin-bottom:11px;align-items:start}
 /* The platform's box, measured, not guessed: radius 13 (not 11), padding
    13/14/14 (not 12/13), white on one 1px --line hairline, no shadow. */
+/* The Projects page sets three across on a full-width page. The seat's
+   main column is 252px narrower, so it packs by width instead and lands
+   on three only when there is room for three. */
+.seat6 .s6cards{grid-template-columns:repeat(auto-fill,minmax(285px,1fr))}
+.seat6 .s6miss{margin:0 0 10px;font-size:12px;color:var(--bad)}
 .seat6 .dbx{background:var(--card);border:1px solid var(--line);border-radius:13px;
   padding:13px 14px 14px}
 .seat6 .dbxk{margin:0 0 9px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;
@@ -20305,12 +20310,39 @@ function boardHTML(rs){
       'they are on <b>' + BOARDC[other].n + '</b>.</div>' +
     '<div class="board" style="--bc:' + ch.cols.length + '">' + cols + '</div>';
 }
+/* HIS CALL, 29 Dec: a third way to read a queue, in the same picture-led
+   cards the Projects page uses. It calls v6's own pcardHTML — drawing a
+   second kind of card here is exactly what the one-vocabulary rule is
+   for, and that card already carries the photograph, the place, the type,
+   the status chip, the confirmations and the money, all laid out so every
+   card is the same height.
+
+   The seat's rows and the site's projects are different shapes: a row is
+   {i, t, l, s, v, ...}, a project is {id, loc, goal, raised, ...}. They
+   are joined on the request id, the same join the seat's map already
+   makes (r.i === p.id). A row with no project behind it is skipped rather
+   than drawn empty, and if that ever happens the count says so. */
+function listHTML(rs){
+  var by = {};
+  pool().forEach(function(p){ by[p.id] = p; });
+  var cards = rs.map(function(r){ return by[r.i]; })
+    .filter(Boolean).map(function(p){ return pcardHTML(p); });
+  if(!cards.length)
+    return '<p class="empty-note">Nothing here yet.</p>';
+  return (cards.length < rs.length
+      ? '<p class="s6miss">' + (rs.length - cards.length) + ' of ' +
+        rs.length + ' have no project behind them and are not drawn.</p>'
+      : '') +
+    '<div class="pcards s6cards">' + cards.join('') + '</div>';
+}
 function surfaceHTML(rs, act){
-  return VIEW === 'board' ? boardHTML(rs) : mapPageHTML(rs, act);
+  return VIEW === 'board' ? boardHTML(rs)
+    : VIEW === 'list' ? listHTML(rs)
+    : mapPageHTML(rs, act);
 }
 function viewRowHTML(rs){
   return '<div class="vrow">' +
-    [['map', 'Map'], ['board', 'Board']].map(function(v){
+    [['map', 'Map'], ['board', 'Board'], ['list', 'List']].map(function(v){
       return '<button type="button" class="vt' + (VIEW === v[0] ? ' on' : '') +
         '" data-s6view="' + v[0] + '">' + v[1] + '</button>'; }).join('') +
     (VIEW === 'board' ? '<span class="bswitch">' +
