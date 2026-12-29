@@ -5282,10 +5282,12 @@ button.cn:hover{border-color:var(--accent)}
   margin-bottom:11px;align-items:start}
 /* The platform's box, measured, not guessed: radius 13 (not 11), padding
    13/14/14 (not 12/13), white on one 1px --line hairline, no shadow. */
-/* The Projects page sets three across on a full-width page. The seat's
-   main column is 252px narrower, so it packs by width instead and lands
-   on three only when there is room for three. */
-.seat6 .s6cards{grid-template-columns:repeat(auto-fill,minmax(285px,1fr))}
+/* His call, 29 Dec: the same dimensions the public Projects page uses.
+   There .pcards sits inside .wrap — 1330px less 15px of padding each
+   side, three columns, 16px gaps, so a card is 422.67px wide. The cap
+   comes too: without it a wide window stretches these cards past the
+   ones they are meant to match. */
+.seat6 .s6cards{grid-template-columns:repeat(3,1fr);gap:16px;max-width:1300px}
 .seat6 .s6miss{margin:0 0 10px;font-size:12px;color:var(--bad)}
 .seat6 .dbx{background:var(--card);border:1px solid var(--line);border-radius:13px;
   padding:13px 14px 14px}
@@ -20359,7 +20361,11 @@ function boardHTML(rs){
    are joined on the request id, the same join the seat's map already
    makes (r.i === p.id). A row with no project behind it is skipped rather
    than drawn empty, and if that ever happens the count says so. */
-function listHTML(rs){
+/* NOT listHTML: that name was already taken by the seat's own row list
+   above, and declaring a second one wiped it — one scope, one classic
+   script, last declaration wins. The map page and two capped lists had
+   been drawing cards ever since. */
+function cardsHTML(rs){
   var by = {};
   pool().forEach(function(p){ by[p.id] = p; });
   var cards = rs.map(function(r){ return by[r.i]; })
@@ -20374,7 +20380,7 @@ function listHTML(rs){
 }
 function surfaceHTML(rs, act){
   return VIEW === 'board' ? boardHTML(rs)
-    : VIEW === 'list' ? listHTML(rs)
+    : VIEW === 'list' ? cardsHTML(rs)
     : mapPageHTML(rs, act);
 }
 function viewRowHTML(rs){
@@ -20474,6 +20480,12 @@ function railHTML(){
     '<button type="button" class="ri' + (PICK === 'home' ? ' on' : '') +
       '" data-s6pick="home"><span>Dashboard</span></button>' +
     railLine(ALLP, 'g-all');
+  /* HIS CALL, 29 Dec: two lines break the rail into its three parts —
+     where you are, then the chain itself, then what cuts across it.
+     Drawn after All projects and after Completed, the same .rdiv the
+     foot already uses, so the inset matches. */
+  var BREAK_AFTER = { completed:1 };
+  out += '<div class="rdiv"></div>';
   TREE.forEach(function(g){
     var open = groupOpen(g.k);
     out += '<button type="button" class="rgrpb' + (open ? ' open' : '') +
@@ -20491,6 +20503,7 @@ function railHTML(){
       });
     })(g.kids, 2);
     out += '<div class="rkid' + (open ? ' open' : '') + '">' + inner + '</div>';
+    if(BREAK_AFTER[g.k]) out += '<div class="rdiv"></div>';
   });
   /* HIS CALL, 29 Dec: the five lines v6's rail carries below the queues
      stay. The new tree replaces the queue block above them and nothing
