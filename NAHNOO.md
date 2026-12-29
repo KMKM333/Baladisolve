@@ -98,7 +98,7 @@ takes it on and does the research. Horsh Beirut was Nahnoo's. The Red House was
 4. **Distribution.** 8,258 people already trained to engage their councils.
 
 **How to approach them, when the time comes.** Not as a vendor and not as a
-funder. The honest opening is the gap in their own Take Action page: they can
+funder — and not as the council's supplier (see §7). The honest opening is the gap in their own Take Action page: they can
 win an argument and cannot build the thing. Lead with Tyre — a plan they have
 already written that has no money, no costing and no delivery mechanism behind
 it — and offer the machinery, not advice.
@@ -239,7 +239,54 @@ associations are a sponsor account type we have not modelled.**
 
 ---
 
-## 7. The risks to face before anything public
+## 7. HIS POSITIONING DECISION, 29 December
+
+**We sit between Nahnoo and the council. We strengthen the case rather than
+side with the council.**
+
+That resolves the tension in §4 and it changes what the product is. We are not
+a council tool that campaigners may also use. We are **neutral infrastructure
+that produces facts**, and facts favour whoever is right — which, on the cases
+Nahnoo takes, is usually the campaigner.
+
+### How the platform actually strengthens a case
+
+| What we already have | What it does to a campaign |
+|---|---|
+| **A price** | Turns a demand into a proposal. "Open the park" is a demand a council can ignore. "Open the park, $84,000, here are the milestones and the evidence for each" is a proposal it has to answer. Nahnoo's roadmaps carry no number. |
+| **Money already pledged** | **Kills the standard refusal.** "There is no budget" is the answer every campaign gets. If the money is pledged and held in escrow, that answer dies. This is the single strongest thing we do for a campaigner. |
+| **The backing count** | 400 residents backing a proposal is a fact, not an opinion. |
+| **The chain, in public** | Every request shows its step and who it waits on. That is **Municipalities under the Spotlight built into the product** — their own campaign, as a default. |
+| **The verifier** | An independent check that work was done is equally an independent check that it was not. |
+
+### The design rule this creates
+
+**Neutral mechanics, never neutral-sounding advocacy.** The platform states
+facts — the price, the pledge, the step, the days waiting, the decision —
+and never editorialises. The moment a page says "the council is failing", we
+are a campaign group and the middle ground is gone. The facts do that work on
+their own, and they do it better.
+
+### What it forces
+
+1. **Who pays decides whether the position is real.** If councils pay the
+   bills, the neutrality is a story and will be read as one the first time it
+   is tested. If sponsors, funders and the diaspora pay, we are free to publish
+   what the record says. **This is now the central business-model question.**
+2. **Some councils will refuse to join, and that is the price.** A council that
+   sees "waiting on this council, 94 days" published knows exactly what it is.
+   Decide that this is acceptable before it happens, not during.
+3. **`waitDays` has to become real.** "Days at this step" is currently a hash
+   of the request id, not a measured date. The moment that number is part of
+   the case, a synthetic one is indefensible. Real report dates already exist
+   in `tl.start`.
+4. **We may already have crossed this line.** The council record pages publish
+   figures like *Beirut: 29 requests, 0 certified*. That is an accountability
+   number, already in the product.
+
+---
+
+## 8. The risks to face before anything public
 
 1. **Nahnoo campaigns against councils when it has to.** They stopped a
    municipality's stadium project and published evidence of corruption in a
