@@ -345,6 +345,10 @@ img{max-width:100%;display:block}
 /* Amber, not navy: this is a caution about the figure, not a fact about
    the shape of the work. */
 .t-tplp{background:#fef3c7;color:#92400e}
+/* Out of season. Amber like the template-price tag, because both say the
+   same kind of thing: a fact about the job you should see before you act,
+   not a fault. */
+.t-seas{background:#fff7ed;color:#9a3412;border:1px solid #f3d8ae}
 /* A step with nothing at it is still a step: shown, greyed, not pressable. */
 .chip.zero{opacity:.45;cursor:default}
 .wsq{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line)}
@@ -3796,6 +3800,20 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 /* ---- the Features page ----
    Two columns at most, because each card now holds real rows and a
    three-up grid squeezed them to nothing. A card is a small page. */
+/* A band is a HEADING over cards, never a card itself. Giving it a box of
+   its own would hand a request a second place to live, which is the whole
+   thing the bands were drawn to stop. Same three colours as the drafts. */
+.featb{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:baseline;
+  margin:22px 0 11px;padding-left:10px;border-left:4px solid var(--line)}
+.featb:first-child{margin-top:0}
+.featb b{font-size:16px;font-weight:800;letter-spacing:-.025em}
+.featb em{font-style:normal;font-family:var(--mono);font-size:11px;
+  color:var(--faint);white-space:nowrap}
+.featb span{font-size:13px;color:var(--dim);min-width:0}
+.bb-reply{border-left-color:#DC2626} .bb-reply b{color:#9f1f1f}
+.bb-small{border-left-color:#16A34A} .bb-small b{color:#116b33}
+.bb-big{border-left-color:#0369A1}   .bb-big b{color:#07517e}
+.bb-tool{border-left-color:#94A3B8}  .bb-tool b{color:var(--dim)}
 .featg{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px}
 .featc{border:1px solid var(--line);border-radius:14px;background:var(--card);
   padding:16px 17px 17px;display:flex;flex-direction:column;min-width:0}
@@ -9639,6 +9657,20 @@ var DASH = {
           'and serves a notice. No template, no price, no expert, no pledge \u2014 and no ' +
           'reason for any of those. Matched by hand, after reading each report.',
         act:'Serve a notice', list:enforceList },
+      { k:'hired', n:'A contractor', note:'Work somebody outside the council is ' +
+          'doing \u2014 a firm you appointed, or whoever won the bidding. You can chase ' +
+          'it and that is all; the step belongs to them until they submit it. A job ' +
+          'your own crew shares with a contractor is here too, because an outsider ' +
+          'is still somebody you are waiting on.',
+        act:'Chase it', list:function(){ return oldestFirst(pool().filter(
+          function(p){ var r = routeOf(p);
+            return (r === 'named' || r === 'bids' || r === 'both') &&
+              stageOf(p) === 'fix'; })); } },
+      { k:'signed', n:'Signed off', note:'Closed. An officer ticked it, and on work ' +
+          'over the invoice limit a verifier went to the site as well. The photographs ' +
+          'and the residents who reported it sit on the record as the quality score, ' +
+          'whatever it came to.',
+        act:'Open the file', list:function(){ return oldestFirst(byStatus('complete')); } },
       { k:'crew', n:'Your own crew', note:'Work you chose to do yourselves rather than ' +
           'open to bids or give to a named contractor. Nobody bids, no expert is awarded ' +
           'and there is nothing for a sponsor to fund \u2014 the step is yours from the price ' +
@@ -10258,6 +10290,18 @@ function rowThumbHTML(p, href){
   return '<a class="qthumb none" href="' + esc(h) + '" tabindex="-1" aria-hidden="true">' +
     esc(String(tyLabel(p) || '?').charAt(0)) + '</a>';
 }
+/* His spec, 29 Dec: in season reads normally, out of season carries a
+   warning and its dates. Only on a request whose template has a window at
+   all — the rest are not late for anything. Amber, not red: a shut
+   window is a fact about the calendar, not a failure. */
+function seasonTagHTML(p){
+  var sn = seasonOf(p);
+  if(!sn || sn.open) return '';
+  var when = sn.opens ? sn.opens + ' to ' + sn.closes : 'by ' + sn.closes;
+  return ' <span class="tag t-seas" title="' + esc(sn.label || '') + '">' +
+    '⚠ ' + (sn.state === 'missed' ? 'window closed' : 'out of season') +
+    ' · ' + esc(when) + '</span>';
+}
 function dashRow(p, act, ck, extra){
   var i = stageIdx(stageOf(p)), cls = waitCls(p);
   return '<div class="qrow' + (ck ? ' sel' : '') + '" id="qr-' + p.id + '">' +
@@ -10280,7 +10324,7 @@ function dashRow(p, act, ck, extra){
     /* On the row, not only on the file. The council decides from the
        list, so the caution about where the figure came from has to be
        where the deciding happens. */
-    cstatTagHTML(p) + fundTagHTML(p) + tplPriceTagHTML(p) +
+    cstatTagHTML(p) + fundTagHTML(p) + tplPriceTagHTML(p) + seasonTagHTML(p) +
     '<span class="qwait' + cls + '">' + esc(waitLabel(p)) + ' · with ' +
     /* Price is the council's step until they put a figure up; from then it
        is the verifier's to sign, so the row has to say so. */
@@ -11716,9 +11760,15 @@ var WSGROUPS = {
     { h:'Municipality projects', lbl:1, div:1 },
     { h:'Certify', s:'approve', one:1, notot:['offchain'],
       t:['approve', 'scope', 'price', 'offchain'] },
-    { h:'Fix', s:'fix', one:1, own:'own crew unless outsourced',
-      t:['cert', 'crew'] },
-    { h:'Completed', s:'verify', one:1, t:['resolve'] },
+    /* Fix is Internal, External or both, and the ROUTE says which, not the
+       step. "own crew unless outsourced" was a caption doing the job a
+       queue should do, so the contractor work has its own tab now. */
+    { h:'Fix', s:'fix', one:1, own:'your crew, or a contractor',
+      t:['cert', 'crew', 'hired'] },
+    /* Was s:'verify', a stage key nothing reaches since "fixed" started
+       landing on Completed. Sign-off is not a step \u2014 it is this step's
+       checklist \u2014 so the two states are two tabs, not two lines. */
+    { h:'Completed', s:'done', one:1, t:['resolve', 'signed'] },
     { h:'External support', lbl:1, div:1 },
     { h:'Expert projects',       one:1, t:['bids'] },
     { h:'Projects being funded', one:1, t:['funding'] },
@@ -12507,7 +12557,7 @@ function featureCards(rk, d){
   var ag = [], sg = [];
   if(rk === 'municipality'){ ag = agreedBundles(); sg = suggestedBundles(); }
   else { ag = agreedBundles(); }
-  return [
+  var out = [
     /* First, because it is the only card that finishes work rather than
        organising it. */
     (rk === 'municipality' ? { k:'onepress', n:'One press away', list:onepress,
@@ -12526,12 +12576,21 @@ function featureCards(rk, d){
       ag:ag, sg:sg, tab:'wbundle',
       empty:'No job here is close enough to another to share a trip.' },
     { k:'season', n:'In season', list:season, tab:'wseason',
-      v:season.length, u:'still open',
+      /* THE HEADLINE IS WHAT IS OPEN TODAY and is allowed to read 0 \u2014 it
+         answers "what can I start?". THE LIST is every job that has a
+         window, open ones first, each row saying whether it is in or out
+         and when. Listing only the open ones hid fifty missed windows to
+         avoid showing a zero, which is the worse lie. */
+      list:all.filter(function(p){ return !!seasonOf(p); }).sort(function(a, b){
+        var ao = (seasonOf(a) || {}).open ? 0 : 1, bo = (seasonOf(b) || {}).open ? 0 : 1;
+        return ao - bo; }),
+      v:season.length, u:'open right now',
       s:num(all.filter(function(p){ return !!seasonOf(p); }).length) +
         ' carry a window at all',
       w:'Work the template says cannot be done in winter rain. Miss the ' +
-        'window and it waits a year \u2014 the calendar decides this, not you.',
-      empty:'Nothing is inside its window right now. Nothing is at risk today.' },
+        'window and it waits a year \u2014 the calendar decides this, not you. ' +
+        'The number is what is open today; the list is every job with a window.',
+      empty:'No template here carries a calendar window.' },
     { k:'staged', n:'Built in phases', list:staged, tab:'wstaged',
       v:staged.length, u:'staged',
       s:num(staged.filter(needsVerifier).length) + ' of them over the invoice ' +
@@ -12584,6 +12643,57 @@ function featureCards(rk, d){
         'the job. Asking for one is usually faster than sending a crew to look.',
       empty:'Every request here has a photograph behind it.' }
   ].filter(Boolean);
+  return bandCards(out);
+}
+
+/* ---------- HIS THREE BANDS, on this page too -------------------------
+   Same model as the council seat, so the two cannot drift: six places, one
+   home each, grouped into three bands he named, and three tools counted
+   over the same rows and not part of the sum.
+
+   The places are tested IN THIS ORDER and the first match wins. That is
+   what turns eleven overlapping cards into a register that adds up: before
+   it, one job could appear on five cards and the page had to end with a
+   paragraph apologising that the numbers were not meant to add up.
+
+   Dropped here as they were on the seat: "No figure at all" (he said it
+   means little to him) and "Needs a study first", which sits wholly
+   inside Off the chain. */
+var PLACE_ORDER = ['offchain', 'ceiling', 'staged', 'nophoto', 'forecast', 'onepress'];
+var TOOL_ORDER  = ['bundle', 'season', 'urgent'];
+var BAND_OF = {
+  offchain:'reply', nophoto:'reply',
+  forecast:'small', onepress:'small',
+  ceiling:'big',    staged:'big'
+};
+var BANDS = [
+  { k:'reply', n:'Needs a reply',
+    w:'Your next move is a message, not a step on the job. One gets an ' +
+      'answer and closes; the other gets a request and comes back.' },
+  { k:'small', n:'Small jobs',
+    w:'One-pass work under the invoice limit, none of it close to ' +
+      'crossing. The council just buys it.' },
+  { k:'big',   n:'Quotes or phases',
+    w:'Pressing approve does not finish it: quotations, a tender, or a ' +
+      'release schedule.' }
+];
+function bandCards(cards){
+  var by = {};
+  cards.forEach(function(c){ if(c) by[c.k] = c; });
+  var claimed = {}, kept = [];
+  PLACE_ORDER.forEach(function(k){
+    var c = by[k];
+    if(!c) return;
+    c.list = (c.list || []).filter(function(p){
+      if(claimed[p.id]) return false;
+      claimed[p.id] = 1; return true;
+    });
+    c.v = c.list.length;
+    c.band = BAND_OF[k];
+    kept.push(c);
+  });
+  TOOL_ORDER.forEach(function(k){ if(by[k]){ by[k].tool = 1; kept.push(by[k]); } });
+  return kept;
 }
 /* The verb on a row, per feature. A forecast is asking for a real
    figure; a siding is asking for an answer, not a job; everything else
@@ -12598,9 +12708,8 @@ function featAct(c, rk){
        : c.k === 'ceiling'  ? 'Start the procurement'
        : ACTION(rk) || 'Open it';
 }
-function featuresPageHTML(rk, d){
-  var cards = featureCards(rk, d), total = dboardList(d).length;
-  return '<div class="featg">' + cards.map(function(c){
+/* One card, unchanged in look. Only where it sits has changed. */
+function featCardHTML(c, rk){
     var act = featAct(c, rk), body, more = '';
     if(c.kind === 'bundles'){
       var gs = c.sg.map(function(b){ return bundleMiniRow(b, true); })
@@ -12629,11 +12738,40 @@ function featuresPageHTML(rk, d){
         ? '<div class="featl">' + body + '</div>' +
           (more ? '<p class="featmore">' + num(more) + ' more not shown here.</p>' : '')
         : '<p class="feate">' + esc(c.empty) + '</p>') +
-    '</section>'; }).join('') + '</div>' +
-    '<p class="sub" style="margin:18px 0 0;max-width:74ch">Counted over your own ' +
-      'register of ' + num(total) + '. A request can carry several of these at once ' +
-      '\u2014 a job in season can also be one press away \u2014 so they are not ' +
-      'meant to add up.</p>';
+    '</section>';
+}
+function featuresPageHTML(rk, d){
+  var cards = featureCards(rk, d), total = dboardList(d).length;
+  function of(f){ return cards.filter(f); }
+  var placed = 0;
+  var bands = BANDS.map(function(b){
+    var mine = of(function(c){ return c.band === b.k; });
+    var n = mine.reduce(function(t, c){ return t + c.v; }, 0);
+    placed += n;
+    return '<div class="featb bb-' + b.k + '">' +
+        '<b>' + esc(b.n) + '</b><em>' + num(n) + '</em>' +
+        '<span>' + esc(b.w) + '</span></div>' +
+      '<div class="featg">' +
+        mine.map(function(c){ return featCardHTML(c, rk); }).join('') + '</div>';
+  }).join('');
+  var tools = of(function(c){ return c.tool; });
+  var rest = total - placed;
+  return bands +
+    '<div class="featb bb-tool"><b>Tools</b><em>' + tools.length + '</em>' +
+      '<span>Ways of working a pile. Not places a request stands \u2014 they ' +
+      'cut across every band above, so they are counted over the same rows ' +
+      'and are not part of the sum.</span></div>' +
+    '<div class="featg">' +
+      tools.map(function(c){ return featCardHTML(c, rk); }).join('') + '</div>' +
+    '<p class="sub" style="margin:18px 0 0;max-width:74ch">' +
+      '<b>These add up.</b> Every request on your register of ' + num(total) +
+      ' has <b>one</b> place, so the three bands come to ' + num(placed) + '.' +
+      (rest > 0
+        ? ' The other ' + num(rest) + ' are past you \u2014 at Fix, with a funder, ' +
+          'or finished \u2014 so no press here moves them.'
+        : '') +
+      ' This page used to end by saying the numbers were not meant to add ' +
+      'up, because one job could appear on five cards at once.</p>';
 }
 /* ---- the whole chain, on every account page ----
    Eight stages, the seat's own lit, a count on each read from the same
