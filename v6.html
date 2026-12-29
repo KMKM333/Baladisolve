@@ -6243,7 +6243,7 @@ function chainFor(p){
 }
 function chainIsExt(p){ return isExternal(p); }
 function extIconsHTML(p){
-  if(onSiding(p)) return '';
+  if(noProjectNeeded(p)) return '';
   var out = '';
   if(byExpert(p)) out += '<span class="exti xp" data-tip="Outside contractor \u2014 somebody outside the ' +
     'council does the work, so the chain adds a Bid step" aria-label="Outside contractor">' +
@@ -7177,14 +7177,14 @@ function needsVerifier(p){
    range topping $17,700 would need a verifier if the council's own figure
    landed high, and a flat "not required" hides that. */
 function verifierMaybe(p){
-  if(needsVerifier(p) || onSiding(p)) return false;
+  if(needsVerifier(p) || noProjectNeeded(p)) return false;
   var pr = projPrice(p);
   return !!(pr && pr.est && pr.est.high >= COMPLEX_USD);
 }
 /* One sentence per case, so the card never says "not appointed yet" when the
    real reason is something else. */
 function verifierWhy(p){
-  if(onSiding(p)) return 'not required \u2014 off the chain, there is no invoice';
+  if(noProjectNeeded(p)) return 'not required \u2014 nothing is built, so there is no invoice';
   var pr = projPrice(p);
   if(needsVerifier(p)) return p.real
     /* Every verifier in this build is invented, so a request carrying real
@@ -7918,7 +7918,7 @@ window.addEventListener('hashchange', route);
 function statusTag(p){
   var k = mstepOf(p);
   var n = { certify:'Certify', bid:'Bid', fund:'Fund', fix:'Fix', done:'Completed',
-            off:'Off the chain' }[k] || k;
+            off:'No project needed' }[k] || k;
   var tip = { certify:'The council is deciding whether this is real, what the job is, ' +
       'and what it costs', bid:'Out to outside contractors, who put in their price',
     fund:'Priced and published \u2014 waiting on a sponsor to cover it',
@@ -9616,10 +9616,14 @@ function chainCols(){
    the water board is something a council already does by telephone, and the
    app has no part in it. Those land in No template fits. */
 function stageCols(){ return chainCols(); }
+/* The two chips ARE the two templates in No project needed, so each one
+   asks which template the request carries. onNoTplSiding is dead: every
+   request has a template now. */
 var SIDING_DEFS = [
-  { k:'notpl',   n:'No template fits', of:function(p){ return onNoTplSiding(p); },
-    hint:'outside the eight kinds of work \u2014 real, but nothing here can price it' },
-  { k:'enforce', n:'Council action',   of:function(p){ return noProjectNeeded(p); },
+  { k:'notpl',   n:'Not the council\u2019s to fix',
+    of:function(p){ return noProjectNeeded(p) && !isNotice(p); },
+    hint:'real, and a body outside the council owns it \u2014 nothing here can price it' },
+  { k:'enforce', n:'Notices', of:isNotice,
     hint:'answered by a notice, not by a job \u2014 nothing to price or fund' }
 ];
 function sidingBoxHTML(list){
@@ -9627,7 +9631,7 @@ function sidingBoxHTML(list){
     return { sd:sd, items:list.filter(sd.of) }; }).filter(function(x){ return x.items.length; });
   if(!any.length) return '';
   var tot = any.reduce(function(a, x){ return a + x.items.length; }, 0);
-  return '<div class="sidebox"><div class="sbhd"><b>Off the chain</b>' +
+  return '<div class="sidebox"><div class="sbhd"><b>No project needed</b>' +
     '<span>' + num(tot) + ' requests that never reach a step \u2014 here rather than ' +
     'at the end of the board, where they looked like one.</span></div>' +
     '<div class="sbcols">' + any.map(function(x){
@@ -9644,13 +9648,19 @@ function onNoTplSiding(p){
   return noTemplate(p) && !noProjectNeeded(p) &&
     p.certSt !== 'certified' && p.st === 'proposed';
 }
-/* Every siding, in one test. Three lists leave the chain and each of the
-   three had to be subtracted by hand from Approve and Scope; a fourth
-   would have been forgotten, and the fourth is how a request lands in two
-   queues at once. */
-function onSiding(p){
-  return onNoTplSiding(p) || noProjectNeeded(p);
-}
+/* HIS LOGIC CHANGE, 29 Dec: NOTHING leaves the chain any more. A request
+   the council answers rather than builds carries a template that says so
+   and sits at Approve with the rest, so every count on every page
+   includes it — which is what "they run like any other job" means.
+
+   Kept and kept false rather than deleted: thirty-odd call sites read it,
+   all of them in the form !onSiding(p) inside a filter, and a stub makes
+   every one of them correct at a stroke. The handful that carried real
+   meaning — no invoice, no verifier, no photograph expected, no
+   outside-work icons, the request page's own step line — were moved
+   onto noProjectNeeded() above before this went false, so they still say
+   what they said. Ask noProjectNeeded(p), never this. */
+function onSiding(p){ return false; }
 /* Kept, and kept false. Nothing classifies a request as Referred any
    more — the council does that itself, off the app — but the name is read
    in a dozen places and a stub is cheaper and safer than chasing every
@@ -9812,14 +9822,13 @@ var DASH = {
         foot:function(){ return extNational(EXT_FUND)
           ? 'Your council is paying for everything itself. Showing every job ' +
             'in Lebanon that is raising money, so the page is not blank.' : ''; } },
-      /* Not a stage of the workflow \u2014 a siding off it. These cannot be
-         priced, bid for or funded, and saying so is more use to a council
-         than leaving them in a queue that implies they can be. */
-      { k:'notpl', n:'No template fits', note:'Real complaints that fall outside the eight ' +
-          'kinds of work the network covers, so no template prices them and no expert type ' +
-          'owns them. Answer them directly, or hand them to the authority that does own ' +
-          'them \u2014 either way the resident sees where it went. Leaving them in Approve ' +
-          'would imply they are about to be funded, and they are not.',
+      /* Was "No template fits", which stopped being true the moment these
+         got a template of their own. It carries that template's name now. */
+      { k:'notpl', n:'Not the council\u2019s to fix', note:'Real, and somebody else owns ' +
+          'it \u2014 a telephone exchange, a mobile network, a utility, a ministry\u2019s ' +
+          'road. The council cannot build it and cannot order anyone else to. Answer the ' +
+          'resident, name the body that does own it, and the directory under Account has ' +
+          'the number. Leaving them in Approve would imply they are about to be funded.',
         act:'Reassign or answer', list:noTemplateList },
       /* The Refer queue stood here. Passing a complaint to the water
          board or the health ministry is a telephone call a council
@@ -9832,25 +9841,26 @@ var DASH = {
          The two ways a request leaves the chain at Certify, as one
          answer beside Approve, Scope and Price. They were rail lines of
          their own; they are the same verdict — not a job we price. */
-      { k:'offchain', n:'Off the chain', note:'Two ways of saying the same ' +
-          'thing: this is not work the council prices and builds. Either no ' +
-          'template fits it, or the answer is a notice rather than a job. Each ' +
-          'row says which. Some of these belong to another authority ' +
-          'altogether \u2014 the water board, the health ministry \u2014 and the ' +
-          'council refers those itself; the directory under Account has the ' +
-          'numbers.',
-        act:'Open file', list:function(){ return oldestFirst(pool().filter(onSiding)); } },
+      { k:'noproject', n:'No project needed', note:'Both templates in that group ' +
+          'together: a notice to whoever is responsible, and the ones another ' +
+          'body owns. What they share is that the council answers them rather ' +
+          'than building anything, so they are never priced, bid for or funded. ' +
+          'Each row says which of the two it is. The directory under Account has ' +
+          'the numbers for the second kind.',
+        act:'Open file',
+        list:function(){ return oldestFirst(pool().filter(noProjectNeeded)); } },
       { k:'resolve', n:'Approve the finished work', note:'Submitted as finished and ' +
           'waiting on you. Your approval is what closes it and releases the money. The ' +
           'photographs and the residents who reported it are the quality score on the ' +
           'record, not a gate. On work over the invoice limit a verifier goes to the site as well, ' +
           'and that one does hold the money.',
         act:'Sign it off', list:function(){ return oldestFirst(byStatus('fixed')); } },
-      { k:'enforce', n:'Council action', note:'Answered by telling somebody to stop, ' +
+      { k:'enforce', n:'Notices', note:'Answered by telling somebody to stop, ' +
           'not by building anything: a restaurant seating people across a road, cars left ' +
           'for a year, music at midnight, quad bikes rented to children. An officer visits ' +
           'and serves a notice. No template, no price, no expert, no pledge \u2014 and no ' +
-          'reason for any of those. Matched by hand, after reading each report.',
+          'reason for any of those. They carry the Notices template, which is ' +
+          'what says so \u2014 it is not a list of ids typed into the page any more.',
         act:'Serve a notice', list:enforceList },
       { k:'hired', n:'A contractor', note:'Work somebody outside the council is ' +
           'doing \u2014 a firm you appointed, or whoever won the bidding. You can chase ' +
@@ -10580,8 +10590,13 @@ function mostConfirmed(list){
    the council, so they get a queue of their own instead of sitting in
    Approve pretending they are about to be funded. */
 function noTemplate(p){ return !tmetaForProject(p); }
-function noTemplateList(){ return oldestFirst(pool().filter(onNoTplSiding)); }
-function enforceList(){ return mostConfirmed(pool().filter(noProjectNeeded)); }
+/* One vocabulary: these two queues ARE the two templates in the No project
+   needed group, so each one simply asks which template a request carries.
+   onNoTplSiding is dead — every request has a template now. */
+function noTemplateList(){
+  return oldestFirst(pool().filter(function(p){
+    return noProjectNeeded(p) && !isNotice(p); })); }
+function enforceList(){ return mostConfirmed(pool().filter(isNotice)); }
 /* Kept and empty: nothing is classified Referred any more. referOf()
    still answers who owns a problem, which the directory page uses. */
 function referList(){ return []; }
@@ -11658,7 +11673,7 @@ var CHAIN_STEP = {
    the same chain the card and the board read. Sidings keep their queue key,
    because the "Off the chain" row below sorts them by which siding. */
 function smapChain(p, seats){
-  if(onSiding(p)) return CHAIN_STEP[seats.of[p.id]] || 'off';
+  if(noProjectNeeded(p)) return CHAIN_STEP[seats.of[p.id]] || 'off';
   return chainFor(p).step.k;
 }
 var SMAPF_ROWS = [
@@ -11672,7 +11687,7 @@ var SMAPF_ROWS = [
      chips sit at zero on a council that does everything itself, so the whole
      row hides and a Beirut desk never sees a question it cannot answer. */
   { k:'who', lab:'Who is involved', needsTwo:true, of:function(p){
-      if(onSiding(p)) return 'none';
+      if(noProjectNeeded(p)) return 'none';
       return byExpert(p) ? (bySponsor(p) ? 'both' : 'xp')
         : bySponsor(p) ? 'fn' : 'own'; },
     opts:function(){ return [
@@ -11691,7 +11706,7 @@ var SMAPF_ROWS = [
     opts:function(){ return SMAP_Q.filter(function(q){
         return CHAIN_STEP[q.k] === 'certify'; })
       .map(function(q){ return [q.k, q.n, q.c]; }); } },
-  { k:'off', lab:'Off the chain', of:function(p, seats){
+  { k:'off', lab:'No project needed', of:function(p, seats){
       var q = seats.of[p.id];
       return CHAIN_STEP[q] === 'off' ? q : 'none'; },
     opts:function(){ return SMAP_Q.filter(function(q){
@@ -11953,8 +11968,8 @@ var WSGROUPS = {
      Fix: the first thing the crew picks up, not a record at the end. */
   municipality:[
     { h:'Municipality projects', lbl:1, div:1 },
-    { h:'Certify', s:'approve', one:1, notot:['offchain'],
-      t:['approve', 'scope', 'price', 'offchain'] },
+    { h:'Certify', s:'approve', one:1, notot:['noproject'],
+      t:['approve', 'scope', 'price', 'noproject'] },
     /* Fix is Internal, External or both, and the ROUTE says which, not the
        step. "own crew unless outsourced" was a caption doing the job a
        queue should do, so the contractor work has its own tab now. */
@@ -12714,7 +12729,9 @@ function seatRows(d){
       sg: signDone(p) ? 1 : 0,
       mv: needsVerifier(p) ? 1 : 0,
       mb: verifierMaybe(p) ? 1 : 0,
-      ph: (onSiding(p) || imgOf(p, 260)) ? 1 : 0,
+      /* A notice needs no photograph of the work, because there is no
+         work \u2014 so it must not land in "No photograph yet". */
+      ph: (noProjectNeeded(p) || imgOf(p, 260)) ? 1 : 0,
       b:  b ? b.key : '',
       sq: sn ? 1 : 0,
       so: (sn && sn.open) ? 1 : 0,
@@ -12743,7 +12760,9 @@ function featureCards(rk, d){
   var season = pick(function(p){ var sn = seasonOf(p); return !!(sn && sn.open); });
   var fcast  = pick(function(p){ var pr = projPrice(p);
     return !!pr && pr.kind === 'forecast'; });
-  var off    = pick(onSiding);
+  /* onSiding is a stub returning false now, so this picked nobody and the
+     card read 0. The template answers it. */
+  var off    = pick(noProjectNeeded);
   /* Five more slices, all off the record and all actionable. His ask,
      27 Dec 2026: "add more types of projects etc that would be useful."
      Each had to pass the same test the first six did \u2014 it names
@@ -12754,7 +12773,7 @@ function featureCards(rk, d){
     return !onSiding(p) && !(pr && pr.v); });
   var ceiling  = pick(function(p){ return !onSiding(p) && needsVerifier(p); });
   var urgent   = pick(function(p){ return !onSiding(p) && /critical|high/i.test(p.urg || ''); });
-  var nophoto  = pick(function(p){ return !onSiding(p) && !imgOf(p, 260); });
+  var nophoto  = pick(function(p){ return !noProjectNeeded(p) && !imgOf(p, 260); });
   var ag = [], sg = [];
   if(rk === 'municipality'){ ag = agreedBundles(); sg = suggestedBundles(); }
   else { ag = agreedBundles(); }
@@ -12811,12 +12830,13 @@ function featureCards(rk, d){
       w:'A bracket so the queue can be ordered and planned. It is not a ' +
         'price, and setting the real one is a step you can take now.',
       empty:'Every request here carries a real figure.' },
-    { k:'offchain', n:'Off the chain', list:off, tab:'offchain',
+    { k:'noproject', n:'No project needed', list:off, tab:'noproject',
       v:off.length, u:'never get priced',
-      s:num(all.filter(onNoTplSiding).length) + ' no template \u00b7 ' +
-        num(all.filter(noProjectNeeded).length) + ' answered by a notice',
+      s:num(all.filter(isNotice).length) + ' a notice \u00b7 ' +
+        num(off.length - all.filter(isNotice).length) + ' somebody else\u2019s',
       w:'Real complaints that are not work the council prices and builds. ' +
-        'Each one still needs an answer, just not a job.',
+        'Their template says so: a notice to whoever is responsible, or a ' +
+        'body outside the council that owns the problem.',
       empty:'Every request here is work you can price and build.' },
     { k:'noprice', n:'No figure at all', list:noprice, tab:null,
       v:noprice.length, u:'carry no price',
@@ -12860,10 +12880,10 @@ function featureCards(rk, d){
    Dropped here as they were on the seat: "No figure at all" (he said it
    means little to him) and "Needs a study first", which sits wholly
    inside Off the chain. */
-var PLACE_ORDER = ['offchain', 'ceiling', 'staged', 'nophoto', 'forecast', 'onepress'];
+var PLACE_ORDER = ['noproject', 'ceiling', 'staged', 'nophoto', 'forecast', 'onepress'];
 var TOOL_ORDER  = ['bundle', 'season', 'urgent'];
 var BAND_OF = {
-  offchain:'reply', nophoto:'reply',
+  noproject:'reply', nophoto:'reply',
   forecast:'small', onepress:'small',
   ceiling:'big',    staged:'big'
 };
@@ -12904,7 +12924,7 @@ function featAct(c, rk){
        : c.k === 'forecast' ? 'Set the real price'
        : c.k === 'noprice'  ? 'Put a figure on it'
        : c.k === 'study'    ? 'Commission the study'
-       : c.k === 'offchain' ? 'Answer it'
+       : c.k === 'noproject' ? 'Answer it'
        : c.k === 'nophoto'  ? 'Ask for a photograph'
        : c.k === 'ceiling'  ? 'Start the procurement'
        : ACTION(rk) || 'Open it';
@@ -13052,7 +13072,7 @@ function dashCertifyHTML(rk, d){
       'what exactly gets done, and what it costs. A request is certified ' +
       'only when all three are answered.</span>' +
       '<button type="button" class="more" data-dtab="' + rk +
-        '|offchain">Off the chain \u2192</button>' +
+        '|noproject">No project needed \u2192</button>' +
     '</div>' +
     '<p class="qdecl">' + num(tot) + ' waiting across the three</p>' +
     '<div class="dcars">' + cars + '</div>';
@@ -15160,7 +15180,7 @@ function muniOptions(){
 }
 var SIZEN = { small:'Small', medium:'Medium', large:'Large' };
 var STN = { certify:'Certify', bid:'Bid', fund:'Fund', fix:'Fix', done:'Completed',
-            off:'Off the chain' };
+            off:'No project needed' };
 function sel(id, label, opts, cur){
   return '<select id="' + id + '"><option value="all">' + esc(label) + '</option>' +
     opts.map(function(o){
@@ -16027,13 +16047,14 @@ function fitShot(){
 window.addEventListener('resize', function(){ if(document.querySelector('.pshot')) fitShot(); });
 function photoBlockHTML(p){
   var pc = chainFor(p);
-  var line = onSiding(p)
-    ? 'This one is off the chain \u2014 no contractor and no price. See below for why.'
+  var line = noProjectNeeded(p)
+    ? 'No project is needed on this one \u2014 no contractor and no price. ' +
+      'See below for why.'
     : (STEPPLAIN[pc.step.k] || pc.step.hint);
   return '<div class="pshot">' +
     '<div class="dphoto">' + (galleryHTML(p) || thumbHTML(p, 1200, true)) + '</div>' +
     '<div class="pshotb"><div class="psb-l"><span class="psk">Current step</span>' +
-      '<b>' + esc(onSiding(p) ? 'Off the chain' : pc.step.n) + '</b>' +
+      '<b>' + esc(noProjectNeeded(p) ? 'No project needed' : pc.step.n) + '</b>' +
       '<span class="psl">' + esc(line) + '</span></div>' +
       /* Severity and certification sit on the picture rather than as a third
          line under the title. */
@@ -17888,12 +17909,12 @@ var MSTAT = [
   ['fund',   'Fund',     '#0891b2'],
   ['fix',    'Fix',      '#0369A1'],
   ['done',   'Completed','#16a34a'],
-  ['off',    'Off the chain', '#8b95a3']
+  ['off',    'No project needed', '#8b95a3']
 ];
 /* A pin's colour is the step it is at, read from the one chain function, so
    the map, the board, the cards and the seats all colour the same request
    the same way. */
-function mstepOf(p){ return onSiding(p) ? 'off' : chainFor(p).step.k; }
+function mstepOf(p){ return noProjectNeeded(p) ? 'off' : chainFor(p).step.k; }
 function statColour(st){
   for(var i=0;i<MSTAT.length;i++) if(MSTAT[i][0] === st) return MSTAT[i][2];
   return '#0369A1';
@@ -20275,7 +20296,7 @@ function listHTML(rs, act, cap, empty){
 var MAPC = { internal:'#0369A1', external:'#7C61D2', completed:'#16A34A',
   off:'#64748B' };
 var MAPN = { internal:'Internal', external:'External', completed:'Completed',
-  off:'Off the chain' };
+  off:'No project needed' };
 var BCOL = ['#0F766E', '#D97706', '#7C61D2', '#DC2626', '#0369A1', '#16A34A',
   '#DB2777', '#65A30D'];
 function mapPageHTML(rs, act){
@@ -20393,7 +20414,7 @@ var COLDEF = {
   approve:{ n:'Approve', g:'internal' }, scope:{ n:'Scope', g:'internal' },
   price:{ n:'Price', g:'internal' }, certified:{ n:'Certified', g:'internal' },
   done:{ n:'Completed', g:'completed' },
-  off:{ n:'Off the chain', g:'off', k:'off' },
+  off:{ n:'No project needed', g:'off', k:'off' },
   bid:{ n:'Bid', g:'external' }, fund:{ n:'Fund', g:'external' },
   fix:{ n:'Fix', g:'external' }, verify:{ n:'Verify', g:'external', over:1 }
 };
