@@ -4937,6 +4937,15 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .ri.on .wth{color:var(--accent)}
 .seat6 .ri.l2{padding-left:26px}
 .seat6 .ri.l3{padding-left:40px}
+/* The caret is pulled into the row's left padding and the text keeps its
+   place, so a row with children and one without still line up. */
+.seat6 .ri .rcar{width:13px;height:13px;flex:none;margin-left:-15px;
+  display:flex;align-items:center;justify-content:center;border-radius:3px;
+  color:var(--faint);cursor:pointer}
+.seat6 .ri .rcar:hover{background:var(--line);color:var(--ink)}
+.seat6 .ri .rcar .car{width:8px;height:8px;flex:none;transition:transform .15s}
+.seat6 .ri .rcar.open .car{transform:rotate(90deg)}
+.seat6 .ri.on .rcar{color:var(--accent)}
 .seat6 .ri.l4{padding-left:54px;font-size:11.5px;color:var(--dim);font-weight:400}
 .seat6 .ri.l4::before{content:'';width:8px;height:1px;background:var(--line);
   margin-left:-14px;margin-right:6px;flex:none}
@@ -20304,10 +20313,33 @@ function colRows2(ch, rs){
 }
 
 /* ---------- the rail ---------- */
+/* HIS CALL, 29 Dec: a node's children do not show by themselves. Each
+   node that has any carries its own caret, and starts shut. It opens
+   when you press the caret, and it opens by itself only when the page
+   you are on is INSIDE it — otherwise selecting One press would hide
+   the line you just selected. The caret is a span, not a button, because
+   a button inside a button is not valid markup; the click handler reads
+   which of the two you hit. */
+var KOPEN = {};
+function nodeOpen(n){
+  if(!n.kids || !n.kids.length) return false;
+  if(KOPEN[n.k] != null) return KOPEN[n.k];
+  var c = NODES[PICK];
+  while(c){ if(c === n) return PICK !== n.k; c = c.up; }
+  return false;
+}
 function railLine(n, cls){
+  var kids = !!(n.kids && n.kids.length), open = nodeOpen(n);
   return '<button type="button" class="ri ' + (cls || '') + ' g-' +
     (n.over ? 'tools' : (n.g || 'all')) + (n.over ? ' olp' : '') +
-    (PICK === n.k ? ' on' : '') + '" data-s6pick="' + n.k + '">' +
+    (kids ? ' haskids' : '') + (PICK === n.k ? ' on' : '') +
+    '" data-s6pick="' + n.k + '">' +
+    (kids
+      ? '<span class="rcar' + (open ? ' open' : '') + '" data-s6kfold="' + n.k +
+          '" role="button" tabindex="-1" aria-label="' +
+          (open ? 'Hide' : 'Show') + ' what is under ' + esc(n.n) + '">' +
+          caret() + '</span>'
+      : '') +
     '<span>' + esc(n.n) + '</span>' +
     (n.wth && n.lvl === 2 ? '<span class="wth">' + esc(n.wth) + '</span>' : '') +
     '<span class="n' + (n.v ? '' : ' z') + '">' + n.v + '</span></button>';
@@ -20355,7 +20387,7 @@ function railHTML(){
     (function walk(ns, lvl){
       (ns || []).forEach(function(s){
         inner += railLine(s, 'l' + lvl);
-        walk(s.kids, lvl + 1);
+        if(nodeOpen(s)) walk(s.kids, lvl + 1);
       });
     })(g.kids, 2);
     out += '<div class="rkid' + (open ? ' open' : '') + '">' + inner + '</div>';
@@ -20915,6 +20947,14 @@ document.addEventListener('click', function(e){
   var dt = e.target.closest('[data-s6dtab]');
   if(dt){ DTAB = dt.getAttribute('data-s6dtab'); PICK = 'home'; go();
     focusPage(); return; }
+  /* Before the pick test, because the caret lives INSIDE the pick button:
+     closest() would otherwise find the button and navigate away. */
+  var kf = e.target.closest('[data-s6kfold]');
+  if(kf){
+    var kk = kf.getAttribute('data-s6kfold');
+    KOPEN[kk] = !nodeOpen(NODES[kk]);
+    e.preventDefault(); e.stopPropagation(); go(); return;
+  }
   var p = e.target.closest('[data-s6pick]');
   if(p){
     PICK = p.getAttribute('data-s6pick'); FOLD = {};
