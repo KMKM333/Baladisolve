@@ -26,7 +26,7 @@ Closing soonest · Bundled projects · the templates behind their work.
 
 | Section | Lists |
 |---|---|
-| **Bids** | Open to bids · **Bids submitted** · Bids lost · *(+ the “asked to open” list, name not settled)* |
+| **Bids** | Open to bids · **Bids submitted** · **Bids lost** · **Asked to bid** |
 | **Fix** | Current projects · Completed projects · **Stopped projects** |
 
 **Settled 29 Dec:**
@@ -34,10 +34,9 @@ Closing soonest · Bundled projects · the templates behind their work.
 - **Bids submitted** — his word, decided. The contractor has bid on a job the
   council put up, and is waiting to hear. His note: **"no one can bid on an
   expert's behalf"** — a contractor always places their own.
-- **A separate list** holds *jobs the contractor asked the council to put out
-  to bid* — a different thing entirely, and **its name is not settled.** The
-  app already calls it *Project requests* (the tab) and *Asked* (the board
-  column).
+- **Asked to bid** — his name, decided. Jobs the contractor asked the council
+  to put out to bid. Replaces what the app calls *Project requests* (the tab)
+  and *Asked* (the board column).
 - **Open to bids** is the list of work a council has approved, priced and
   opened. It is how a contractor finds a job at all, so it leads the section.
 
@@ -198,3 +197,52 @@ that bidding is demo data while the reports underneath are real.
 His sidebar is **Bids** (requested, won, lost) and **Fix** (current, completed,
 stopped). The two overlap but are not the same: **EXPCOLS has no "lost" and no
 "stopped"** \u2014 the two states the data cannot express. Reconcile before building.
+
+
+---
+
+## The dashboard — proposed, 29 Dec
+
+Built on the council's measured grid (`SEAT-SPEC.md` §4): four equal columns,
+11px gap, boxes 13px radius. **Fewer boxes than the council's, not more** — he
+cut that one from eight to a four-box band and two lists abreast, and the same
+shape is used here.
+
+### The strip at the top
+**Their own five steps, not the council's four.** `EXPCOLS` already defines
+them: **Asked · Can bid · Won · Delivered · Paid.** (*My reading of his "yes"
+to cutting the chain to the seat's own steps — flagged to him.*)
+
+### The four-box band — the numbers
+| Box | What it says | Real today? |
+|---|---|---|
+| **Open to bids** | work you could win right now | **yes — 7** |
+| **Bids submitted** | placed, waiting to hear | needs the bids file |
+| **Win rate** | bids won ÷ bids made (angle 2) | needs the bids file |
+| **Money waiting on you** | owed once evidence is in (angle 1) | needs the bids file |
+
+### Two abreast — where the work is
+| Box | What it holds |
+|---|---|
+| **Map** (2 cols) | your office, the municipalities, projects in the area — **and what else is open to bids near the job you are on** (angle 4). Real today. |
+| **Open to bids** (2 cols) | the list itself, each row carrying **the template's own price band** so a bid is never made blind (angle 5). Real today. |
+
+### Two abreast — money and record
+| Box | What it holds |
+|---|---|
+| **To get paid** (2 cols) | milestones not yet evidenced, **ordered by the money each releases** (angle 1). Needs the bids file. |
+| **Your record** (2 cols) | completed against stopped, stated plainly — the thing that wins the next job (angle 6). Partly real: 7 paid, no stopped state yet. |
+
+### Carried over from the council, unchanged — his call
+**Members · Roles & permissions · Handbook · Templates.**
+
+### Left out on purpose
+**Why you lost** (angle 3) belongs on the **Bids lost** page, beside each lost
+bid, not as a dashboard box — it is only meaningful against one job at a time.
+
+**Reply speed** (his Option B) also waits for the bids file, and is better on
+the Bids submitted page than the dashboard.
+
+### What this looks like before the data import
+**Three of the four band numbers read zero, and two of the four boxes are
+empty.** That is the agreed outcome: layout and logic first, data later.
