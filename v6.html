@@ -6725,9 +6725,26 @@ var ROUTE = {
     line:'Experts bid inside the published bracket. The council and, on staged work, a ' +
       'verifier approve the winner.',
     watch:'The slowest route, and the only one where the price is tested by somebody with ' +
-      'an interest in winning.' }
+      'an interest in winning.' },
+  /* His, 29 Dec: a job is not always one or the other. A council crew digs
+     the trench and a contractor lays the cable; the council does the
+     clearing and an expert signs the structure. Uncommon, and real. */
+  both:  { n:'Crew and a contractor', who:'the council\u2019s team alongside an outside firm',
+    line:'The council does part of the work itself and appoints somebody outside for the ' +
+      'rest. Both are named, and the split is published.',
+    watch:'Two payers on one job. The record has to say which money bought which part, ' +
+      'or the council\u2019s own labour disappears inside the contractor\u2019s invoice.' }
 };
-var ROUTEK = ['crew', 'named', 'bids'];
+var ROUTEK = ['crew', 'named', 'bids', 'both'];
+/* Fix is Internal, External, or both, and the route is what says which \u2014
+   not the step. Before this, GOF tagged every job at Fix 'external', so a
+   council clearing its own drain was filed under "somebody outside holds
+   it, you can chase, and that is all". A job on both sides counts once,
+   under External, because that is who you are waiting on; the row carries
+   a marker saying your own crew is on it too. */
+function routeSide(k){
+  return k === 'crew' ? 'internal' : k === 'both' ? 'both' : 'external';
+}
 /* On a crew job the council itself is the organisation doing the work, so
    that is what the record should say. Whichever arm of the council is
    actually running it \u2014 a works department, a youth collective, a
@@ -12410,6 +12427,9 @@ function seatRows(d){
       v:  pr.v || 0,
       k:  pr.kind || 'none',
       sh: (m && m.shape) || '',
+      /* who does the work: crew | named | bids | both. Fix is Internal or
+         External depending on this, not on the step. */
+      rt: routeOf(p) || '',
       mv: needsVerifier(p) ? 1 : 0,
       mb: verifierMaybe(p) ? 1 : 0,
       ph: (onSiding(p) || imgOf(p, 260)) ? 1 : 0,
@@ -19488,20 +19508,38 @@ document.addEventListener('keydown', function(ev){
 /* LIVE, not the snapshot: seatRows() rebuilds draft-rows.js's exact row
    shape out of this app's own model, so the seat and the register can
    never drift apart again. */
-var ALL = seatRows();
-if(!ALL.length) document.getElementById('stage').innerHTML =
-  '<p style="padding:30px;color:#b91c1c">draft-rows.js did not load \u2014 ' +
-  'serve this page over http, not file://</p>';
-
+/* LAZY ON PURPOSE. This block is declared above the init sequence, because
+   that sequence calls route() at parse time and the router reaches in here.
+   But the same sequence also runs seedSignoff(), seedScoped() and
+   seedRoutes() \u2014 and seedRoutes is what decides whether a job is on the
+   council's own crew or a contractor. Reading the rows at parse time got
+   them all before any route existed, so every job at Fix came out
+   External. Built on first render instead, which is after init. */
+var ALL = null;
+function allRows(){ if(!ALL) ALL = seatRows(); return ALL; }
 var SCOPE = 'beirut';
-function rows(){ return SCOPE === 'all' ? ALL
-  : ALL.filter(function(r){ return /Beirut/.test(r.l || ''); }); }
+function rows(){ var A = allRows(); return SCOPE === 'all' ? A
+  : A.filter(function(r){ return /Beirut/.test(r.l || ''); }); }
 function scopeName(){ return SCOPE === 'all' ? 'All Lebanon' : 'Beirut'; }
 
 var GOF = { approve:'internal', scope:'internal', price:'internal',
   certified:'internal', bid:'external', fix:'external', verify:'external',
   fund:'external', done:'completed', enf:'off', notpl:'off' };
-function gOf(r){ return GOF[r.s] || 'off'; }
+/* THE HOLE HE FOUND. GOF said fix and verify are always external, so a
+   job the council's own crew is doing sat under "somebody outside holds
+   it" \u2014 while the One press card promised the very same job goes
+   straight to your own crew. The step does not decide this; the route
+   does. A job on both sides is counted once, under External, since an
+   outsider is still someone you wait on; its row says the crew is on it. */
+function gOf(r){
+  if(r.s === 'fix' || r.s === 'verify'){
+    var side = routeSide(r.rt);
+    if(side === 'internal') return 'internal';
+    if(side === 'both') return 'external';
+    return r.rt ? 'external' : 'external';
+  }
+  return GOF[r.s] || 'off';
+}
 var SNAME = { approve:'Approve', scope:'Scope', price:'Price', certified:'Certified',
   bid:'Bid', fix:'Fix', verify:'Fix', fund:'Fund', done:'Done',
   enf:'Notice', notpl:'No fit' };
@@ -19526,15 +19564,29 @@ var TREE = [
     { k:'certified', n:'Certified', f:has('certified'), act:'Send it out',
       q:'Signed off, ready to go out',
       note:'Empty everywhere, and that is the finding: 28 requests carry a ' +
-        'certified flag, but nothing in the app sets one.' }]},
+        'certified flag, but nothing in the app sets one.' },
+    /* Missing until 29 Dec, and it is the commonest case. Every job at Fix
+       was filed External, the ones the council's own works team is doing
+       included \u2014 the only ones with nobody outside to wait on, and the
+       very jobs the One press card promises go straight to your own crew. */
+    { k:'fixcrew', n:'Fix', wth:'Your own crew', act:'Chase it',
+      q:'Your own works team is doing it \u2014 nobody outside to wait on',
+      f:function(r){ return (r.s === 'fix' || r.s === 'verify') &&
+        routeSide(r.rt) === 'internal'; } }]},
  { k:'external', n:'External', g:'external', w:'somebody outside',
    q:'An expert or a sponsor holds it \u2014 you can chase, and that is all',
    kids:[
     { k:'bid', n:'Bid', wth:'Experts', f:has('bid'), act:'Choose the bidder',
       q:'An organisation has bid against your bracket' },
     { k:'fix', n:'Fix', wth:'Experts', act:'Chase it',
-      q:'A crew or a contractor has it',
-      f:function(r){ return r.s === 'fix' || r.s === 'verify'; } },
+      q:'A contractor has it \u2014 appointed, or the winner of a bid',
+      f:function(r){ return (r.s === 'fix' || r.s === 'verify') &&
+        routeSide(r.rt) !== 'internal'; },
+      kids:[
+       { k:'fixboth', n:'With your own crew too',
+         q:'The council does part of it and a firm does the rest',
+         f:function(r){ return (r.s === 'fix' || r.s === 'verify') &&
+           r.rt === 'both'; }, act:'Chase it' } ] },
     { k:'fund', n:'Fund', wth:'Sponsors', f:has('fund'), act:'Open the file',
       q:'Sponsors are pledging against the target' },
     { k:'verify', n:'Verify', wth:'Verifiers', over:1, act:'Open the file',
