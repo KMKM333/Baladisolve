@@ -8316,8 +8316,13 @@ function chainFlowHTML(cfg){
       (at >= 0 && i > at && cfg.here !== k ? 'future ' : '') + (mine ? 'mine ' : '');
     var tgt = cfg.target ? cfg.target(k) : null;
     var body = cfg.body ? cfg.body(k) : '';
+    /* HIS CALL, 29 Dec: 1, 2, 3 — not 01, 02, 03. One line, and every
+       numbered chain on the platform follows, because chainFlowHTML is
+       the only thing that draws one: the dashboard's four and six step
+       strips, the public explainer, the request page's rail and the
+       template preview all come through here. */
     var inner = '<span class="n">' + (at >= 0 && i < at ? '\u2713'
-        : ('0' + (i + 1)).slice(-2)) + '</span>' +
+        : (i + 1)) + '</span>' +
       '<span class="wtx"><b>' + esc(st.n) + '</b>' +
       '<i>' + esc(cfg.meta ? cfg.meta(k) : PUBSTEP_WHON[k]) + '</i>' +
       (body ? '<em class="wbody">' + body + '</em>' : '') + '</span>';
