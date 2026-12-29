@@ -4788,17 +4788,19 @@ button.cn:hover{border-color:var(--accent)}
    mean something else in this file, and one container is a surer guard
    than eighteen renames.
    ================================================================== */
-:root{
-  --paper:#f4f6f8; --card:#fff; --ink:#0b0f19; --dim:#4b5566; --faint:#8b95a3;
-  --line:#e2e6ec; --hair:#f1f4f7;
+/* The shell shipped its own :root, which quietly repainted v6's --paper
+   and --card on every page in the file. Only the names v6 does not have
+   are kept, and they are scoped to the seat. Everything else now comes
+   from v6's palette, which is the point: same colours, same fonts. */
+.seat6{
+  --hair:#f1f4f7;
   --internal:#0369A1; --external:#7C61D2; --completed:#16A34A;
   --tools:#0F766E; --off:#64748B; --over:#D97706; --hot:#DC2626;
-  --mono:'IBM Plex Mono',ui-monospace,monospace;
 }
 .seat6 *{box-sizing:border-box}
-.seat6{margin:0;background:#e9edf1;color:var(--ink);
-  font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,sans-serif;
-  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+/* No font and no ground of its own: it inherits v6's body, so the page
+   cannot drift from the rest of the site. */
+.seat6{margin:0;color:var(--ink)}
 
 .seat6 .bar{position:sticky;top:0;z-index:80;background:var(--ink);color:#fff;
   display:flex;align-items:center;gap:14px;padding:10px 18px;height:46px}
@@ -4824,9 +4826,11 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .note b{color:#5d2b04}
 
 /* ---------------- shell ---------------- */
+/* A floating card with its own shadow was the draft showing itself off on
+   a grey page. Inside v6 the account page IS the page, so the rail keeps
+   its hairline and nothing else. */
 .seat6 .app{display:grid;grid-template-columns:238px 1fr;background:var(--card);
-  border:1px solid #d3dae2;border-radius:13px;overflow:hidden;
-  box-shadow:0 8px 26px rgba(11,15,25,.07)}
+  border:0;border-radius:0;overflow:visible;box-shadow:none}
 .seat6 .app.icons{grid-template-columns:56px 1fr}
 .seat6 .topnav{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:9px 15px;
   border-bottom:1px solid var(--line);background:#fbfcfd}
@@ -4842,8 +4846,8 @@ button.cn:hover{border-color:var(--accent)}
   display:grid;place-items:center;font-size:9px;font-weight:800;color:var(--dim);
   font-style:normal}
 
-.seat6 .rail{border-right:1px solid var(--line);background:#fbfcfd;padding:10px 0 12px;
-  min-height:620px;display:flex;flex-direction:column}
+.seat6 .rail{border-right:1px solid var(--line);background:var(--card);
+  padding:10px 0 12px;min-height:620px;display:flex;flex-direction:column}
 .seat6 .railtop{display:flex;gap:9px;align-items:center;padding:3px 13px 11px;
   margin-bottom:4px;border-bottom:1px solid var(--line)}
 .seat6 .railtop i{width:28px;height:28px;border-radius:7px;background:#dbe3ec;flex:none;
@@ -4851,33 +4855,54 @@ button.cn:hover{border-color:var(--accent)}
   color:var(--dim)}
 .seat6 .railtop b{display:block;font-size:13px;font-weight:800;letter-spacing:-.2px}
 .seat6 .railtop span{display:block;font-size:10.5px;color:var(--faint)}
+/* v6's section heading (.wsgrp): 10px, .08em, sans. The draft's 8.5px
+   mono was a different typeface at a different size in the same rail. */
 .seat6 .rgrpb{display:flex;align-items:center;gap:7px;width:100%;text-align:left;
-  font:inherit;background:transparent;border:0;cursor:pointer;padding:11px 13px 4px;
-  font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;
+  font:inherit;background:transparent;border:0;cursor:pointer;padding:14px 13px 5px;
+  font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
   color:var(--faint)}
 .seat6 .rgrpb:hover{color:var(--ink)}
-.seat6 .rgrpb:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
-.seat6 .rgrpb em{font-style:normal;margin-left:auto;font-size:9.5px}
+.seat6 .rgrpb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.seat6 .rgrpb em{font-style:normal;margin-left:auto;font-size:10px;
+  font-variant-numeric:tabular-nums}
 .seat6 .rgrpb .car{width:9px;height:9px;flex:none;transition:transform .15s}
 .seat6 .rgrpb.open .car{transform:rotate(90deg)}
+/* A heading in the foot, not a folding group: no caret, no count. */
+.seat6 .rgrpb.nf{cursor:default;padding-top:15px}
+.seat6 .rgrpb.nf:hover{color:var(--faint)}
+/* The council switcher, moved off the dropped strip. v6's own segmented
+   look: a hairline box, the live half in pale accent. */
+.seat6 .rscope{display:flex;gap:0;margin:0 13px 6px;border:1px solid var(--line);
+  border-radius:8px;overflow:hidden}
+.seat6 .rscope button{flex:1;font:inherit;font-size:11.5px;font-weight:600;
+  background:var(--card);color:var(--dim);border:0;cursor:pointer;padding:5px 4px}
+.seat6 .rscope button+button{border-left:1px solid var(--line)}
+.seat6 .rscope button:hover{background:var(--line2);color:var(--ink)}
+.seat6 .rscope button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.seat6 .rscope button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.seat6 a.ri{text-decoration:none}
 .seat6 .rkid{display:none}
 .seat6 .rkid.open{display:block}
+/* v6's .wsnav: 13.5px, dim until it is the open page, 8px radius. */
 .seat6 .ri{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;
-  background:transparent;border:0;cursor:pointer;padding:6px 13px;font-size:12.5px;
-  border-left:3px solid transparent;color:var(--ink)}
-.seat6 .ri:hover{background:#eef2f6}
-.seat6 .ri:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
-.seat6 .ri.on{background:var(--ink);color:#fff;font-weight:700}
+  background:transparent;border:0;cursor:pointer;padding:8px 13px;font-size:13.5px;
+  line-height:1.3;border-radius:8px;border-left:3px solid transparent;color:var(--dim)}
+.seat6 .ri:hover{background:var(--line2);color:var(--ink)}
+.seat6 .ri:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* HIS INSTRUCTION, 29 Dec: do not turn the menu black. v6 marks the open
+   page in pale accent with accent text (.wsrail .wsnav.on), so the seat's
+   rail does exactly that and nothing else. */
+.seat6 .ri.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .seat6 .ri.on .n,
-.seat6 .ri.on .wth{color:rgba(255,255,255,.66)}
+.seat6 .ri.on .wth{color:var(--accent)}
 .seat6 .ri.l2{padding-left:26px}
 .seat6 .ri.l3{padding-left:40px;font-size:11.5px;color:var(--dim);font-weight:400}
 .seat6 .ri.l3::before{content:'';width:8px;height:1px;background:var(--line);
   margin-left:-14px;margin-right:6px;flex:none}
-.seat6 .ri.on.l3{color:#fff}
+.seat6 .ri.on.l3{color:var(--accent)}
 /* who you are dealing with, on the External lines */
 .seat6 .ri .wth{font-size:10px;color:var(--faint);font-weight:400;white-space:nowrap}
-.seat6 .ri .n{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--faint);
+.seat6 .ri .n{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;color:var(--faint);
   font-variant-numeric:tabular-nums;flex:none}
 .seat6 .ri .n.z{opacity:.42}
 .seat6 .ri.g-internal{border-left-color:var(--internal)}
@@ -7696,7 +7721,9 @@ function route(){
   if(document.body) document.body.className = name === 'project' ? 'hasmpb' : '';
   paintTop();
   revealInit(name);
-  if(name === 'seat' && window.SEAT6) window.SEAT6.render();
+  if((name === 'seat' ||
+      (name === 'role' && parts[1] === 'municipality')) && window.SEAT6)
+    window.SEAT6.render();
   if(anchor){
     /* The browser does its own fragment jump after this handler and lands at
        the top, because "#/how#trio" is not an element id. Scroll on the next
@@ -13790,6 +13817,14 @@ function rolesPageHTML(){
 VIEWS.role = function(parts){
   var rk = parts[0], r = role(rk);
   if(rk === 'visitor' || !rk) return visitorPage();
+  /* HIS CALL, 29 Dec: the council's account page IS the new layout. It was
+     living at #/seat beside the old one, which meant two council dashboards
+     in one app disagreeing about the same register. The old page is still
+     the shape every other seat uses — only the council's door has moved. */
+  if(rk === 'municipality'){
+    if(myRole() !== rk) setRole(rk);
+    return VIEWS.seat();
+  }
   if(!r) return '<section class="sec"><div class="wrap"><h1 class="h1">No such role</h1>' +
     '<p class="lede">Pick one from the home page.</p><p style="margin-top:16px">' +
     '<a class="btn" href="#/#who">Who are you?</a></p></div></section>';
@@ -20159,6 +20194,8 @@ function railHTML(){
   var out = '<div class="railtop"><i>' + (SCOPE === 'all' ? 'LB' : 'BE') + '</i>' +
       '<div><b>' + esc(scopeName()) + '</b><span>Municipality \u00b7 demo</span>' +
       '</div></div>' +
+    '<div class="rscope"><button type="button" data-s6scope="beirut">Beirut</button>' +
+      '<button type="button" data-s6scope="all">All Lebanon</button></div>' +
     '<button type="button" class="ri' + (PICK === 'home' ? ' on' : '') +
       '" data-s6pick="home"><span>Dashboard</span></button>' +
     railLine(ALLP, 'g-all');
@@ -20174,11 +20211,23 @@ function railHTML(){
     });
     out += '<div class="rkid' + (open ? ' open' : '') + '">' + inner + '</div>';
   });
+  /* HIS CALL, 29 Dec: the five lines v6's rail carries below the queues
+     stay. The new tree replaces the queue block above them and nothing
+     else, so nobody loses a page they had yesterday. The last three are
+     real v6 routes, so they are links, not seat buttons. */
   out += '<div class="sp"></div><div class="rfoot">' +
-    '<button type="button" class="ri" data-s6pick="team"><span>Members</span>' +
-      '<span class="n">4</span></button>' +
-    '<button type="button" class="ri" data-s6pick="acct"><span>Handbook</span>' +
-      '</button>' +
+    '<div class="rgrpb nf"><span>My team</span></div>' +
+    '<button type="button" class="ri' + (PICK === 'team' ? ' on' : '') +
+      '" data-s6pick="team"><span>Members</span>' +
+      '<span class="n">' + COUNCIL_PEOPLE.length + '</span></button>' +
+    '<button type="button" class="ri' + (PICK === 'roles' ? ' on' : '') +
+      '" data-s6pick="roles"><span>Roles and permissions</span></button>' +
+    '<div class="rgrpb nf"><span>Account</span></div>' +
+    '<button type="button" class="ri' + (PICK === 'dir' ? ' on' : '') +
+      '" data-s6pick="dir"><span>Referral directory</span></button>' +
+    '<a class="ri" href="#/handbook/' + HB_FOR.municipality + '">' +
+      '<span>Handbook</span></a>' +
+    '<a class="ri" href="#/attributes/municipality"><span>Attribute system</span></a>' +
     '<button type="button" class="rtog" data-s6railcol="1">\u00ab Collapse the rail' +
       '</button></div>';
   return '<aside class="rail">' + out + '</aside>';
@@ -20187,14 +20236,11 @@ function railHTML(){
    made two headers, one under the other, so the mark and the nav come out
    and what is left is the one control the draft's header carried that v6's
    does not: which council you are looking at. */
-function topNav(){
-  return '<div class="topnav"><span class="who"><i>' +
-      (SCOPE === 'all' ? 'LB' : 'BE') + '</i>' + esc(scopeName()) + '</span>' +
-    '<span class="scope">' +
-      '<button type="button" data-s6scope="beirut">Beirut</button>' +
-      '<button type="button" data-s6scope="all">All Lebanon</button>' +
-    '</span></div>';
-}
+/* HIS CALL, 29 Dec: no strip. It repeated the account chip in the corner,
+   which already reads Beirut / Municipality. The one control it carried
+   that v6's header has not — which council you are looking at — moves to
+   the head of the rail, beside the council's own name. */
+function topNav(){ return ''; }
 
 /* ---------- the dashboard, as v6 has it ---------- */
 var TYC = { 'Roads & Traffic':'#EC4899', 'Public Land & Pavements':'#6366F1',
@@ -20596,8 +20642,21 @@ function cardGrid(list, per){
 }
 
 /* ---------- the page a rail line opens ---------- */
+/* The four pages the rail's foot opens are v6's, already written. The
+   draft answered all four with "Not drawn in this draft", because in the
+   draft they were not. Here they are, so the seat calls them rather than
+   drawing a second version that would drift. */
+var SEATPAGE = {
+  team:  { n:'Members',            f:function(){ return membersPageHTML('municipality'); } },
+  roles: { n:'Roles and permissions', f:function(){ return rolesPageHTML(); } },
+  dir:   { n:'Referral directory', f:function(){ return dirPageHTML(); } }
+};
 function pageHTML(){
   if(PICK === 'home') return dashHTML();
+  var sp = SEATPAGE[PICK];
+  if(sp) return '<div class="ph"><span class="crumb">' + esc(scopeName()) +
+      '</span><h3>' + esc(sp.n) + '</h3></div>' +
+    '<div class="mbody">' + sp.f() + '</div>';
   var n = NODES[PICK];
   if(!n) return '<div class="ph"><h3>' + esc(PICK) + '</h3></div>' +
     '<div class="mbody"><div class="empty">Not drawn in this draft.</div></div>';
