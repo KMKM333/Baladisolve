@@ -5373,6 +5373,10 @@ button.cn:hover{border-color:var(--accent)}
 /* The contractor's five steps. Every value here is the council seat's own,
    measured in SEAT-SPEC.md: the 10px mono eyebrow is .dbxk, the 21px number
    is .dbxn em, 11px gap and 1px --line are the grid's. Nothing invented. */
+/* The office pin: a square, so it reads as a different kind of thing
+   from a job without having to be bigger or louder than one. */
+.seat6 .x7me i{display:block;width:14px;height:14px;border-radius:3px;
+  background:var(--ink);border:2px solid #fff;box-shadow:0 1px 3px rgba(15,23,42,.4)}
 .seat6 .x7steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
 .seat6 .x7st{padding:2px 11px 2px 0;border-right:1px solid var(--line2)}
 .seat6 .x7st:last-child{border-right:0}
@@ -21553,6 +21557,9 @@ function xStopped(){ return []; }
 
 /* ---- the rail ---- */
 
+/* The demo contractor. Its office coordinates come from D.experts, the
+   same record the network map already draws. */
+var X7ORG = 'Khatib & Alami';
 var XPICK = 'home';
 var XFOLD = { bids:1, fix:1 };
 
@@ -21712,10 +21719,9 @@ function xDashHTML(){
       'Needs the bids data before it can say anything.'));
 
   var mapbox = xBoxHTML('Where your work is',
-    '<div class="empty">The map goes here \u2014 your office, the ' +
-      'municipalities, and the jobs around them.</div>',
-    'And what else is open to bids near the one you are looking at: ' +
-    'the margin is in the journey not made twice.');
+    xMapHTML('x7mini', 232),
+    'Your office, the councils, and every job of yours. What else is open ' +
+    'to bids near the one you are on is the margin: a journey not made twice.');
 
   var openbox = xBoxHTML('Open to bids',
     xListHTML(open, 5, 'No council has opened a job to bids right now.'),
@@ -21744,6 +21750,113 @@ function xDashHTML(){
         xCell('3/1/4/3', paidbox) +
         xCell('3/3/4/5', recbox) +
       '</div></div>';
+}
+
+/* ---- the map ----------------------------------------------------
+   HIS THREE THINGS, 29 Dec: "their own office location, municipalities,
+   and projects in the area." All three are real records already in the
+   data \u2014 D.experts carries every organisation's own lat/lon (Khatib &
+   Alami sits at 33.874, 35.487), D.munis carries all 450 councils, and
+   the jobs use projLatLon, the app's own placement.
+
+   AND HIS ANGLE 4: what else is open to bids near the job you are
+   looking at. That is the whole reason a contractor wants a map \u2014 the
+   margin is in the journey not made twice \u2014 so the open-to-bids pins
+   are the loud ones and everything else is quiet behind them.
+
+   It also goes in BOTH places, his call: its own rail page and a box on
+   the dashboard. One builder, two containers. */
+
+var X7MAP = null;
+
+/* Loud to quiet, deliberately. What you can win is brightest; what you
+   have already been paid for barely registers. */
+var X7PIN = {
+  'Can bid':   { c:'#D97706', r:8, n:'Open to bids' },
+  'Won':       { c:'#0369A1', r:7, n:'Yours, under way' },
+  'Delivered': { c:'#8A6410', r:7, n:'Proof in, waiting' },
+  'Paid':      { c:'#16A34A', r:5, n:'Paid' }
+};
+
+function xMapHTML(id, h){
+  var key = Object.keys(X7PIN).map(function(k){
+      return '<span><i style="background:' + X7PIN[k].c + '"></i>' +
+        esc(X7PIN[k].n) + '</span>'; }).join('') +
+    '<span><i style="background:#0b0f19"></i>Your office</span>' +
+    '<span><i style="background:#c3cbd6"></i>Municipality</span>';
+  /* min-height as well as height. A global rule at the top of the sheet
+     puts min-height:700px on every .map, and an inline height does not
+     beat a min-height \u2014 which is why the dashboard's map first came out
+     700px tall inside a box meant to be a quarter of that. */
+  return '<div class="mapwrap"><div class="map" id="' + id + '"' +
+      (h ? ' style="height:' + h + 'px;min-height:' + h + 'px"' : '') + '></div>' +
+    '<div class="mapkey">' + key + '</div></div>';
+}
+
+function buildX7Map(id){
+  var host = document.getElementById(id);
+  if(!host) return;
+  if(!window.L){
+    host.innerHTML = '<p class="mapoff">The map library did not load, so ' +
+      'the pins cannot be drawn. The lists carry the same work.</p>';
+    return;
+  }
+  if(X7MAP){ try { X7MAP.remove(); } catch(e){} X7MAP = null; }
+  X7MAP = L.map(id, { scrollWheelZoom:false }).setView(LB, 8);
+  L.tileLayer(TILE_URL, TILE_OPTS).addTo(X7MAP);
+  var bounds = [];
+
+  /* The councils first, so every job and the office sit on top of them. */
+  (D.munis || []).forEach(function(m){
+    if(m.lat == null || m.lon == null) return;
+    L.circleMarker([m.lat, m.lon], { radius:2.5, stroke:false,
+      fillColor:'#c3cbd6', fillOpacity:.75 })
+      .bindPopup('<div class="pop"><b>' + esc(m.n) + '</b></div>')
+      .addTo(X7MAP);
+  });
+
+  /* The jobs. projLatLon needs the index in the WHOLE pool, never in a
+     filtered list \u2014 filtering first moves the pins about. */
+  var all = pool(), at = {};
+  all.forEach(function(p, i){ at[p.id] = i; });
+  var mine = xOpenToBids().concat(xCurrent()).concat(xCompleted());
+  mine.forEach(function(p){
+    var i = at[p.id]; if(i == null) return;
+    var ll = projLatLon(all[i], i); if(!ll) return;
+    var st = X7PIN[xStepOf(p)]; if(!st) return;
+    bounds.push(ll);
+    var pr = projPrice(p);
+    L.circleMarker(ll, { radius:st.r, color:'#fff', weight:2,
+      fillColor:st.c, fillOpacity:.95 })
+      .bindPopup('<div class="pop">' + thumbHTML(p, 320) +
+        '<a class="popt" href="#/work/' + p.id + '">' +
+          esc(p.t || '(untitled report)') + '</a>' +
+        '<span>' + esc(p.loc || '') + ' \u00b7 ' + esc(st.n) + '<br>' +
+        (pr && pr.v ? money(pr.v) : 'No template fits \u2014 not priced') +
+        '</span><a class="btn" href="#/work/' + p.id +
+        '">Open the file</a></div>')
+      .addTo(X7MAP);
+  });
+
+  /* The office last, so nothing covers it. A square, so it reads as a
+     different kind of thing from a job at a glance. */
+  var me = (D.experts || []).filter(function(e){ return e.n === X7ORG; })[0];
+  if(me && me.lat != null){
+    bounds.push([me.lat, me.lon]);
+    L.marker([me.lat, me.lon], { icon:L.divIcon({ className:'x7me',
+      html:'<i></i>', iconSize:[14, 14] }) })
+      .bindPopup('<div class="pop"><b>' + esc(X7ORG) +
+        '</b><span>Your office.</span></div>')
+      .addTo(X7MAP);
+  }
+
+  if(bounds.length){
+    try { X7MAP.fitBounds(L.latLngBounds(bounds).pad(.2), { maxZoom:12 }); }
+    catch(e){ X7MAP.setView(bounds[0], 11); }
+  }
+  /* Leaflet measures a container the browser has only just laid out as
+     zero and paints one tile in the corner. */
+  setTimeout(function(){ try { X7MAP.invalidateSize(); } catch(e){} }, 60);
 }
 
 /* ---- the list pages ---- */
@@ -21777,6 +21890,16 @@ function xPageHTML(){
         xListHTML(rs, 0, XWHY[n.k] || 'Nothing here.') +
       '</section></div>';
   }
+  if(XPICK === 'map'){
+    var m = xOpenToBids().length, c = xCurrent().length, dn = xCompleted().length;
+    return '<div class="ph"><h3>Map</h3><em>' + num(m + c + dn) +
+        ' of your jobs, and ' + num((D.munis || []).length) +
+        ' councils</em></div>' +
+      '<div class="mbody">' + xMapHTML('x7map', 560) +
+      '<p class="dbxw" style="margin-top:9px">Open to bids is the loud ' +
+      'colour on purpose: it is the only one you can still act on. Hover ' +
+      'a council to read its name; open a job to read its file.</p></div>';
+  }
   return '<div class="ph"><h3>' + esc(XPICK) + '</h3></div>' +
     '<div class="mbody"><div class="empty">Carried over from the ' +
     'council page \u2014 not rebuilt yet.</div></div>';
@@ -21790,6 +21913,9 @@ function xGo(){
      width, which is exactly what happened on the first render. */
   host.innerHTML = '<div class="app">' + xRailHTML() +
     '<div class="main">' + xPageHTML() + '</div></div>';
+  /* The map is drawn after the markup exists, never inside it. */
+  if(document.getElementById('x7map')) buildX7Map('x7map');
+  else if(document.getElementById('x7mini')) buildX7Map('x7mini');
 }
 
 document.addEventListener('click', function(e){
