@@ -26,8 +26,16 @@ Closing soonest · Bundled projects · the templates behind their work.
 
 | Section | Lists |
 |---|---|
-| **Bids** | Bids requested · Bids won · Bids lost |
+| **Bids** | Open to bids · Bids requested · Bids lost |
 | **Fix** | Current projects · Completed projects · **Stopped projects** |
+
+**Settled 29 Dec:**
+- **Bids won is removed.** It was the same jobs as Current projects.
+- **Bids requested** means *jobs the contractor asked the council to put out to
+  bid.* Not bids they placed. His note: **"no one can bid on an expert's
+  behalf"** — a contractor places their own bids, nobody does it for them.
+- **Open to bids** is the list of work a council has approved, priced and
+  opened. It is how a contractor finds a job at all, so it leads the section.
 
 **“Stopped projects” — his word, decided.** It says what happened without
 saying whose fault it was.
