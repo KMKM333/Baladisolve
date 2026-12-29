@@ -5329,26 +5329,30 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .big.z{color:var(--faint)}
 .seat6 .dbxw{margin:8px 0 0;font-size:11px;color:var(--faint);line-height:1.45}
 /* ---- the Templates page in the rail's Account section ---- */
-/* It borrows the public templates page's own components — .stats/.stat,
-   .card, .kick/.h3/.sub, .chips/.chip — rather than a second set that
-   would drift. Only spacing and the seat's narrower column are set here. */
-.seat6 .s6lede{margin:0 0 18px;max-width:78ch}
+/* MEASURED off #/templates at 1600px and matched to it, not eyeballed.
+   Everything visible here is the public page's own CSS: .stat (16px pad,
+   12px radius, 27/12.5/11.5px type), .card (18px pad, 13px radius),
+   .kick (IBM Plex Mono 11px/600/1.54px, uppercase), .h3 (17px/700),
+   .sub (14.5px, --dim), .chip (6/13px, 999px, 13px/600), .tplsep
+   (19px/800 over a 2px rule), .grid gap 14px.
+
+   So this block adds almost nothing. The one thing it MUST do is undo
+   .seat6 .sub at line ~5300, which recolours every .sub in the seat to
+   --faint and shrinks it to 12.5px — that single rule was why the
+   page read as a different design. */
+.seat6 .s6lede{margin:0 0 20px;max-width:78ch}
 .seat6 .s6stats{grid-template-columns:repeat(4,1fr);margin-bottom:26px}
-.seat6 .s6h2{font-size:19px;letter-spacing:-.02em;margin:0 0 14px}
-.seat6 .s6cards{gap:12px}
-.seat6 .s6cards .card{padding:14px 15px 15px}
-.seat6 .s6cards .h3{font-size:14.5px}
-.seat6 .s6cards .sub{font-size:12px;line-height:1.5}
-.seat6 .s6tgrp{margin-bottom:22px}
-.seat6 .s6tgrp > .h3{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;
-  font-size:13px}
-.seat6 .s6gn{font-family:var(--mono);font-size:11px;color:var(--faint);font-weight:400}
+.seat6 .s6h2{margin:0 0 16px}
+.seat6 .s6tplg{margin-bottom:26px}
+.seat6 .s6tplg .card .sub{margin:7px 0 0;font-size:14.5px;color:var(--dim)}
 .seat6 .s6tc{text-decoration:none;color:inherit;display:block}
 .seat6 .s6tc:hover{border-color:var(--accent)}
 .seat6 .s6tc:hover .h3{text-decoration:underline;text-decoration-color:var(--accent);
   text-decoration-thickness:1.5px;text-underline-offset:2px}
-@media(max-width:1250px){.seat6 .s6cards{grid-template-columns:repeat(2,1fr)}
-  .seat6 .s6stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1250px){
+  .seat6 .s6stats{grid-template-columns:repeat(2,1fr)}
+  .seat6 .grid.g4{grid-template-columns:repeat(2,1fr)}
+  .seat6 .grid.g3{grid-template-columns:repeat(2,1fr)}}
 .seat6 .pie{display:flex;gap:12px;align-items:center}
 /* HIS MARK-UP, 29 Dec: the donut belongs in the left half of the box and
    the colour key in the right half. It was a small centred donut with the
@@ -19635,6 +19639,38 @@ function tplGroups(p){
     (TPL_FOR_TYPE[t] || []).forEach(function(g){ if(out.indexOf(g) < 0) out.push(g); }); });
   return out;
 }
+/* The six things a template does, in his order. Declared here, above the
+   templates page, because BOTH pages render them: the public one between
+   its figures and its groups, and the council's own Templates page. It
+   used to sit inside the seat's IIFE, where the public page could not see
+   it at all — the load-order trap CLAUDE.md warns about. */
+var TPLGUIDE = [
+  ['Scoping the project',
+   'The first thing a template does is say how this kind of work is ' +
+   'measured \u2014 metres of road, number of streetlights, tonnes a week. ' +
+   'Every figure after this one is built on it, so it is the one thing ' +
+   'that cannot be vague.'],
+  ['Milestones',
+   'The job in order, with what has to be shown at each one. A template ' +
+   'carries between three and eight of them, and the work cannot skip ' +
+   'ahead.'],
+  ['The price range',
+   'The template\u2019s rate card turns the scope into a figure, as a Low, ' +
+   'Mid and High band rather than a single number. Until the council ' +
+   'prices it properly, a request shows the Template price \u2014 what a ' +
+   'typical job of this kind costs.'],
+  ['Price releases',
+   'Money is not paid in one go. Each template sets what share of the ' +
+   'price each milestone releases, and every one of them holds 20% back ' +
+   'until the final check.'],
+  ['Project price calculator',
+   'On each template page, a box where you put in the quantity and it ' +
+   'shows the figure and how it was reached \u2014 rate by rate, with the ' +
+   'retention taken off.'],
+  ['Verifier guide',
+   'What an independent verifier looks for at each milestone before the ' +
+   'money moves. Only work over the invoice limit needs one.']
+];
 function tplGroupName(k){ for(var i=0;i<TPL_GROUPS.length;i++) if(TPL_GROUPS[i][0]===k) return TPL_GROUPS[i][1]; return k; }
 var TPL = null, TPLSTATE = 'idle', TPLFILTER = 'all';
 function loadTemplates(then){
@@ -19796,6 +19832,17 @@ VIEWS.templates = function(parts){
       '<div class="tplbanner"><b>Draft.</b> Priced from published sources and real Lebanese ' +
         'quotes. ' + num(tc) + ' figures are still marked “(to confirm)”: no public Lebanese ' +
         'rate exists for them. Not yet red-penned by a Lebanese engineer.</div>' +
+      /* HIS PLACEMENT, 29 Dec: between the figures and the groups. The six
+         are TPLGUIDE, the same list the council's own Templates page reads,
+         so the public explanation and the staff one cannot drift. */
+      '<h2 class="h2" style="margin-bottom:16px">How a template works</h2>' +
+      '<div class="grid g3" style="margin-bottom:30px">' +
+        TPLGUIDE.map(function(g, i){
+          return '<div class="card"><div class="kick">Step ' + (i + 1) + '</div>' +
+            '<div class="h3">' + esc(g[0]) + '</div>' +
+            '<p class="sub" style="margin-top:7px">' + g[1] + '</p></div>';
+        }).join('') +
+      '</div>' +
       /* HIS WORDING, 29 Dec. The kicker and the sub-line both said the same
          thing the card's own "N requests" already says, so both are gone. */
       '<h2 class="h2" style="margin-bottom:16px">Most reported projects</h2>' +
@@ -21186,35 +21233,9 @@ function cardGrid(list, per){
    links through to the full template when the reader wants it. */
 /* Which group the chips have narrowed to, like TPLFILTER on the public page. */
 var TPLG = 'all';
-var TPLGUIDE = [
-  ['Scoping the project',
-   'The first thing a template does is say how this kind of work is ' +
-   'measured \u2014 metres of road, number of streetlights, tonnes a week. ' +
-   'Every figure after this one is built on it, so it is the one thing ' +
-   'that cannot be vague.'],
-  ['Milestones',
-   'The job in order, with what has to be shown at each one. A template ' +
-   'carries between three and eight of them, and the work cannot skip ' +
-   'ahead.'],
-  ['The price range',
-   'The template\u2019s rate card turns the scope into a figure, as a Low, ' +
-   'Mid and High band rather than a single number. Until the council ' +
-   'prices it properly, a request shows the Template price \u2014 what a ' +
-   'typical job of this kind costs.'],
-  ['Price releases',
-   'Money is not paid in one go. Each template sets what share of the ' +
-   'price each milestone releases, and every one of them holds 20% back ' +
-   'until the final check.'],
-  ['Project price calculator',
-   'On each template page, a box where you put in the quantity and it ' +
-   'shows the figure and how it was reached \u2014 rate by rate, with the ' +
-   'retention taken off.'],
-  ['Verifier guide',
-   'What an independent verifier looks for at each milestone before the ' +
-   'money moves. Only work over the invoice limit needs one.']
-];
+
 function seatTplGuideHTML(){
-  return '<div class="grid g3 s6cards">' + TPLGUIDE.map(function(g, i){
+  return '<div class="grid g3 s6tplg">' + TPLGUIDE.map(function(g, i){
     return '<div class="card"><div class="kick">Step ' + (i + 1) + '</div>' +
       '<div class="h3">' + esc(g[0]) + '</div>' +
       '<p class="sub" style="margin-top:7px">' + g[1] + '</p></div>'; }).join('') +
@@ -21247,9 +21268,11 @@ function seatTplGroupsHTML(){
     var list = by[g[0]] || [];
     if(!list.length) return '';
     if(TPLG !== 'all' && TPLG !== g[0]) return '';
-    return '<section class="s6tgrp"><h3 class="h3">' + esc(g[1]) +
-      ' <span class="s6gn">' + list.length + '</span></h3>' +
-      '<div class="grid g3 s6cards">' + list.map(function(t){
+    /* .tplsep is the public page's own group separator, markup and all. */
+    return '<section><div class="tplsep"><b>' + esc(g[1]) + '</b><span>' +
+      list.length + (list.length === 1 ? ' template' : ' templates') +
+      '</span></div>' +
+      '<div class="grid g4 s6tplg">' + list.map(function(t){
         var ms = (t.ms || []).length, rc = !!(window.__BS_RATES__ || {})[t.id];
         return '<a class="card s6tc" href="#/templates/' + esc(t.g) + '/' + t.r +
           '/from/seat/municipality">' +
