@@ -97,20 +97,20 @@ window.__BS_BIDS__ = {
   "closes": "14 Sep",
   "bids": [
    {
-    "org": "Libanconsult AGM",
+    "org": "Khatib & Alami",
+    "usd": 4180,
+    "when": "13 Sep"
+   },
+   {
+    "org": "Council for Development and Reconstruction (CDR)",
     "usd": 4810,
     "when": "6 Sep"
    },
    {
     "org": "South Litani Hydrology Group",
     "usd": 5200,
-    "when": "7 Sep",
+    "when": "4 Sep",
     "won": true
-   },
-   {
-    "org": "Council for Development and Reconstruction (CDR)",
-    "usd": 6250,
-    "when": "4 Sep"
    }
   ],
   "won": "South Litani Hydrology Group",
@@ -146,19 +146,19 @@ window.__BS_BIDS__ = {
   "closes": "5 May",
   "bids": [
    {
-    "org": "Dar Al-Handasah (Shair and Partners)",
+    "org": "Litani River Authority (LRA)",
     "usd": 11480,
     "when": "28 Apr"
    },
    {
     "org": "North Lebanon Water Establishment",
     "usd": 14000,
-    "when": "23 Apr",
+    "when": "24 Apr",
     "won": true
    },
    {
-    "org": "Litani River Authority (LRA)",
-    "usd": 16210,
+    "org": "Khatib & Alami",
+    "usd": 16750,
     "when": "24 Apr"
    }
   ],
@@ -220,13 +220,13 @@ window.__BS_BIDS__ = {
    {
     "org": "NAHNOO",
     "usd": 6000,
-    "when": "15 Jun",
+    "when": "23 Jun",
     "won": true
    },
    {
-    "org": "CatalyticAction",
-    "usd": 7250,
-    "when": "17 Jun"
+    "org": "Public Works Studio",
+    "usd": 6920,
+    "when": "24 Jun"
    }
   ],
   "won": "NAHNOO",
@@ -316,7 +316,7 @@ window.__BS_BIDS__ = {
    {
     "org": "Bekaa Water Establishment",
     "usd": 10000,
-    "when": "20 May",
+    "when": "5 May",
     "won": true
    }
   ],
@@ -359,7 +359,7 @@ window.__BS_BIDS__ = {
    {
     "org": "Ecocitizens.lb",
     "usd": 3000,
-    "when": "23 May",
+    "when": "25 May",
     "won": true
    }
   ],
