@@ -320,9 +320,19 @@ to publish facts about is not paying you.*
 | **Grants and foundations pay** (Nahnoo's model) | Yes | Project by project, slow, political, and we would be competing for the same pot as the organisations we want to partner with. Independence from councils is traded for dependence on donor priorities. |
 | **A fee on money released** | Yes | We take a share of funds released against verified milestones. Independent of both sides, scales with use, and we earn only when work is proved done — a position neither a council nor a campaigner can attack. Untested, and it needs volume to work. |
 
-The third is my suggestion, not an established answer. It is the one that fits
-the machine already built: escrow, milestone release and verification are
-already the thing we charge for.
+**HIS DECISION, 29 December: model 2.** Follow Nahnoo — grants and
+foundations — if we partner with them for the vision. That buys the
+independence from councils the middle ground depends on, and it puts us in a
+funding world Nahnoo already knows how to navigate.
+
+**The two costs, eyes open.** It is project by project, so independence from
+councils is traded for dependence on donor priorities and timetables. And **we
+would be competing for the same pot as the organisations we want to partner
+with** — which is a strong argument for applying **with** Nahnoo on a joint
+proposal rather than beside them for the same grant.
+
+(Model 3, the fee on released money, stays on the page as the thing to revisit
+once there is volume. It is not chosen.)
 
 ### A name clash worth knowing
 **"Nahno"** (نحنا) is a **different** organisation — a volunteering platform
