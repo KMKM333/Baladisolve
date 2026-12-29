@@ -21900,9 +21900,32 @@ function xPageHTML(){
       'colour on purpose: it is the only one you can still act on. Hover ' +
       'a council to read its name; open a job to read its file.</p></div>';
   }
+  /* HIS CALL, 29 Dec: these carry over from the council unchanged. So
+     they are not rebuilt \u2014 they are the app's OWN pages, called here.
+     membersPageHTML and rolesPageHTML are global and already answer for
+     every seat that is not a council, and they already carry the app's
+     own honest note: layout only, there is no team model behind this.
+     Copying their markup into this file would be two rosters that could
+     drift apart, which is the bug the one-vocabulary rule exists for. */
+  if(XPICK === 'team')
+    return '<div class="ph"><h3>Members</h3><em>' + num(TEAMPEOPLE.length) +
+      ' people</em></div><div class="mbody">' +
+      membersPageHTML('expert') + '</div>';
+  if(XPICK === 'roles')
+    return '<div class="ph"><h3>Roles &amp; permissions</h3>' +
+      '<em>What each of them is allowed to do</em></div>' +
+      '<div class="mbody">' + rolesPageHTML() + '</div>';
+  if(XPICK === 'tpl')
+    return '<div class="ph"><h3>Templates</h3><em>' + num(TMETA.length) +
+        ' of them</em></div>' +
+      '<div class="mbody"><p class="dbxw" style="margin:0 0 12px">' +
+        'A template is the council\u2019s own price for a kind of job. It is ' +
+        'what a bid is judged against, so it is worth knowing before you ' +
+        'put a number in.</p>' +
+      '<p><a class="btn" href="#/templates">Open the full catalogue</a></p>' +
+      '</div>';
   return '<div class="ph"><h3>' + esc(XPICK) + '</h3></div>' +
-    '<div class="mbody"><div class="empty">Carried over from the ' +
-    'council page \u2014 not rebuilt yet.</div></div>';
+    '<div class="mbody"><div class="empty">Not rebuilt yet.</div></div>';
 }
 
 function xGo(){
