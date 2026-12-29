@@ -1,200 +1,272 @@
-# Nahnoo — what they are, and how the external side could partner with them
+# From fixing bad things to building good ones
 
-Read off nahnoo.org on 29 December 2026. Everything in the first section is
-from their own pages; everything after it is my reading, marked as such.
+How BaladiSolve could evolve by combining with platforms like Nahnoo.
+
+Written 29 December 2026. Sections 1–4 are his notes worked through. Section 5
+is Nahnoo read off nahnoo.org. Section 6 is diaspora research with sources.
+Nobody at Nahnoo has been contacted.
 
 ---
 
-## 1. What Nahnoo actually is
+## 1. The one-paragraph version
 
-**Founded** as a student club at the Lebanese University in 2003, registered as
-a non-profit with the Ministry of Interior in **2009**. "Nahnoo" is Arabic for
-"us". The founding story is specific and worth knowing: student life had been
-carved up by sectarian political parties, and the club existed to build one
-shared space across those lines. That is the same instinct as the umbrella idea.
+BaladiSolve today is a repair machine. Every part of it — the report, the
+council's certification, the 84 templates, the unit rates, the milestones, the
+escrow, the verifier — assumes something is **broken** and somebody **complained**.
+That is half of what a town needs. The other half is the good things nobody
+complains about because they never existed: the park, the food kitchen, the
+restored building, the clean-up. Nahnoo has spent sixteen years proving that
+second half can be won — but they can only campaign for it. They cannot price
+it, fund it, build it or prove it was delivered. **We built exactly that
+machinery and pointed it at potholes.** Put the two together and the same
+machine does both jobs.
 
-**What they call themselves:** "a research, capacity building and advocacy
-platform for participatory public policy-making". Note the word **platform** —
-they already use it, and they mean research and advocacy, not software.
+---
 
-**Three areas:** Public Spaces, Good Governance, Arts & Cultural Heritage.
+## 2. The two directions
 
-**Their own impact figures, from their homepage:**
+| | **Push** (today) | **Pull** (new) |
+|---|---|---|
+| Starts with | A resident reports something broken | Someone spots an opportunity |
+| The trigger | A complaint | An idea |
+| The council's question | Is it real, is it ours, is it inside our boundary? | May this happen here? |
+| The money | The council owes it | Somebody wants it |
+| Example | A pothole, a burst main | A park, a food kitchen, a clean-up |
 
-| | |
+His phrase: **a negative push project and a positive pull project.**
+
+**A third kind, found at Tyre.** Nahnoo's Tyre campaign is neither. The Tyre
+Public Park is 120,000 m² the municipality already owns — and has let rot:
+littering, illegal occupation of parts of it, no maintenance, residents stopped
+coming. Nothing is "broken" in the pothole sense and nothing new is being built.
+It is **a public asset being brought back**. That is a real third category and
+it may be the most common one in Lebanon.
+
+---
+
+## 3. The pull chain, in the platform's own words
+
+Today: **Report → Certify → Fix → Completed**
+
+| Step | What happens | Who acts | Built? |
+|---|---|---|---|
+| **Propose** | An opportunity is named. Nothing is broken. | Resident or expert | **New** |
+| **Research** | What the template demands: who owns the land, which approval is needed, what it costs, who maintains it after. | Expert organisation | Templates exist |
+| **Back** | It goes public. Residents support, sponsor, join. A coalition forms. | Residents, sponsors, other organisations | **New** |
+| **Approve** | The council or ministry says yes — the **outcome** of the backing, not a gate before it. | Council / ministry | Replaces Certify |
+| **Fix** | Unchanged. | Expert, funder | Built |
+| **Completed** | Unchanged. | — | Built |
+
+**Only Propose and Back are genuinely new.** Research is a template, which is
+what the 84 already are. Fix and Completed need nothing at all.
+
+**Why backing comes before approval.** This is Nahnoo's method, not a guess.
+Horsh Beirut: researched roadmap → coalition of NGOs → put to the Municipality
+→ **five years of campaigning** → opened. The council's yes is what the
+campaign *wins*. It is not a permission you need before you start.
+
+**Who may start one.** Anyone raises it; it does not move until an organisation
+takes it on and does the research. Horsh Beirut was Nahnoo's. The Red House was
+**the community's, with Nahnoo behind it**. Tyre was Nahnoo **with local youth**.
+
+---
+
+## 4. What a partnership gives each side
+
+| Nahnoo has | BaladiSolve has |
 |---|---|
-| Municipalities reached | **385** |
-| Citizens trained | **8,258** |
-| Advocacy campaigns | **13** |
-
-**How they are staffed.** Volunteer-based. Volunteers sit on committees and
-**do research** — urbanism, law, sociology, local development, political
-science, environment, investigative journalism. They also take part in
-strategic decisions and campaign planning.
-
-**Board.** Mohammad Ayoub (founder, history and psychology); **Yara Hamadeh**
-(architect and urban planner; local development plans for many Lebanese towns
-and villages; research in local development, administrative decentralisation
-and local governance); **Mostafa Ezzedine** (lawyer, Beirut Bar Association
-since 2014, appeal lawyer since 2018); **Carine Lteif** (PhD in Geography and
-Spatial Planning, Montpellier; agriculture, water, landscaping); Sameh Halwani
-(visual artist).
-
-Awarded by the Fondation Ghazal and the Fondation de France in December 2021.
-
-**What they publish.** Studies, policy briefs, and a set of interactive maps.
-The one that matters to us is **"Municipal Work in Lebanon"** — an atlas of
-Lebanese municipalities under four headings: Administrative, Demographic,
-Economical-Potential, Financial. It maps administrative divisions, the
-**Unions of Municipalities (UoMs)**, how many member municipalities each union
-holds, which municipalities are in no union, and municipality size.
-
-**Take Action** today is two things: a volunteer application form, and a
-donate button. There is no way to propose a project, cost one, fund one, or
-track one. That gap is the opening.
-
----
-
-## 2. The Nahnoo logic, as their campaigns show it
-
-**Horsh Beirut is the clearest case, and it reads exactly like a pull project.**
-
-1. Nothing was broken and nobody had filed a complaint. Beirut's largest park
-   had been rehabilitated in 1995 and then **kept closed to the public** —
-   open, as their page puts it, only to western foreigners.
-2. Nahnoo **researched** it and produced a **"Roadmap to Reopen Horsh Beirut"**
-   — a worked proposal, not a grievance.
-3. They formed a **coalition with other concerned NGOs**.
-4. They **proposed the roadmap to the Municipality**.
-5. **Five years** of sustained campaigning and awareness-raising.
-6. The park opened to all in **2015**.
-7. The campaign did not stop, because the win was partial: a fence had been
-   put up separating the low-income Qasqas side from the rest.
-
-**Their other campaigns, and what each one proves:**
-
-| Campaign | What it shows |
-|---|---|
-| Save the "Red House" | **Led by the community, supported by Nahnoo.** So a campaign can start from residents — but an organisation carries it. |
-| Municipal Stadium | They campaigned **against a municipality's decision** and stopped the project. |
-| Ramlet al Bayda for All | They produced hard evidence of developer violations and of corruption in the Governor's office — **and lost**; Eden Bay was built. |
-| Municipalities under the Spotlight | Pushes councils to publish every decision online, citing **Articles 45, 55 and 76 of the Municipal Act** on the public's right of access. |
-| The Coast for All | Mapping coastal violations in Beirut. |
-| Our Crafts, Our Identity | Organising an unprotected trade to take part in policy reform. |
-
----
-
-## 3. What this answers
-
-His instruction was "same logic as Nahnoo" to both open questions.
-
-**Who can start a pull project?** Horsh Beirut was started by an organisation
-that could do the research and build a coalition. The Red House was started by
-the community **with an organisation behind it**. So: anyone can raise it, but
-a pull project does not move until an organisation takes it on and does the
-research. That is a real role for the expert account, and it is the same shape
-as the repair side, where a request does not move until a council certifies it.
-
-**Which comes first, the backing or the council's yes?** **The backing, with
-the research in hand.** Approval is the *outcome* of the campaign, not a gate
-in front of it — five years of it, in Horsh Beirut's case. The proposal goes
-public as a researched roadmap, gathers a coalition, and arrives at the
-council with weight behind it.
-
----
-
-## 4. How a partnership would actually work
-
-**What each side has that the other does not. This is the whole argument.**
-
-| Nahnoo has | We have |
-|---|---|
-| 385 municipalities reached, 8,258 citizens trained | 450 councils and 84 expert organisations mapped, with logos and governorates |
-| Research committees across urbanism, law, environment, journalism | 84 templates with unit rates, milestones and evidence requirements |
-| Deep knowledge of the Municipal Act and of what approval a thing needs | A costing engine, a price band, and milestone-by-milestone release |
-| An atlas of municipalities, unions, sizes and finances | Escrow, verification, and a worked money flow |
-| Credibility with government since 2009, and an award to point at | A platform. Their Take Action page is a volunteer form and a donate button |
+| 385 municipalities reached | 450 councils mapped, with logos and governorates |
+| 8,258 citizens trained in civic education, urban rights, community organising and inclusive planning | 84 expert organisations, tagged by governorate |
+| Volunteer research committees: urbanism, law, sociology, local development, political science, environment, investigative journalism | 84 templates with unit rates, milestones and evidence requirements |
+| Municipal Act expertise — they campaign on Articles 45, 55 and 76 | A costing engine and a price band |
+| An atlas of municipalities, **Unions of Municipalities**, sizes and finances | Escrow, milestone release, 20% retention, independent verification |
+| Sixteen years of credibility, and a Fondation de France award | A working platform |
+| **Take Action = a volunteer form, a donate button, and a petition** | **Nothing to point the machine at but potholes** |
 
 **Four shapes, cheapest first:**
 
-1. **Nahnoo as the first expert organisation on the pull side.** They already
-   run campaigns that are pull projects in everything but name. Put one — a
-   public space project — on the platform as the first of its kind, and let it
-   prove the chain end to end before anything is generalised.
+1. **One campaign, end to end.** Put a single existing Nahnoo campaign on the
+   platform as the first pull project and let it prove the chain. Tyre is the
+   obvious candidate: a defined asset, a named municipality, a plan already
+   written, and local youth already organised.
+2. **They write the building templates.** Each needs research, milestones,
+   evidence, **what approval it requires**, and **a local expert who can apply
+   for it**. Their volunteer research committees are exactly that resource.
+3. **They become the approvals layer.** "What approval does this need, and from
+   whom" is the hardest unknown in the whole idea. They hold it. This is the
+   single most valuable thing they could bring.
+4. **Distribution.** 8,258 people already trained to engage their councils.
 
-2. **Nahnoo writes the building-template catalogue** (TODO 5.14b). Each
-   building template needs research, milestones, evidence, **what government
-   approval it requires**, and **a local expert partner who can apply for it**.
-   Volunteer research committees in urbanism, law and environment are exactly
-   the resource that work needs, and it is what they already do.
-
-3. **Nahnoo as the approvals layer.** "What approval does this need, and from
-   whom" is the hardest unknown in the whole pull idea. They hold it — the
-   Municipal Act, the decentralisation work, 385 municipalities' worth of
-   contact. This is the single most valuable thing they could bring.
-
-4. **Distribution.** 8,258 trained citizens, already taught to engage with
-   their councils, is the nearest thing in Lebanon to a ready audience for
-   pull projects.
+**How to approach them, when the time comes.** Not as a vendor and not as a
+funder. The honest opening is the gap in their own Take Action page: they can
+win an argument and cannot build the thing. Lead with Tyre — a plan they have
+already written that has no money, no costing and no delivery mechanism behind
+it — and offer the machinery, not advice.
 
 ---
 
-## 5. The workflow, in the platform's own words
+## 5. Nahnoo, read off their site
 
-The repair chain is **Report → Certify → Fix → Completed**. The pull chain
-from Nahnoo's logic:
+**Founded** as a student club at the Lebanese University in 2003; registered
+with the Ministry of Interior as a non-profit in **2009**. "Nahnoo" is Arabic
+for **"us"**. The founding story is the umbrella idea almost exactly: student
+life had been carved up by sectarian political parties, and the club existed to
+build one shared space across those lines.
 
-| Step | What happens | Who acts |
+**Self-description:** "a research, capacity building and advocacy platform for
+participatory public policy-making." Three areas: **Public Spaces, Good
+Governance, Arts & Cultural Heritage.**
+
+**Their own figures:** **385** municipalities reached · **8,258** citizens
+trained · **13** advocacy campaigns.
+
+**Three arms.**
+- **Research** — evidence-based studies on public space governance, heritage,
+  urban planning, youth civic engagement and good governance, with academic
+  institutions, urban experts and local communities.
+- **Capacity building** — training for youth, activists and community leaders
+  in civic education, urban rights, community organising and inclusive planning.
+- **Advocacy campaigns** — the 13 below.
+
+**Staffing.** Volunteer-based. Volunteers sit on committees, do the research,
+take part in strategic decisions, plan the campaigns, grow the stakeholder
+network and run fundraising.
+
+**Board.** Mohammad Ayoub (founder; history and psychology) · **Yara Hamadeh**
+(architect and urban planner; local development plans for many Lebanese towns
+and villages; decentralisation and local governance) · Mostafa Ezzedine
+(lawyer, Beirut Bar Association 2014, appeal lawyer 2018) · **Carine Lteif**
+(PhD, Geography and Spatial Planning, Montpellier; agriculture, water,
+landscaping) · Sameh Halwani (visual artist, founder of the Gudran Foundation
+for Art and Development, Alexandria).
+
+Awarded by the Fondation Ghazal and the Fondation de France, December 2021.
+
+### All 13 campaigns
+
+| Campaign | Area | What it shows |
 |---|---|---|
-| **Propose** | An opportunity is named. Nothing is broken. | Resident or expert |
-| **Research** | The template says what must be established: who owns the land, which approval is needed, what it costs. Nahnoo's "roadmap". | Expert organisation |
-| **Back** | It goes public. Residents support, sponsor, join. A coalition forms. | Residents, sponsors, other organisations |
-| **Approve** | The council or ministry says yes — as the **outcome** of the backing, not a gate before it. | Council / ministry |
-| **Fix** | Unchanged. The existing machinery. | Expert, funder |
-| **Completed** | Unchanged. | — |
+| **Horch Beirut for All** | Public space | The template. Park renovated 1995, kept closed, open only to western foreigners. Researched **"Roadmap to Reopen Horsh Beirut"** → NGO coalition → put to the Municipality → **5 years** → opened 2015. Campaign continued because a fence split off the low-income Qasqas side. |
+| **Our Garden is our Image — Tyre** (*Jnainetna, Souretna*) | Public space | **The best fit for us.** 120,000 m² park the municipality owns and neglected. Built **with local youth**. Their plan has four parts: a design taking in the needs of each group who will use it; a **maintenance plan**; a **management and protection plan** (regulation, logistics, security); and activities to bring it back to life. That is a template. |
+| **The Coast for All** | Public space | Seeks to amend **budget Law 64/2017**. Their figures: over **5 million m²** of encroachment; only **20% of the 220 km coastline** left unoccupied, about 40 km. **Has a petition** — their one backing mechanism. |
+| **Ramlet al Bayda for All** | Public space | They produced hard evidence of developer violations and of corruption in the Governor's office — **and lost**. Eden Bay was built. |
+| **Municipal Stadium** (*ليضل الملعب بلدي*) | Public space | Campaigned **against a municipality's decision**, with Tarik el-Jdideh residents, and **stopped the project**. |
+| **Dalieh of Raouche** | Public space | They **joined** a civil campaign that already existed (2013) rather than leading it. |
+| **Stop the Fouad Boutros Highway** | Public space | A coalition against a road scheme. |
+| **Adloun Coast** | Public space | One of the few remaining sea turtle nesting grounds; archaeological and ecological significance. |
+| **Municipalities under the Spotlight** | Good governance | Pushes councils to publish every decision online, citing **Articles 45, 55 and 76 of the Municipal Act** on the public's right of access. |
+| **Shams Initiative** | Good governance | A collective formed out of the 2019 uprising. |
+| **Save the "Red House"** | Heritage / governance | **Led by the community, supported by Nahnoo** — grassroots events, discussion, media. |
+| **Baalbeck Temples… in the Heart of Baalbeck** | Heritage | Reconnect the temple with the city around it, and the residents with the festivals held inside it. Economic and social development, not preservation alone. |
+| **Our Crafts, Our Identity** | Heritage | Organise unprotected handicraft workers to take part in policy reform. |
 
-Two of those four new steps are already half-built: **Fix** and **Completed**
-need nothing. **Research** is a template, which is what the 84 already are.
-Only **Propose** and **Back** are genuinely new.
-
----
-
-## 6. The Lebanese market for this
-
-**Measured, from Nahnoo's own page:** 385 municipalities reached, 8,258
-citizens trained, 13 campaigns since 2009.
-
-**My reading, not measured:**
-
-- **Unions of Municipalities are the sales unit.** Nahnoo's atlas maps them
-  because they matter — one union holds many member municipalities. Selling to
-  a union is selling to a dozen councils at once. We have never looked at UoMs.
-- **Diaspora is the strongest fit, and we already have the seat.** Sponsor
-  already carries Diaspora. A pothole in a town you left is a poor thing to ask
-  a diaspora donor to fund; **a park, a food kitchen or a restored building in
-  your home village is exactly what they already give to**, through family and
-  church and village associations. Pull projects turn an awkward product into
-  a natural one. I have no figures for Lebanese diaspora giving — that is worth
-  finding before leaning on it.
-- **The Instagram initiatives** he described are the volunteer layer Nahnoo
-  already organises by committee. They are the same people.
-- **The 84 experts already on the platform** are the supply side on day one.
+### What they publish
+Studies, policy briefs and interactive maps. The one that matters to us is
+**"Municipal Work in Lebanon"** — an atlas under four headings (Administrative,
+Demographic, Economical-Potential, Financial) mapping administrative divisions,
+**Unions of Municipalities**, how many member municipalities each union holds,
+which municipalities belong to no union, and municipality size.
 
 ---
 
-## 7. What I would want him to decide, and the risks I would name
+## 6. Lebanese diaspora and money from abroad
 
-**The real tension.** Nahnoo's method is adversarial where it has to be. They
-campaigned **against** a municipality's stadium decision and stopped it. They
-published evidence of corruption in a Governor's office. BaladiSolve sells to
-councils. A partner who campaigns against a council could cost us that council.
-That has to be faced before any public partnership, not after.
+All figures below come from the sources listed at the end. Where a number is
+contested or calculated, it says so.
 
-**They have no money.** Volunteer-based, donation-funded. What they bring is
-research, network and credibility — not revenue. Any arrangement has to be
-worth their volunteers' time, not their budget.
+### Remittances
+- **2024: $5.8 billion**, down **13.4%** from 2023 — World Bank estimate.
+- **2023: $6.7 billion.**
+- **Share of GDP is contested**, because Lebanon's GDP collapsed. The
+  World Bank-linked KNOMAD report put 2023 at **30.7% of GDP — third highest in
+  the world.** Against an official 2024 GDP of $37.9bn one source gets ~15%.
+  No published 2025 figure yet.
 
-**They are slow by design.** Horsh Beirut took five years. Pull projects will
-not move at the speed of a pothole, and the platform should not pretend they do.
+Either way the order of magnitude is clear: **remittances are several times
+what the entire Lebanese municipal sector spends.**
 
-**Nothing has been contacted.** This is analysis off their public site only.
+### Diaspora size
+Contested. Roughly **4–14 million** people of Lebanese birth or descent;
+the Lebanese government's own figure is cited as **15.4 million**; narrowly
+counted, about **1.2 million Lebanese citizens living abroad**.
+
+### How much they give, and to what
+From a 2025 survey by the **Khayrallah Center for Lebanese Diaspora Studies**
+(Feb–Apr 2025, **381 complete responses**):
+
+| Annual giving | Share |
+|---|---|
+| $1,000 – $4,999 | ~a third |
+| $5,000 – $9,999 | ~a third |
+| $10,000 – $49,999 | more than a quarter |
+
+**70% give to causes that benefit the wider community in Lebanon**, not only
+to family. Some also give goods, volunteer skills, and **invest in community
+projects**.
+
+### The finding that matters most
+A Rebuild Consortium brief reports that diaspora members support their places
+of origin **through local associations or municipalities**, and that **some
+municipalities have begun to formalise this as an alternative source of
+finance**, holding digital meetings with diaspora networks to coordinate
+contributions. It adds that **its effectiveness depends heavily on trust
+between diaspora benefactors and local intermediaries.**
+
+A DRC study adds that municipalities **rely on diaspora members abroad for
+technical guidance** on cost-effective, long-term investments. A 2025 academic
+paper notes giving stays inside structured vehicles — development funds,
+endowments — because **political instability and low trust in government limit
+large-scale giving**.
+
+**Read that back against what we built.** Councils are already trying to raise
+money from the diaspora. The blocker named in the research is **trust between
+the giver and the local intermediary.** Escrow, milestone-by-milestone release,
+20% held to the final check and independent verification is a **trust machine** —
+it is the exact answer to the exact problem the research names. And diaspora
+money follows the **village**: a park, a restored building or a food kitchen in
+your home town is what people already give to. A pothole is not.
+
+### The organising unit already exists
+Diaspora groups organise **by village or town**, not only nationally — village
+and hometown associations that fund public projects in their place of origin.
+Zahlé's expatriate association (founded 2018) is a named example. **Those
+associations are a sponsor account type we have not modelled.**
+
+### What is still unknown
+- No total for how much hometown associations actually send.
+- No breakdown of what share of diaspora giving reaches municipalities.
+- The full Khayrallah PDF has figures I only have in summary.
+
+---
+
+## 7. The risks to face before anything public
+
+1. **Nahnoo campaigns against councils when it has to.** They stopped a
+   municipality's stadium project and published evidence of corruption in a
+   Governor's office. We sell to councils. Decide the public shape of any
+   partnership before announcing it.
+2. **They have no money.** Volunteer-based, donation-funded. They bring
+   research, network and credibility — not revenue. Any arrangement must be
+   worth their volunteers' time, not their budget.
+3. **They are slow by design.** Horsh Beirut took five years. Pull projects
+   will not move at the speed of a pothole and the platform should not pretend
+   they do.
+4. **They lose sometimes.** Ramlet al Bayda was lost with the evidence in hand.
+   A pull project can fail at Approve, and money taken at Back must be
+   returnable.
+
+---
+
+## Sources
+
+- [World Bank: Lebanon received $5.8bn in remittances in 2024](https://today.lorientlejour.com/article/1449753/world-bank-lebanon-received-58-billion-in-remittances-in-2024.html)
+- [Lebanon received $6.7bn in remittances in 2023](https://today.lorientlejour.com/article/1419163/lebanon-received-67-billion-in-remittances-in-2023-world-bank.html)
+- [Global remittance growth contrasts with Lebanon's 13.4% drop in 2024](https://en.kataeb.org/articles/global-remittance-growth-contrasts-with-lebanons-134-drop-in-2024)
+- [Lebanese Diaspora Philanthropy Report, Khayrallah Center, 2025](https://lebanesestudies.ncsu.edu/news/2025/09/02/lebanese-diaspora-philanthropy-report/)
+- [The report itself (PDF)](https://lebanesestudies.ncsu.edu/wp-content/uploads/sites/524/2025/08/2025-Philanthropy-Report-Final.pdf)
+- [Rebuild Consortium: the Lebanese diaspora and the health system (PDF)](https://www.rebuildconsortium.com/wp-content/uploads/2026/03/Lebanon-diaspora-brief.pdf)
+- [DRC: diaspora engagement in humanitarian response and economic recovery (PDF)](https://drc.ngo/media/yzoflsho/research-on-diaspora-engagement-in-humanitarian-response-and-economic-recovery-in-selected-areas-of-lebanon-phase-2.pdf)
+- [UN DESA, Labaki: Lebanese emigration (PDF)](https://www.un.org/en/development/desa/population/events/pdf/expert/11/Paper13_Labaki.pdf)
+- [Lebanese diaspora — Wikipedia](https://wikipedia.com/wiki/Lebanese_diaspora)
+- [Goethe-Institut: Lebanese emigrants and NGOs, a bridge to the roots](https://www.goethe.de/prj/ruy/en/dos/diaspora-et-exile/26908729.html)
+- [Nahnoo](https://nahnoo.org/) · [About](https://nahnoo.org/about/) · [Campaigns](https://nahnoo.org/advocacy-campaign/) · [Horch Beirut](https://nahnoo.org/public_spaces/horch-beirut-for-all/) · [Tyre](https://nahnoo.org/public_spaces/our-garden-is-our-image-tyre/) · [The Coast for All](https://nahnoo.org/public_spaces/the-coast-for-all/) · [Municipalities under the Spotlight](https://nahnoo.org/good_governance/municipalities-under-the-spotlight/) · [Municipal Work in Lebanon atlas](https://nahnoo.org/maps/municipalworkinlebanon/)
