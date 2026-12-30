@@ -416,6 +416,12 @@ img{max-width:100%;display:block}
 .chip:hover{border-color:var(--accent);color:var(--ink)}
 .chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .chip .c{opacity:.65;font-family:var(--mono);font-size:11px;margin-left:5px}
+/* A select that sits level with the chips beside it, so the filter row
+   reads as one row rather than a row plus a form control. */
+.chipsel{border:1px solid var(--line);background:var(--card);color:var(--dim);
+  border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;font-weight:600}
+.chipsel:hover{border-color:var(--accent);color:var(--ink)}
+.chipsel:focus{outline:none;border-color:var(--navy);color:var(--ink)}
 .searchrow{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
 .searchrow input,.searchrow select{border:1px solid var(--line);background:var(--card);color:var(--ink);
   border-radius:8px;padding:9px 12px;font:inherit;font-size:14px;min-width:150px}
@@ -23657,6 +23663,56 @@ function xHanded(){
    every firm saw the same 5 current and 7 completed, none of them
    theirs. A seat's lists are what that seat is responsible for. */
 function xIsMine(p){ return (p.expert && p.expert.n) === X7ORG; }
+
+/* ---- what this firm actually does ----
+   HIS POINT, and he was right: the skills were assigned long ago and I
+   looked in the wrong place. D.experts is the map \u2014 a name, a pin, a
+   governorate. D.leads is the directory: all 186 organisations, every
+   one tagged with the kinds of work it does, several where that is true
+   (North Lebanon Water Establishment is water and sewage), and 38 marked
+   national. Every one of the 17 firms already holding a job carries the
+   tag for that job's type, so nothing here is invented.
+
+   The tag vocabulary is the eight types plus three that fund rather than
+   build \u2014 orgbiz, sponsorngo, embassies \u2014 which never match a job. */
+var TYPE_TAG = { 'Electricity':'electricity', 'Waste Collection':'waste',
+  'Water':'water', 'Public Land & Pavements':'publicland',
+  'Environment':'environment', 'Roads & Traffic':'roads',
+  'Sewage':'sewage', 'NGOs & Initiatives':'ngoinit' };
+function leadOf(name){
+  var L = D.leads || [];
+  for(var i = 0; i < L.length; i++) if(L[i].n === name) return L[i];
+  return null;
+}
+function x7Lead(){ return leadOf(X7ORG); }
+function x7Tags(){ var l = x7Lead(); return (l && l.tags) || []; }
+/* A national firm has no home region to be outside of. */
+function x7National(){ var l = x7Lead(); return !!(l && l.nat); }
+function x7Gov(){ var l = x7Lead(); return (l && l.g) || null; }
+
+function inMyField(p){
+  var t = TYPE_TAG[p.ty];
+  return !!t && x7Tags().indexOf(t) >= 0;
+}
+function inMyArea(p){
+  if(x7National()) return true;
+  var g = x7Gov();
+  return !g || p.g === g;
+}
+
+/* The two filters are separate because they answer separate questions,
+   and a firm can want either on its own: everything I am qualified for,
+   or everything near me whoever does it. Saved on the seat so a trip
+   into a job and back does not reset them. */
+var XFIELD = 1, XAREA = 1, XTYPE = '';
+function xAllRows(){
+  return pool().filter(function(p){
+    if(XFIELD && !inMyField(p)) return false;
+    if(XAREA && !inMyArea(p)) return false;
+    if(XTYPE && p.ty !== XTYPE) return false;
+    return true;
+  });
+}
 function xCurrent(){
   return pool().filter(function(p){
     return xIsMine(p) && (p.st === 'progress' || p.st === 'fixed'); });
@@ -23751,6 +23807,11 @@ function xRailHTML(){
       '" data-x7pick="home"><span class="riname">Dashboard</span></button>' +
     '<button type="button" class="ri' + (XPICK === 'map' ? ' on' : '') +
       '" data-x7pick="map"><span class="riname">Map</span></button>' +
+    /* Above the groups, where the council keeps its own All projects:
+       the register first, then what you hold inside it. */
+    '<button type="button" class="ri' + (XPICK === 'allp' ? ' on' : '') +
+      '" data-x7pick="allp"><span class="riname">All projects</span>' +
+      '<span class="n">' + num(xAllRows().length) + '</span></button>' +
     '<div class="rdiv"></div>';
 
   XTREE.forEach(function(g){
@@ -24052,6 +24113,41 @@ function xPageHTML(){
         xListHTML(rs, 0, XWHY[n.k] || 'Nothing here.') +
       '</section></div>';
   }
+  if(XPICK === 'allp'){
+    var ar = xAllRows(), lead = x7Lead();
+    var tagNames = Object.keys(TYPE_TAG).filter(function(t){
+      return x7Tags().indexOf(TYPE_TAG[t]) >= 0; });
+    var where = x7National() ? 'anywhere in Lebanon'
+      : (GOVN[x7Gov()] || 'their own governorate');
+    return '<div class="ph"><h3>All projects</h3><em>' + num(ar.length) +
+        ' of ' + num(pool().length) + '</em></div>' +
+      '<div class="mbody">' +
+      '<p class="dbxw" style="margin:0 0 12px">' +
+        (tagNames.length
+          ? esc(X7ORG) + ' is listed for ' + esc(tagNames.join(', ')) + ', '
+          : esc(X7ORG) + ' carries no work type in the directory, ') +
+        'working ' + esc(where) + '. ' +
+        (x7National() ? 'That listing is where the filter comes from, '
+          : 'Both filters come from that listing, ') +
+        'not from this page.</p>' +
+      '<div class="chips" style="margin-bottom:14px">' +
+        '<button type="button" class="chip' + (XFIELD ? ' on' : '') +
+          '" data-x7f="field">In my field</button>' +
+        (x7National() ? ''
+          : '<button type="button" class="chip' + (XAREA ? ' on' : '') +
+            '" data-x7f="area">In my area</button>') +
+        '<select class="chipsel" data-x7ty>' +
+          '<option value="">Every kind of work</option>' +
+          TYPES.map(function(t){
+            return '<option value="' + esc(t) + '"' +
+              (XTYPE === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') +
+        '</select>' +
+      '</div>' +
+      '<section class="dbx">' +
+        xListHTML(ar, 0, 'Nothing matches those filters. ' +
+          'Turn one off to widen it.') +
+      '</section></div>';
+  }
   if(XPICK === 'map'){
     var m = xOpenToBids().length, c = xCurrent().length, dn = xCompleted().length;
     return '<div class="ph"><h3>Map</h3><em>' + num(m + c + dn) +
@@ -24129,8 +24225,23 @@ document.addEventListener('click', function(e){
   if(!document.getElementById('seat7')) return;
   var f = e.target.closest ? e.target.closest('[data-x7fold]') : null;
   if(f){ var k = f.getAttribute('data-x7fold'); XFOLD[k] = !XFOLD[k]; xGo(); return; }
+  var ff = e.target.closest ? e.target.closest('[data-x7f]') : null;
+  if(ff){
+    var w = ff.getAttribute('data-x7f');
+    if(w === 'field') XFIELD = XFIELD ? 0 : 1; else XAREA = XAREA ? 0 : 1;
+    xGo(); return;
+  }
   var b = e.target.closest ? e.target.closest('[data-x7pick]') : null;
   if(b){ XPICK = b.getAttribute('data-x7pick'); xGo(); return; }
+});
+
+/* The kind-of-work dropdown. A select changes, it does not click. */
+document.addEventListener('change', function(e){
+  if(!document.getElementById('seat7')) return;
+  var t = e.target;
+  if(!t || !t.getAttribute || t.getAttribute('data-x7ty') === null) return;
+  XTYPE = t.value;
+  xGo();
 });
 
 /* The route calls this; nothing runs at parse time. */
