@@ -7699,7 +7699,7 @@ function msRowHTML(p, i, nm){
   /* Past and future say nothing about state. Only the one in hand does. */
   var tag = where === 'here' && st
     ? '<i class="wmst wmst-' + st + '">' + esc(MSTATE[st].n) + '</i>' : '';
-  var right = pays ? money(pays) : bySponsor(p) ? '\u2014' : 'no payment';
+  var right = pays ? money(pays) : isExternal(p) ? '\u2014' : 'no payment';
   var said;
   if(where === 'past'){
     said = r
@@ -7799,7 +7799,7 @@ function msPanelHTML(p){
   if(st !== 'fix' && st !== 'done') return '';
   var ms = msOf(p);
   if(!ms.length) return '';
-  var groups = msGroups(p), at = msAt(p), ext = bySponsor(p);
+  var groups = msGroups(p), at = msAt(p), ext = isExternal(p);
   var body = groups.map(function(g){
     /* A one-pass or study template has a single unnamed group, so it gets
        no header \u2014 the list is the whole thing. 55 of the 84 are that
@@ -7818,9 +7818,9 @@ function msPanelHTML(p){
     '<p class="wr-l">' + (ext
       ? 'Each milestone needs a photograph before the next one starts, and ' +
         'that is what releases its share of the money.'
-      : 'The council\u2019s own crew is doing this one, so no money moves on ' +
-        'a milestone. Each one still needs a photograph and a note before ' +
-        'the next starts.') + '</p>' +
+      : 'The council\u2019s own crew is doing this one out of its own budget, ' +
+        'so nobody is invoiced and no money moves on a milestone. Each one ' +
+        'still needs a photograph and a note before the next starts.') + '</p>' +
     body +
     (ext ? '<p class="wonote">Nothing is released on a milestone until ' +
       'somebody has signed for it.</p>' : '') +
@@ -18006,12 +18006,21 @@ function myOrgSponsor(){ return myRole() === 'sponsor' ? DEMO_SPONSOR : null; }
 function msOf(p){ var t = tmetaForProject(p); return (t && t.ms) || []; }
 /* The release schedule, as [share, stepIndex, wording]. */
 function relOf(p){ var t = tmetaForProject(p); return (t && t.rel) || []; }
-/* What a step releases, in dollars and as a share. Internal jobs release
-   nothing \u2014 HIS CALL: a council does not pay its own crew in instalments,
-   and the rate card prices what a contractor charges, not what a crew costs.
-   So on an internal job the steps are a work checklist and nothing else. */
+/* What a step releases, in dollars and as a share. A council's OWN crew
+   paid out of its OWN budget releases nothing \u2014 HIS CALL: a council does not
+   pay its own crew in instalments, and the rate card prices what a contractor
+   charges, not what a crew costs. There the steps are a work checklist.
+
+   This used to test bySponsor, which answered only half the question. Money
+   moves in stages for two reasons: a contractor being paid for work done, and
+   escrow being released against progress. The code knew only the second, so a
+   firm on a council-funded job was paid in stages nowhere \u2014 and the two
+   largest jobs on the platform, a $339,945 solar plant and $38,608 of street
+   lighting, had no staged money and no verifier check on any milestone.
+   isExternal is the site's own test for "somebody outside is in this", and it
+   covers both reasons at once. HIS CALL, 30 Dec. */
 function msPays(p, i){
-  if(!bySponsor(p)) return 0;
+  if(!isExternal(p)) return 0;
   return relOf(p).filter(function(r){ return r[1] === i; })
     .reduce(function(a, r){ return a + (r[0] || 0); }, 0);
 }
@@ -18128,13 +18137,13 @@ function msCanSubmit(p, i){
 }
 /* Money accepted so far: the tranches on milestones that passed. */
 function msReleased(p){
-  if(!bySponsor(p)) return 0;
+  if(!isExternal(p)) return 0;
   return relOf(p).filter(function(r){ return msIsVerified(p, r[1]); })
     .reduce(function(a, r){ return a + Math.round(fundPrice(p) * r[0] / 100); }, 0);
 }
 /* Money sitting with the council, sent in and not yet looked at. */
 function msAwaiting(p){
-  if(!bySponsor(p)) return 0;
+  if(!isExternal(p)) return 0;
   return relOf(p).filter(function(r){ return msState(p, r[1]) === 'submitted'; })
     .reduce(function(a, r){ return a + Math.round(fundPrice(p) * r[0] / 100); }, 0);
 }
