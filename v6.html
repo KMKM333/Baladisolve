@@ -5457,6 +5457,13 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .pill.p-external{background:#efebfa;color:#6b4fc9}
 .seat6 .pill.p-completed{background:#e3f6e9;color:#15803D}
 .seat6 .pill.p-off{background:#eef1f5;color:#5b6675}
+/* Certification, carried on the contractor's rows. Certified reads as a
+   settled fact, uncertified as a plain one, so the first is tinted and
+   the second stays in the row's own greys rather than shouting a warning
+   at 97 of 104 rows. */
+.seat6 .pill.p-cert{background:#e3f6e9;color:#15803D}
+.seat6 .pill.p-uncert{background:#f2f4f7;color:#6b7686}
+.seat6 .xrgo .ct{flex:0 0 auto;margin-left:6px}
 .seat6 .empty{padding:16px 12px;font-size:12.5px;color:var(--faint);background:#fbfcfd;
   text-align:center}
 .seat6 .sect{display:flex;align-items:baseline;gap:9px;padding:7px 10px;background:#f7f9fb;
@@ -23752,11 +23759,17 @@ function inMyArea(p){
    or everything near me whoever does it. Saved on the seat so a trip
    into a job and back does not reset them. */
 var XFIELD = 1, XAREA = 1, XTYPE = '';
+/* '' every row, 'certified' or 'pending' to narrow. Asked for alongside
+   the tag: 7 certified jobs sit unopened among 97 uncertified ones, and
+   scrolling for them is not a search. */
+var XCERT = '';
 function xAllRows(){
   return pool().filter(function(p){
     if(XFIELD && !inMyField(p)) return false;
     if(XAREA && !inMyArea(p)) return false;
     if(XTYPE && p.ty !== XTYPE) return false;
+    if(XCERT === 'certified' && !isCertified(p)) return false;
+    if(XCERT === 'pending' && isCertified(p)) return false;
     return true;
   });
 }
@@ -23926,6 +23939,11 @@ function xCell(area, html){
    Both answers come from the same two places — the winner of a bid and
    the contractor named on the job — so they are read once, here, rather
    than tested again at each callsite with a slightly different list. */
+/* Certified or not, read in one place. The register stores it as
+   certSt, 'certified' or 'pending'; everything else here says it in his
+   two words. */
+function isCertified(p){ return !!p && p.certSt === 'certified'; }
+
 function xFirmOn(p){
   return wonBy(p) || (p.expert && p.expert.n) || null;
 }
@@ -23953,6 +23971,15 @@ function xRowHTML(p){
       '<span class="t">' + esc(p.t) + '</span>' +
       '<span class="l">' + esc(townOf(p)) + '</span>' +
       '<span class="st"><span class="pill">' + esc(xStepOf(p)) + '</span></span>' +
+      /* HIS RULING, 30 Dec: tag every row, not only the odd ones. It is
+         not what the chip already says. Of the 104 rows reading Request
+         Project, 97 are uncertified and 7 are certified — councils that
+         certified a job and then left it, neither opened to bids nor
+         handed to anyone — and until now those 7 looked identical to the
+         97. His words, and the register's: Certified, Uncertified. */
+      '<span class="ct"><span class="pill ' +
+        (isCertified(p) ? 'p-cert">Certified' : 'p-uncert">Uncertified') +
+        '</span></span>' +
       '<span class="v">' + (pr.v ? money(pr.v) : '\u2014') + '</span>' +
       '<span class="go">Open</span>' +
     '</button>' +
@@ -24253,6 +24280,15 @@ function xPageHTML(){
             return '<option value="' + esc(t) + '"' +
               (XTYPE === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') +
         '</select>' +
+        /* The certification filter he asked for beside the tag. Three
+           states, worded as the rows are, so the control and the thing it
+           hides use one vocabulary. */
+        '<select class="chipsel" data-x7cert>' +
+          ['', 'certified', 'pending'].map(function(v, k){
+            return '<option value="' + v + '"' + (XCERT === v ? ' selected' : '') +
+              '>' + ['Certified and uncertified', 'Certified only',
+                     'Uncertified only'][k] + '</option>'; }).join('') +
+        '</select>' +
       '</div>' +
       '<section class="dbx">' +
         xListHTML(ar, 0, 'Nothing matches those filters. ' +
@@ -24379,9 +24415,9 @@ document.addEventListener('click', function(e){
 document.addEventListener('change', function(e){
   if(!document.getElementById('seat7')) return;
   var t = e.target;
-  if(!t || !t.getAttribute || t.getAttribute('data-x7ty') === null) return;
-  XTYPE = t.value;
-  xGo();
+  if(!t || !t.getAttribute) return;
+  if(t.getAttribute('data-x7ty') !== null){ XTYPE = t.value; xGo(); return; }
+  if(t.getAttribute('data-x7cert') !== null){ XCERT = t.value; xGo(); return; }
 });
 
 /* The route calls this; nothing runs at parse time. */
