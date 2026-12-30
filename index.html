@@ -60,6 +60,7 @@ img{max-width:100%;display:block}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 /* Wider page, with a gutter between the old one and none. */
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 15px}
+.backbar{padding:18px 0 0}
 
 /* ---------- topbar ---------- */
 .top{position:sticky;top:0;z-index:70;background:var(--card);border-bottom:1px solid var(--line)}
@@ -3948,6 +3949,51 @@ function footHTML(){
 /* ---------------- router ---------------- */
 var VIEWS = {};
 function go(h){ location.hash = h; }
+/* HIS CALL, 30 Dec (6.5): "back to go back to previous page whatever the
+   workflow." Ported from v6.html. This file has no .../from/ crumb and no
+   seat layouts, so it is the stack and nothing else. */
+var NAVBACK = [], NAVLAST = null;
+function navTrack(h){
+  if(h === NAVLAST) return;            /* a re-render, not a navigation */
+  if(NAVLAST !== null){
+    /* Arriving at the page on top of the stack means the reader went back.
+       Popping it is what stops Back bouncing between two pages for ever. */
+    if(NAVBACK[NAVBACK.length - 1] === h) NAVBACK.pop();
+    else {
+      NAVBACK.push(NAVLAST);
+      if(NAVBACK.length > 24) NAVBACK.shift();
+    }
+  }
+  NAVLAST = h;
+}
+/* Every name here is the page's own \u2014 the nav's word for it, the record's
+   own title, or the site's own link text. A page with no short name says
+   plain "Back" rather than a name invented here. */
+function navLabel(h){
+  var ps = String(h || '').replace(/^#\/?/, '').split('#')[0]
+    .split('/').filter(function(x){ return x !== ''; });
+  var n = ps[0] || '';
+  var nav = NAV.filter(function(x){ return x[0] === n; })[0];
+  if(nav) return nav[1];
+  if(n === 'work' || n === 'project'){
+    var p = proj(ps[1]);
+    return p ? (p.t || 'the request') : null;
+  }
+  if(n === 'role'){ var r = role(ps[1]);
+    return r ? ('my ' + r.n.toLowerCase() + ' account') : null; }
+  if(n === 'templates') return 'the templates';
+  var NAMED = { handbook:'Handbook', attributes:'Attribute system',
+    baladi:'Baladi Map partnership' };
+  return NAMED[n] || null;
+}
+function backBarHTML(){
+  var href = NAVBACK[NAVBACK.length - 1];
+  if(!href) return '';
+  var lab = navLabel(href);
+  return '<div class="backbar"><div class="wrap">' +
+    '<a class="btn gh sm" href="' + esc(href) + '">\u2190 Back' +
+    (lab ? ' to ' + esc(lab) : '') + '</a></div></div>';
+}
 function route(){
   var raw = (location.hash || '#/').replace(/^#\/?/, '');
   var anchor = '';
@@ -3957,7 +4003,8 @@ function route(){
   var name = parts[0] || 'home';
   var fn = VIEWS[name] || VIEWS.home;
   closePanel();
-  el('app').innerHTML = fn(parts.slice(1)) + footHTML();
+  navTrack(location.hash || '#/');
+  el('app').innerHTML = backBarHTML() + fn(parts.slice(1)) + footHTML();
   /* Only a request page carries the fixed pledge bar, and only that page needs
      the room at the bottom of the footer for it. */
   if(document.body) document.body.className = name === 'project' ? 'hasmpb' : '';
