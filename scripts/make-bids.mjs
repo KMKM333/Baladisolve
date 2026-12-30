@@ -267,8 +267,8 @@ for(const [id, r] of Object.entries(OUT)){
     if(seen.has(b.org)) fail.push(`#${id}: ${b.org} bid twice`);
     seen.add(b.org);
     /* The WINNER's name comes from the request itself, and some requests
-       name a firm that has no entry in the network list (Cedar Engineers,
-       Beqaa Biomedical & Power Systems, South Litani Hydrology Group are
+       name a firm that has no entry in the network list (Laceco Architects & Engineers,
+       Yelloblue, Libanconsult AGM are
        named on records but are not organisations in D.leads). That is the
        record's business, not this file's, so the winner is taken as given.
        Every LOSER, though, must be a real organisation, or this file would

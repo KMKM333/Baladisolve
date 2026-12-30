@@ -38,7 +38,7 @@ BIDS['1040'] = {
   opened:  '12 Mar',          // the day the council opened it to bids
   closes:  '26 Mar',          // the day bidding closed
   bids: [
-    { org:'Cedar Engineers',        usd: 8450, when:'15 Mar' },
+    { org:'Laceco Architects & Engineers',        usd: 8450, when:'15 Mar' },
     { org:'South Litani Hydrology', usd: 9100, when:'19 Mar' },
     { org:'Khatib & Alami',         usd: 7980, when:'24 Mar' }
   ],

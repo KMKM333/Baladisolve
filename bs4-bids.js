@@ -22,7 +22,7 @@ window.__BS_BIDS__ = {
   "closes": "7 Jul",
   "bids": [
    {
-    "org": "Cedar Engineers",
+    "org": "Laceco Architects & Engineers",
     "usd": 24000,
     "when": "24 Jun",
     "won": true
@@ -43,7 +43,7 @@ window.__BS_BIDS__ = {
     "when": "26 Jun"
    }
   ],
-  "won": "Cedar Engineers",
+  "won": "Laceco Architects & Engineers",
   "why": "lowest",
   "msTotal": 6,
   "ms": [
@@ -64,7 +64,7 @@ window.__BS_BIDS__ = {
   "closes": "9 Mar",
   "bids": [
    {
-    "org": "Beqaa Biomedical & Power Systems",
+    "org": "Yelloblue",
     "usd": 18000,
     "when": "19 Feb",
     "won": true
@@ -85,7 +85,7 @@ window.__BS_BIDS__ = {
     "when": "24 Feb"
    }
   ],
-  "won": "Beqaa Biomedical & Power Systems",
+  "won": "Yelloblue",
   "why": "lowest",
   "msTotal": 7,
   "ms": [],
@@ -107,13 +107,13 @@ window.__BS_BIDS__ = {
     "when": "6 Sep"
    },
    {
-    "org": "South Litani Hydrology Group",
+    "org": "Libanconsult AGM",
     "usd": 5200,
     "when": "4 Sep",
     "won": true
    }
   ],
-  "won": "South Litani Hydrology Group",
+  "won": "Libanconsult AGM",
   "why": "experience",
   "msTotal": 7,
   "ms": [],
@@ -128,7 +128,7 @@ window.__BS_BIDS__ = {
  },
  "9": {
   "direct": true,
-  "won": "Coastal Recycling Co.",
+  "won": "Averda",
   "msTotal": 6,
   "ms": [
    0,
