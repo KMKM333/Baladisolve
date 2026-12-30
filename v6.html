@@ -4201,6 +4201,24 @@ button.c4st:hover>i{border-color:var(--navy)}
 .dirwhen{margin:0 0 13px;font-size:13px;line-height:1.6;color:var(--dim);max-width:74ch}
 .dirlist{border:1px solid var(--line);border-radius:5px;background:var(--card);
   overflow:hidden}
+.preqr{display:flex;align-items:flex-start;gap:16px;padding:13px 15px}
+.preqr + .preqr{border-top:1px solid var(--line2)}
+.preqw{flex:1;min-width:0}
+.preqtop{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px}
+.preqtop b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.preqd{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.preqst{font-family:var(--mono);font-size:10.5px;letter-spacing:.03em;
+  padding:2px 6px;border-radius:3px;color:var(--dim);background:var(--line2)}
+.preqst.s-asked{color:var(--warn);background:var(--warn-soft)}
+.preqst.s-done{color:var(--ok);background:var(--ok-soft)}
+.preqjob{margin:5px 0 0;font-size:13px;color:var(--dim)}
+.preqjob a{color:var(--navy);text-decoration:none}
+.preqjob a:hover{text-decoration:underline}
+.preqwhy{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--ink);
+  max-width:72ch;font-style:italic}
+.preqline{margin:6px 0 0;font-size:12.5px;line-height:1.6;color:var(--faint);
+  max-width:72ch}
+.preqa{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .dirrow{display:flex;align-items:flex-start;gap:16px;padding:11px 15px}
 .dirrow + .dirrow{border-top:1px solid var(--line2)}
 .dirwho{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 9px}
@@ -12343,6 +12361,77 @@ var SMAP = null, SMAPL = null;
    Every number is a placeholder until somebody checks it against the
    organisation's own published details. The page says so at the top and
    beside every blank, rather than quietly rendering an em dash. */
+/* ---- PROJECT REQUESTS. HIS CALL, 30 Dec. ----
+   A firm asks for a job; the council books a real meeting; the meeting
+   happens off the platform; afterwards the council says how it went. Went
+   well and the job is that firm's \u2014 which is the Choose a contractor
+   route, reached from the firm's side instead of the council's, so no new
+   route and no new step. Did not suit and the job stays where it was.
+   A firm may ask before the job is certified. The council still has to
+   approve, scope and price it first: you cannot hand anyone a job with no
+   measurement and no figure. So those rows say so and link to it. */
+function preqRows(){
+  var out = [];
+  pool().forEach(function(p){
+    asksOf(p).forEach(function(a){ out.push({ p:p, a:a }); });
+  });
+  /* Waiting on the council first, then the ones already settled. */
+  var rank = { asked:0, meeting:1, done:2, declined:3 };
+  return out.sort(function(x, y){
+    return (rank[x.a.st] || 0) - (rank[y.a.st] || 0); });
+}
+function firmRecord(org){
+  return (D.leads || []).filter(function(x){ return x.n === org; })[0] || null;
+}
+function preqRowHTML(r){
+  var p = r.p, a = r.a, cert = p.certSt === 'certified',
+      st = ASKST[a.st] || ASKST.asked, rec = firmRecord(a.org),
+      key = p.id + '|' + a.org + '|';
+  var acts = '';
+  if(a.st === 'asked'){
+    acts = '<button type="button" class="btn sm" data-preq="' + key + 'book">' +
+      'Book meeting</button>';
+  } else if(a.st === 'meeting'){
+    acts = cert
+      ? '<button type="button" class="btn sm" data-preq="' + key + 'done">' +
+          'Went well</button>' +
+        '<button type="button" class="btn gh sm" data-preq="' + key + 'declined">' +
+          'Did not suit</button>'
+      : '<a class="btn gh sm" href="#/work/' + p.id + '">Certify this job first</a>';
+  }
+  return '<div class="preqr">' +
+    '<div class="preqw">' +
+      '<div class="preqtop"><b>' + esc(a.org) + '</b>' +
+        (rec && rec.tags && rec.tags.length ?
+          '<span class="dirused">' + esc(rec.tags[0]) + '</span>' : '') +
+        '<span class="preqst s-' + a.st + '">' + esc(st.n) + '</span>' +
+        '<span class="preqd">asked ' + esc(a.d) + '</span></div>' +
+      '<p class="preqjob">wants <a href="#/work/' + p.id + '">' + esc(p.t) +
+        '</a>' + (p.loc ? ' \u00b7 ' + esc(p.loc) : '') + '</p>' +
+      '<p class="preqwhy">\u201c' + esc(a.why) + '\u201d</p>' +
+      '<p class="preqline">' + esc(st.line) +
+        (a.st === 'meeting' && !cert ?
+          ' This job is not certified yet, so it cannot be given to anyone ' +
+          'until the council has approved, scoped and priced it.' : '') +
+        '</p>' +
+    '</div>' +
+    (acts ? '<div class="preqa">' + acts + '</div>' : '') +
+    '</div>';
+}
+function preqPageHTML(){
+  var rs = preqRows();
+  if(!rs.length) return '<div class="empty">No firm has asked for one of ' +
+    'your jobs yet. A firm asks from the request itself, before the council ' +
+    'has decided how the work is bought.</div>';
+  var waiting = rs.filter(function(r){ return r.a.st === 'asked'; }).length;
+  return '<div class="dirwrap">' +
+    '<p class="dirwhen">A firm has asked to do the work. The council books a ' +
+    'meeting, the meeting happens in person, and afterwards the council says ' +
+    'how it went. Going ahead hands the job to that firm with the reason ' +
+    'published, the same as choosing a contractor any other way.' +
+    (waiting ? ' <b>' + num(waiting) + ' waiting on you.</b>' : '') + '</p>' +
+    '<div class="dirlist">' + rs.map(preqRowHTML).join('') + '</div></div>';
+}
 function dirPageHTML(){
   var total = 0, set = 0;
   REFDIR.forEach(function(c){ c.bodies.forEach(function(b){
@@ -21926,6 +22015,15 @@ function railHTML(){
      stay. The new tree replaces the queue block above them and nothing
      else, so nobody loses a page they had yesterday. The last three are
      real v6 routes, so they are links, not seat buttons. */
+  /* NOT a TREE group: every group there counts requests and together they must
+     account for each exactly once, and a request a firm has asked for is
+     already counted under Certify. This counts asks, which is a different
+     unit, so it stands on its own below the queues. */
+  var pq = preqRows().filter(function(r){ return r.a.st === 'asked'; }).length;
+  out += '<div class="rdiv"></div>' +
+    '<button type="button" class="ri' + (PICK === 'preq' ? ' on' : '') +
+      '" data-s6pick="preq"><span>Project requests</span>' +
+      (pq ? '<span class="n">' + pq + '</span>' : '') + '</button>';
   out += '<div class="sp"></div><div class="rfoot">' +
     '<div class="rdiv"></div>' +
     '<div class="rgrpb nf"><span>My team</span></div>' +
@@ -22513,7 +22611,8 @@ var SEATPAGE = {
   /* Raw text here, not an entity: the page title goes through esc(), so
      an &amp; written in would come out on screen as "&amp;". */
   roles: { n:'Roles & permissions', f:function(){ return rolesPageHTML(); } },
-  dir:   { n:'Referral directory', f:function(){ return dirPageHTML(); } }
+  dir:   { n:'Referral directory', f:function(){ return dirPageHTML(); } },
+  preq:  { n:'Project requests',   f:function(){ return preqPageHTML(); } }
 };
 function pageHTML(){
   if(PICK === 'home') return dashHTML();
@@ -22649,7 +22748,29 @@ document.addEventListener('click', function(e){
     go(); focusPage(); return;
   }
     /* The group chips, same job as TPLFILTER on the public page. */
-    var tg = e.target.closest('[data-s6tplg]');
+    /* The meeting. Going ahead is the Choose a contractor route reached from
+     the firm's side, so it sets the route and the firm and nothing else \u2014
+     every count on the seat is derived, so they all move together. */
+  var pq0 = e.target.closest('[data-preq]');
+  if(pq0){
+    var bits = pq0.getAttribute('data-preq').split('|'),
+        pp = proj(bits[0]), aa = pp && askBy(pp, bits[1]);
+    if(aa){
+      if(bits[2] === 'book') aa.st = 'meeting';
+      else if(bits[2] === 'done'){
+        aa.st = 'done';
+        var fr = firmRecord(aa.org);
+        pp.route = 'named';
+        pp.expert = { n:aa.org, f:(fr && fr.tags && fr.tags[0]) || '' };
+        pp.why = 'Asked for this job itself, met the council, and the council ' +
+          'agreed it could do the work.';
+      }
+      else if(bits[2] === 'declined') aa.st = 'declined';
+      ALL = null;
+      go(); return;
+    }
+  }
+  var tg = e.target.closest('[data-s6tplg]');
     if(tg){ TPLG = tg.getAttribute('data-s6tplg'); go(); return; }
   var pv = e.target.closest('[data-s6pie]');
   if(pv){ PIEV = pv.getAttribute('data-s6pie'); go(); return; }
