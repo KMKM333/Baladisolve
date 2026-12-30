@@ -2492,6 +2492,32 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .wr-opt b{display:block;font-size:13.5px;font-weight:800;margin-bottom:3px}
 .wr-opt span{display:block;font-size:12px;color:var(--faint);line-height:1.4}
 @media(max-width:700px){.wr-pick{grid-template-columns:1fr}}
+/* The two ways through Contract. Same shell and the same option buttons as
+   .wroute/.wr-opt, measured off them rather than guessed, so it reads as one
+   of the family. Two across instead of three, because there are two. */
+.cway{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;
+  background:var(--paper);padding:14px 16px;margin:0 0 16px}
+.cway.done{border-left-color:var(--line2)}
+.cway h3{margin:3px 0 6px;font-size:19px;font-weight:800}
+.cw-l{margin:0 0 8px;font-size:14px;color:var(--ink);max-width:70ch}
+.cw-y{margin:0;font-size:13.5px;color:var(--dim);max-width:70ch}
+.cw-no{margin:11px 0 0;font-size:13px;color:var(--warn);max-width:70ch}
+.cw-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+.cw-opt{display:block;text-align:left;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);padding:11px 13px;font:inherit;color:inherit;cursor:pointer}
+.cw-opt:hover{border-color:var(--accent);box-shadow:var(--lift)}
+.cw-opt b{display:block;font-size:13.5px;font-weight:800;margin-bottom:3px}
+.cw-opt span{display:block;font-size:12px;color:var(--faint);line-height:1.4}
+.cw-firms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px;
+  max-height:330px;overflow-y:auto;padding-top:2px}
+.cw-f{display:block;text-align:left;border:1px solid var(--line);border-radius:9px;
+  background:var(--card);padding:9px 11px;font:inherit;color:inherit;cursor:pointer}
+.cw-f:hover{border-color:var(--accent);box-shadow:var(--lift)}
+.cw-f b{display:block;font-size:13px;font-weight:700;margin-bottom:2px}
+.cw-f span{display:block;font-size:11.5px;color:var(--faint);line-height:1.35}
+.cw-f i{display:block;font-style:normal;font-family:var(--mono);font-size:10px;
+  color:var(--dim);margin-top:4px}
+@media(max-width:700px){.cw-two,.cw-firms{grid-template-columns:1fr}}
 /* ---------- V4 step 5: closing a job ---------- */
 .wsign{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:12px;
   background:var(--paper);padding:14px 16px;margin:0 0 16px}
@@ -17970,6 +17996,89 @@ function routeAsked(p){
   return k !== 'approve' && k !== 'scope';
 }
 var ROPEN = {};
+/* ============ the two ways through Contract ============================
+   HIS CALL, 30 Dec: at this step a council does one of two things — it
+   chooses a firm it already works with, or it publishes the bracket and
+   lets firms bid. Both end with a contractor on the job, which is why
+   they are two methods inside one step and not two steps.
+
+   WHAT WAS MISSING: the route card could set the route to 'named' but
+   never asked WHICH firm, so a council using this could end with a
+   contract and no contractor's name on it. Faraya only carries Khatib &
+   Alami because the record already said so.
+
+   THE SHORTLIST IS THE BIDS FILE'S OWN RULE, copied rather than
+   reinvented, so the firms a council can pick from are exactly the firms
+   that could have bid: tagged for this kind of work, in this governorate
+   or national, and never a sponsor, a business body or an embassy. If
+   the two rules drifted apart the picker would offer firms the bidding
+   never would. */
+var NOT_A_CONTRACTOR = ['orgbiz', 'sponsorngo', 'embassies'];
+function tradeOf(p){
+  var m = tmetaForProject(p);
+  return m && m.g ? m.g : null;
+}
+function firmsFor(p){
+  var g = tradeOf(p), gov = p.g;
+  if(!g) return [];
+  return (D.leads || []).filter(function(l){
+    if(!l.tags || l.tags.indexOf(g) < 0) return false;
+    if(l.tags.every(function(t){ return NOT_A_CONTRACTOR.indexOf(t) >= 0; })) return false;
+    /* beirut holds the national firms, which work everywhere. */
+    return l.g === gov || l.g === 'beirut';
+  });
+}
+var CPICK = {};
+/* The firm list, opened by "Choose a contractor". */
+function firmListHTML(p){
+  var fs = firmsFor(p);
+  if(!fs.length) return '<p class="cw-no">No firm on the register is tagged for ' +
+    'this kind of work in ' + esc(govOf(p)) + ' or nationally. Opening it to ' +
+    'bidding is the only route left.</p>';
+  return '<div class="cw-firms">' + fs.map(function(l){
+    return '<button type="button" class="cw-f" data-cfirm="' + p.id + '|' +
+      esc(l.n) + '"><b>' + esc(l.n) + '</b>' +
+      (l.s ? '<span>' + esc(l.s) + '</span>' : '') +
+      '<i>' + esc(l.g === p.g ? govOf(p) : 'Works nationally') + '</i></button>';
+  }).join('') + '</div>';
+}
+/* The card itself. Only the council sees the buttons; everybody sees where
+   the job got to, because the reason being public is the whole safeguard. */
+function contractWayHTML(p){
+  if(!byExpert(p) && routeOf(p)) return '';
+  var mine = myRole() === 'municipality';
+  var k = routeOf(p), open = CPICK[p.id];
+  if(k === 'named' && p.expert){
+    return '<div class="cway done"><div class="kick">Contract</div>' +
+      '<h3>Chosen, not bid</h3>' +
+      '<p class="cw-l">' + partyA('expert', p.expert.n) + ' was picked by the council. ' +
+      'No bidding \u2014 the job is under the invoice ceiling, so none was required.</p>' +
+      (p.routeWhy ? '<p class="cw-y"><b>The reason, published:</b> ' + esc(p.routeWhy) +
+        '</p>' : '') + '</div>';
+  }
+  if(k === 'bids'){
+    return '<div class="cway done"><div class="kick">Contract</div>' +
+      '<h3>Open to bidding</h3>' +
+      '<p class="cw-l">The bracket is published. Any firm tagged for this work in ' +
+      esc(govOf(p)) + ' or nationally can bid inside it' +
+      (firmsFor(p).length ? ' \u2014 ' + num(firmsFor(p).length) + ' can' : '') + '.</p>' +
+      '</div>';
+  }
+  if(!mine) return '';
+  return '<div class="cway"><div class="kick">Contract</div>' +
+    '<h3>Two ways to get a firm on this</h3>' +
+    '<div class="cw-two">' +
+      '<button type="button" class="cw-opt" data-cway="' + p.id + '|pick">' +
+        '<b>Choose a contractor</b>' +
+        '<span>Hand it to a firm you already work with. No bidding, and your ' +
+        'reason is published with the name.</span></button>' +
+      '<button type="button" class="cw-opt" data-cway="' + p.id + '|open">' +
+        '<b>Open it to bidding</b>' +
+        '<span>Publish the bracket. Firms tagged for this work here can put a ' +
+        'number in, and you pick.</span></button>' +
+    '</div>' +
+    (open ? firmListHTML(p) : '') + '</div>';
+}
 function routePickHTML(p){
   return '<div class="wr-pick">' + ROUTEK.map(function(k){
     var r = ROUTE[k];
@@ -18346,6 +18455,7 @@ VIEWS.work = function(parts){
           '<div class="wrecc">' +
             quickActionsHTML(p, true) +
             extPanelHTML(p, rk) +
+            contractWayHTML(p) +
             routeCardHTML(p) +
             cstatPanelHTML(p) + fundPanelHTML(p) + mergePanelHTML(p) +
             logPanelHTML(p) + signPanelHTML(p) +
@@ -19122,7 +19232,7 @@ document.addEventListener('click', function(ev){
     '[data-join],[data-joinsend],[data-chfold],[data-dpord],' +
     '[data-pbview],[data-pgo],' +
     '[data-hmap],' +
-    '[data-flowv],[data-smf],[data-route],[data-ropen],' +
+    '[data-flowv],[data-smf],[data-route],[data-ropen],[data-cway],[data-cfirm],' +
     '[data-size],[data-cbe],[data-lgk],[data-lgadd],[data-cst],[data-dupe],[data-unmg],' +
       '[data-qfclear],[data-qfcsv],[data-qfsave],[data-qfload],[data-qfdel],[data-fund]') : null;
   if(!t) return;
@@ -19439,6 +19549,38 @@ document.addEventListener('click', function(ev){
   /* Choosing the route is one of the few buttons on this demo that really
      writes to the record, because the whole point of the step is that the
      choice is visible afterwards. A change keeps the first answer. */
+  /* The two ways through Contract. "Open it to bidding" is one press and
+     done. "Choose a contractor" opens the shortlist first, because a route
+     set to 'named' with nobody named is the gap this whole card exists to
+     close. */
+  var cw = t.getAttribute('data-cway');
+  if(cw){
+    var cp = cw.split('|'), cj = proj(cp[0]);
+    if(cj){
+      if(cp[1] === 'open'){
+        cj.route = 'bids';
+        cj.routeWhy = 'Opened to bidding from this demo account \u2014 a council ' +
+          'writes its own reason here.';
+        CPICK[cj.id] = 0;
+      } else { CPICK[cj.id] = CPICK[cj.id] ? 0 : 1; }
+    }
+    route(); return;
+  }
+  var cf = t.getAttribute('data-cfirm');
+  if(cf){
+    var fp = cf.split('|'), fj = proj(fp[0]);
+    var lead = (D.leads || []).filter(function(l){ return l.n === fp[1]; })[0];
+    if(fj && lead){
+      fj.route = 'named';
+      /* The name is the point. Without this the route said "named" and the
+         job carried nobody. */
+      fj.expert = { n:lead.n, f:lead.s || '' };
+      fj.routeWhy = 'Picked from this demo account \u2014 a council writes its own ' +
+        'reason here, and it is published with the name.';
+      CPICK[fj.id] = 0;
+    }
+    route(); return;
+  }
   var rt = t.getAttribute('data-route');
   if(rt){
     var rp = rt.split('|'), tp = proj(rp[0]);
@@ -20783,9 +20925,24 @@ var TREE = [
  { k:'external', n:'External', g:'external', w:'somebody outside',
    q:'An expert or a sponsor holds it \u2014 you can chase, and that is all',
    kids:[
+    /* HIS CALL, 30 Dec. Two ways through this step and only two: the
+       council picks a firm it already works with, or it publishes the
+       bracket and lets firms bid. They are methods, not steps — both end
+       with a contractor on the job — so they are children of Contract
+       rather than steps of their own.
+       The old question and verb here were bidding-only ("An organisation
+       has bid against your bracket", "Choose the bidder"), which named
+       one method on a step that now carries both. */
     { k:'bid', n:'Contract', num:'3', wth:'Experts', f:has('bid'),
-      act:'Choose the bidder',
-      q:'An organisation has bid against your bracket' },
+      act:'Open the file',
+      q:'An outside firm is being brought in \u2014 picked, or bidding',
+      kids:[
+       { k:'cpick', n:'Choose a contractor', act:'Open the file',
+         q:'Handed to a firm the council already works with, with the reason published',
+         f:function(r){ return has('bid')(r) && r.rt === 'named'; } },
+       { k:'copen', n:'Open to bidding', act:'Open the file',
+         q:'The bracket is published and firms can bid inside it',
+         f:function(r){ return has('bid')(r) && r.rt === 'bids'; } }]},
     /* HIS CALL, 29 Dec: Fund sits above Fix, because the money is settled
        before the work starts \u2014 the rail reads in the order the steps
        actually happen. */
