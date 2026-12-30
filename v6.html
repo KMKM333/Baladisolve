@@ -5810,12 +5810,12 @@ button.cn:hover{border-color:var(--accent)}
 <!-- Template metadata: release schedules as numbers, work shape, units of
      measure and milestone titles for all 80 templates. Extracted once from
      bs3-templates.js so nothing downstream has to read the prose. -->
-<script src="bs4-tplmeta.js?d=8"></script>
+<script src="bs4-tplmeta.js?d=9"></script>
 <!-- Which checklist belongs to which request. Reviewed by hand, one at a
      time; the nine that fit nothing are simply absent from this map. -->
-<script src="bs4-assign.js?d=8"></script>
-<script src="bs4-rates.js?d=8"></script>
-<script src="bs4-forecast.js?d=8"></script>
+<script src="bs4-assign.js?d=9"></script>
+<script src="bs4-rates.js?d=9"></script>
+<script src="bs4-forecast.js?d=9"></script>
 <!-- Who bid, who won, who lost, and what each has evidenced since. Built
      by scripts/make-bids.mjs from v6.html's own records, so the winner is
      always the firm the request names and the winning bid is always the
@@ -5824,7 +5824,7 @@ button.cn:hover{border-color:var(--accent)}
      HIS CALL, 30 Dec: load it. It had been built, checked and committed
      on 29 Dec and never given a script tag, so nothing read it and the
      bid lists were guessing. -->
-<script src="bs4-bids.js?d=8"></script>
+<script src="bs4-bids.js?d=9"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -17787,11 +17787,17 @@ function msAwaiting(p){
    row added later carries the index from the press that made it, so this
    table never grows \u2014 it exists to carry the fifteen that predate the rule.
 
-   Two rows are deliberately absent. Halba's "pipe procurement" is buying,
-   not a milestone on tpl-water-1. And Mobile health clinic's "first quarter
-   of service" matches nothing on tpl-ngoinit-6, because that job is on a
-   SOLAR template \u2014 an assignment error, flagged rather than papered over
-   here. Both keep their own wording and stop calling themselves milestones. */
+   One row is deliberately absent: Halba's "pipe procurement" is buying, not
+   a milestone on tpl-water-1, so it keeps its own wording and stops calling
+   itself a milestone.
+
+   Mobile health clinic was the second until the template under it was fixed.
+   It sat on tpl-ngoinit-6, Energy for critical facilities \u2014 solar and
+   battery, with milestones about roof surveys and inverters \u2014 because the
+   word "clinic" appears in that template and in the job. It is on
+   tpl-ngoinit-1, Healthcare and medicines, whose own units are "clinic day,
+   four-hour session, patient-month" and "Medicines, invoice cost, no
+   markup". Its "first quarter of service" is Sessions delivered. */
 var LEDGER_MS = {
   1:  { 'Milestone 1 \u2014 poles installed': 3,
         'Milestone 2 \u2014 wired & tested': 4 },
@@ -17809,6 +17815,7 @@ var LEDGER_MS = {
         'Milestone 2 \u2014 full season': 4 },
   14: { 'Milestone 1 \u2014 erosion stabilization': 2 },
   16: { 'Milestone 1 \u2014 planting complete': 3 },
+  17: { 'Milestone 1 \u2014 first quarter of service': 3 },
   18: { 'Milestone 1 \u2014 units installed': 3 },
   19: { 'Milestone 1 \u2014 well 1 rehabilitated': 4 },
   21: { 'Milestone 1 \u2014 facility operational': 2 },
