@@ -3434,10 +3434,11 @@ var PSTAGES = STAGES;
    can fall back to its own crew \u2014 and the record keeps both. */
 var ROUTE = {
   crew:  { n:'Own crew', who:'the council\u2019s own works team',
-    line:'The council does the work itself. It may still ask sponsors to fund it, for the ' +
-      'whole job or for one step of it.',
-    watch:'The council is being paid from donor money for its own labour, so every ' +
-      'milestone on this route carries the same evidence and the same sign-off as any other.' },
+    line:'The council does the work itself, and normally pays for it out of its own ' +
+      'budget. It can ask sponsors to fund a job its crew is doing, but rarely needs to.',
+    watch:'The council is both the hand doing the work and the one signing it off. ' +
+      'Every milestone carries the same evidence, and the same sign-off, as any ' +
+      'other route.' },
   named: { n:'Named contractor', who:'a contractor the council appointed',
     line:'The council appoints a firm it already works with. No bidding, and the reason is ' +
       'published with the name.',
@@ -9274,12 +9275,27 @@ function routeAsked(p){
   return k !== 'approve' && k !== 'scope';
 }
 var ROPEN = {};
+/* Money already pledged does not move when the route changes, and a council
+   that can see that written down cannot claim it was told otherwise. Shown
+   both before the press, on the picker, and after it, on the card. */
+function routeMoneyHTML(p, before){
+  var in_ = p.raised || 0;
+  if(!(in_ > 0)) return '';
+  return '<p class="wr-c"><b>' + money(in_) + ' is already pledged to this job.</b> ' +
+    (before ? 'Choosing the council\u2019s own crew does not move it. ' :
+              'Putting the job on the council\u2019s own crew did not move it. ') +
+    'It stays in escrow against this job, it is still released against the same ' +
+    'milestones with the same sign-off, and it does not become the council\u2019s ' +
+    'to spend. Sponsors keep funding a job the crew is doing \u2014 allowed, and ' +
+    'uncommon.</p>';
+}
 function routePickHTML(p){
   return '<div class="wr-pick">' + ROUTEK.map(function(k){
     var r = ROUTE[k];
     return '<button type="button" class="wr-opt" data-route="' + p.id + '|' + k + '">' +
       '<b>' + esc(r.n) + '</b><span>' + esc(r.line) + '</span></button>'; }).join('') +
-    '</div>';
+    '</div>' +
+    (routeOf(p) !== 'crew' ? routeMoneyHTML(p, 1) : '');
 }
 function routeCardHTML(p){
   if(!routeAsked(p)) return '';
@@ -9309,6 +9325,7 @@ function routeCardHTML(p){
       esc(ROUTE[p.routeWas] ? ROUTE[p.routeWas].n.toLowerCase() : p.routeWas) +
       ' first. Both stand on the record.</p>' : '') +
     '<p class="wr-w">' + esc(r.watch) + '</p>' +
+    (k === 'crew' ? routeMoneyHTML(p, 0) : '') +
     (mine ? (open ? routePickHTML(p)
       : '<button type="button" class="btn gh sm" data-ropen="' + p.id +
         '">Change the route</button>') : '') +
