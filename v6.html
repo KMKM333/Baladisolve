@@ -13325,6 +13325,19 @@ function groupTotal(d, gs){
    The organisations are real and already in this demo's own data \u2014 the
    council, the engineering firm, the inspection desk, the diaspora
    association. The people are invented, and the page says so. */
+/* The firm whose seat the demo signs you into. Laceco, because it holds
+   Wadi Faara, which is the one job the demo walks start to finish. Khatib
+   & Alami stood here before and their only job is still at Fund, so the
+   seat opened on a firm with nothing to do: no milestone to mark, no
+   proof to put in, no queue with anything in it. Both are real firms in
+   the directory and both have bid; this one has work in progress.
+
+   Declared here, above SEATWHO, because SEATWHO reads it at parse time.
+   This page is one classic script in one scope and the init at the foot
+   runs as it is parsed, so a data value used further up must be declared
+   further up. */
+var DEMO_FIRM = 'Laceco Architects & Engineers';
+
 var SEATWHO = {
   resident: { org:'Ramlet el Baida, Beirut', who:'Nour Chehab',
     title:'Resident', line:'You are Nour Chehab, and you live in Ramlet el Baida, Beirut.',
@@ -13334,9 +13347,10 @@ var SEATWHO = {
     title:'Head of Municipality',
     note:'You hold 29 of the 127 requests in this demo \u2014 the municipality is ' +
       'real, the person is not.' },
-  expert: { org:'Khatib & Alami', who:'Georges Saadeh',
+  expert: { org:DEMO_FIRM, who:'Georges Saadeh',
     title:'Bids and delivery',
-    line:'You are Georges Saadeh, who handles bids and delivery at Khatib & Alami.',
+    line:'You are Georges Saadeh, who handles bids and delivery at ' +
+      DEMO_FIRM + '.',
     note:'You bid on certified work and are paid against signed milestones \u2014 ' +
       'the firm is real, the person is not.' },
   sponsor: { org:'Lebanese Community Association \u2014 Lagos', who:'Maya Fakhoury',
@@ -17711,7 +17725,7 @@ var ASKST = {
 /* Which firm the contractor demo account is. Declared here, not inside the
    contractor seat, because the request page needs it too and the seat's own
    X7ORG is shut inside that module's closure. */
-var DEMO_FIRM = 'Khatib & Alami';
+
 /* The sponsor demo account, taken from SEATWHO.sponsor so the seat and the
    rest of the app name the same organisation. Declared up here, not inside
    the seat, because a pledge can be made from the public project page too
@@ -23726,7 +23740,7 @@ function xLine(node, cls){
 
 function xRailHTML(){
   var head = '<div class="railtop"><i>EX</i>' +
-    '<div><b>Khatib &amp; Alami</b><span>Contractor \u00b7 demo</span></div></div>';
+    '<div><b>' + esc(X7ORG) + '</b><span>Contractor \u00b7 demo</span></div></div>';
   var out =
     '<button type="button" class="ri' + (XPICK === 'home' ? ' on' : '') +
       '" data-x7pick="home"><span class="riname">Dashboard</span></button>' +
