@@ -7662,7 +7662,8 @@ function cstage(p){
      Certified is the front of Fix. The "who does the work" card is on
      that page, so the internal-or-external answer is asked exactly
      where the job now stands. */
-  if(c >= 2 && p.certSt === 'certified') return byExpert(p) ? 'bid' : 'fix';
+  if(c >= 2 && p.certSt === 'certified')
+    return byExpert(p) ? 'bid' : (routeOf(p) ? 'fix' : 'route');
   return c >= 2 ? 'price' : c === 1 ? 'scope' : 'approve';
 }
 /* The council's own figure on a staged request. Until it is set the request
@@ -21291,7 +21292,7 @@ var TREE = [
        request is in once the three are done. */
     { k:'certify', n:'Certify', num:'1', q:'Is it real, how big, and what is it worth?',
       f:function(r){ return r.s === 'approve' || r.s === 'scope' ||
-        r.s === 'price'; },
+        r.s === 'price' || r.s === 'route'; },
       kids:[
        { k:'approve', n:'Approve', f:has('approve'), q:'Is it real, and is it ours?',
          act:'Approve',
@@ -21302,7 +21303,16 @@ var TREE = [
             f:function(r){ return r.s === 'approve' && r.sh === 'staged'; } }]},
        { k:'scope', n:'Scope', f:has('scope'), q:'How big is it?', act:'Measure it' },
        { k:'price', n:'Price', f:has('price'), q:'What does it cost?',
-         act:'Put a figure on it' }]},
+         act:'Put a figure on it' },
+       /* HIS CALL, 30 Dec. A certified job normally leaves Certify at once,
+          because certifying one your crew can do IS handing it to them. But
+          a meeting with a firm that came to nothing leaves a job certified
+          with nobody picked, and sending it to your own crew would read as a
+          decision the council never made. So it parks here until somebody
+          answers the question, instead of going somewhere by default. */
+       { k:'route', n:'Who does the work', act:'Pick who does it',
+         q:'Certified, and nobody has picked who does it yet',
+         f:has('route') }]},
     /* HIS CALL, 29 Dec: Certified and "Fix, your own crew" were two lines
        that said the same thing \u2014 the council is doing this itself \u2014 and
        both read 0. They are one line now, and it holds BOTH tests, so a
@@ -22765,7 +22775,13 @@ document.addEventListener('click', function(e){
         pp.why = 'Asked for this job itself, met the council, and the council ' +
           'agreed it could do the work.';
       }
-      else if(bits[2] === 'declined') aa.st = 'declined';
+      else if(bits[2] === 'declined'){
+        aa.st = 'declined';
+        /* Back to the question, not to a default. The council met this firm,
+           so it had not settled on its own crew; leaving it there would put
+           a decision in its mouth. */
+        pp.route = null; pp.expert = null;
+      }
       ALL = null;
       go(); return;
     }
