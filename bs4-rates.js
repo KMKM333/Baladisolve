@@ -1390,6 +1390,79 @@ Object.assign(window.__BS_RATES__, {
     ]
   },
 
+  'tpl-waste-11': {
+    asof: 'December 2026',
+    rows: [
+      ['Single site',               'per site',              120, 280,  620],
+      ['Street or block programme', 'per block',             420, 900, 1950],
+      ['Sewer or drain baiting',    'per manhole, per cycle',  9,  20,   45],
+      ['Turning up — surveyor, bait, boxes and the record', 'per visit', 110, 200, 380]
+    ],
+    headline: 'The cheap half of this template is not the poison. It is the survey '
+      + 'and the bins: every authority that has published on it says the waste is the '
+      + 'rat problem, and the bait is what you do after.',
+    basis: [
+      ['Lebanese source', 'None found. No Lebanese pest-control tariff exists that we '
+        + 'could trace. The turning-up line is the council’s own crew and van figure; '
+        + 'the treatment bands are built from the method below, not quoted.'],
+      ['Why the survey comes first', 'The United States CDC’s rodent manual treats '
+        + 'the exterior survey as the primary way to know what you have, and says '
+        + 'integrated pest management needs a shift away from control that leans on '
+        + 'poisoning and trapping. Milestone 0 is that survey.'],
+      ['Why milestone 1 is the waste', 'Toronto’s 2025 city plan puts it plainly: '
+        + 'the most effective municipal strategy is the core city services, above all '
+        + 'waste management, and control means removing the food, water and shelter. '
+        + 'A council that bait-boxes a street and leaves the bins open pays again.'],
+      ['Why a block, not a building', 'A 2022 review in Frontiers found that sustained '
+        + 'control needs large areas of a town treated together. One building is a '
+        + 'Class A job; a run of streets is Class B and cheaper per door.'],
+      ['What Paris learnt', 'Paris budgeted about €1.5 million in 2017 on traps '
+        + 'around its bins, then moved to sealed bins and away from extermination. '
+        + 'Anticoagulant pellets may no longer be scattered loose, so bait sits in '
+        + 'boxes — slower, and the reason the per-manhole line is per cycle.'],
+      ['What Singapore counts', 'Singapore surveys burrows on a two-month cycle and '
+        + 'hands the count to each town council, which is what makes milestone 3 '
+        + 'possible. A re-inspection with no first count proves nothing.']
+    ]
+  },
+  'tpl-environment-11': {
+    asof: 'December 2026',
+    rows: [
+      ['Catch, neuter, vaccinate, return', 'per animal',            18,  38,   75],
+      ['One dangerous animal',             'each',                  60, 140,  300],
+      ['Holding and rehoming',             'per animal, per month', 35,  70,  140],
+      ['Turning up — catcher, van, vet on call', 'per visit', 120, 230, 420]
+    ],
+    headline: 'A neutered and vaccinated dog costs about a fifth of a month in a '
+      + 'shelter. Every country that built shelters first ran out of places.',
+    basis: [
+      ['Lebanese source', 'None found, and there is no Lebanese RSPCA to quote. '
+        + 'Law 47/2017 Article 12 still makes the stray plan the council’s duty, '
+        + 'carried out directly or through a body the Ministry of Agriculture licenses.'],
+      ['Where the per-animal figure comes from', 'An economic case study of the Jaipur '
+        + 'programme in India costed sterilising and vaccinating a dog at about '
+        + '$10.78, and vaccinating alone at $1.86, in 2016/17 prices. Brought forward '
+        + 'and lifted for Lebanese veterinary rates, which are well above Indian ones. '
+        + 'It is the closest costed programme we found to this method.'],
+      ['Why return, not remove', 'The World Organisation for Animal Health’s own '
+        + 'standard on dog population management says mass culling is ineffective and '
+        + 'may be counterproductive, and puts the weight on responsible ownership and '
+        + 'on programmes that are sustained and evaluated. Milestone 4, the re-count, '
+        + 'is that evaluation.'],
+      ['Turkey, as the warning', 'Turkey legislated for catch-neuter-vaccinate-return '
+        + 'in 2021 and left it to municipalities, which largely could not do it; by '
+        + '2024 the law turned to rounding dogs into shelters, against roughly 110,000 '
+        + 'places for a population in the millions. Capacity, not law, is what decides.'],
+      ['Egypt, as the model that fits', 'Egypt runs a national catch-neuter-vaccinate-'
+        + 'release campaign with civil-society organisations rather than municipal '
+        + 'shelters, reporting about 121,000 dogs vaccinated and 8,311 sterilised in '
+        + '2025. Vaccination scales; surgery does not. That is why the bands differ.'],
+      ['Holding is the expensive class', 'Class C is a monthly cost with no end date '
+        + 'until the animal is rehomed. A council that chooses it for a settled '
+        + 'population rather than for the few that cannot be returned will spend more '
+        + 'in six months than Class A costs for the whole street.']
+    ]
+  },
   'tpl-environment-12': {
     asof: 'December 2026',
     rows: [

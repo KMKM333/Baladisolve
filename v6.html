@@ -5915,12 +5915,12 @@ button.cn:hover{border-color:var(--accent)}
 <!-- Template metadata: release schedules as numbers, work shape, units of
      measure and milestone titles for all 80 templates. Extracted once from
      bs3-templates.js so nothing downstream has to read the prose. -->
-<script src="bs4-tplmeta.js?d=11"></script>
+<script src="bs4-tplmeta.js?d=12"></script>
 <!-- Which checklist belongs to which request. Reviewed by hand, one at a
      time; the nine that fit nothing are simply absent from this map. -->
-<script src="bs4-assign.js?d=11"></script>
-<script src="bs4-rates.js?d=11"></script>
-<script src="bs4-forecast.js?d=11"></script>
+<script src="bs4-assign.js?d=12"></script>
+<script src="bs4-rates.js?d=12"></script>
+<script src="bs4-forecast.js?d=12"></script>
 <!-- Who bid, who won, who lost, and what each has evidenced since. Built
      by scripts/make-bids.mjs from v6.html's own records, so the winner is
      always the firm the request names and the winning bid is always the
@@ -5929,7 +5929,7 @@ button.cn:hover{border-color:var(--accent)}
      HIS CALL, 30 Dec: load it. It had been built, checked and committed
      on 29 Dec and never given a script tag, so nothing read it and the
      bid lists were guessing. -->
-<script src="bs4-bids.js?d=11"></script>
+<script src="bs4-bids.js?d=12"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -11002,7 +11002,8 @@ var RATES = window.__BS_RATES__ || {};
    asking what it costs. */
 function usd(n){ return '$' + (n % 1 ? n.toFixed(2) : num(Math.round(n))); }
 /* ---- a template that is LET, not priced -------------------------
-   HIS CALL, 29 Dec. Two of the 85 templates carry no rate card because
+   HIS CALL, 29 Dec, and settled 30 Dec. Two of the 85 templates carried
+   no rate card because
    no Lebanese figure exists for them. For Stray animals that is not a
    gap waiting to be filled: reading Law 47/2017 showed the work has a
    route of its own.
@@ -21643,7 +21644,7 @@ function loadTemplates(then){
      plain visit to v6.html kept serving a cached copy, and the page showed
      80 templates and 531 milestones long after the file held 84 and 548.
      location.search is kept as well so a ?p= test load still busts it. */
-  s.src = 'bs3-templates.js?d=8' +
+  s.src = 'bs3-templates.js?d=9' +
     (location.search ? '&' + location.search.slice(1) : '');
   s.onload = function(){ TPL = window.__BS_TPL__ || []; TPLSTATE = 'ready'; then(); };
   s.onerror = function(){ TPLSTATE = 'error'; then(); };
