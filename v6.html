@@ -5462,19 +5462,27 @@ button.cn:hover{border-color:var(--accent)}
    the second stays in the row's own greys rather than shouting a warning
    at 97 of 104 rows. */
 .seat6 .pill.p-cert{background:#e3f6e9;color:#15803D}
-/* The chip and the tag ran into each other and read as one word. The
-   cause was a fixed 76px column holding chips up to 164px wide: Request
-   Project draws 99px and Taken (another contractor) 164px, so both spilled
-   past the 16px gap into the tag beside them. Measured at his own window
-   width, 1900px, not in the narrow pane.
+/* The chip and the tag ran into each other and read as one word, then
+   sizing each to its own content stopped the collision but let both drift
+   row to row. HIS CALL, 30 Dec: straight columns, nothing moving
+   sideways.
 
-   Both columns now size to their own content and the row's gap does the
-   separating, so no label can ever collide with the next one however long
-   it gets. They stop aligning down the list in exchange; the right-hand
-   price, buttons and the row's own edges still line up, which is what the
-   eye follows. */
-.seat6 .r.xrow .st{flex:0 0 auto;width:auto}
-.seat6 .r.xrow .ct{flex:0 0 auto;width:auto}
+   So: fixed again, but wide enough this time. The old column was 76px
+   while the labels inside it reach 164px — Taken (another contractor) —
+   with Request Project at 99px, which is what made them spill. 172px
+   holds the longest with room to spare, and the certification column
+   holds Certified at 63px. The tag's span is always drawn, empty on an
+   uncertified row, so the column keeps its place when there is nothing
+   in it. Measured at his window width, 1900px. */
+.seat6 .r.xrow .st{flex:none;width:172px}
+.seat6 .r.xrow .ct{flex:none;width:72px}
+/* One width for all three states of this slot, so nothing in the row
+   can move sideways: Request draws 66px, Requested 79px and the empty
+   placeholder 22px, and each of those differences would shift that row's
+   town, step, certification, price and Open away from the rows above it.
+   80px holds the longest of them. */
+.seat6 .r.xrow .xrask{flex:none;width:80px;text-align:center}
+.seat6 .r.xrow .xrask.gap{border-color:transparent;background:none;pointer-events:none}
 .seat6 .empty{padding:16px 12px;font-size:12.5px;color:var(--faint);background:#fbfcfd;
   text-align:center}
 .seat6 .sect{display:flex;align-items:baseline;gap:9px;padding:7px 10px;background:#f7f9fb;
@@ -23992,17 +24000,21 @@ function xRowHTML(p){
          and leave the rest bare. Uncertified is the ordinary state — 97 of
          the 104 rows a firm can ask for — so printing it on all of them
          said nothing and buried the 7 that are different. */
-      (isCertified(p)
-        ? '<span class="ct"><span class="pill p-cert">Certified</span></span>'
-        : '') +
+      '<span class="ct">' +
+        (isCertified(p) ? '<span class="pill p-cert">Certified</span>' : '') +
+      '</span>' +
       '<span class="v">' + (pr.v ? money(pr.v) : '\u2014') + '</span>' +
       '<span class="go">Open</span>' +
     '</button>' +
+    /* A row with nothing to request still keeps the button's place.
+       Without it the opening half grows by the button's width and every
+       column in that row — town, step, certification, price, Open —
+       slides 76px to the right of the rows above it. */
     (xCanAsk(p)
       ? '<button type="button" class="xrask' + (asked ? ' done' : '') + '"' +
         (asked ? ' disabled' : '') + ' data-x7ask="' + esc(p.id) + '">' +
         (asked ? 'Requested' : 'Request') + '</button>'
-      : '') +
+      : '<span class="xrask gap" aria-hidden="true"></span>') +
     '</div>';
 }
 function xListHTML(rs, n, emptyWhy){
