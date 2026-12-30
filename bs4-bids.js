@@ -24,21 +24,21 @@ window.__BS_BIDS__ = {
    {
     "org": "Laceco Architects & Engineers",
     "usd": 24000,
-    "when": "24 Jun",
+    "when": "29 Jun",
     "won": true
    },
    {
-    "org": "ATT Group (Advanced Traffic Technology)",
-    "usd": 26470,
-    "when": "30 Jun"
+    "org": "Riders' Rights",
+    "usd": 25520,
+    "when": "24 Jun"
    },
    {
-    "org": "Laceco Architects & Engineers",
+    "org": "ATT Group (Advanced Traffic Technology)",
     "usd": 27860,
     "when": "28 Jun"
    },
    {
-    "org": "Riders' Rights",
+    "org": "Erga Group",
     "usd": 28330,
     "when": "26 Jun"
    }
@@ -98,19 +98,19 @@ window.__BS_BIDS__ = {
   "bids": [
    {
     "org": "Khatib & Alami",
-    "usd": 4180,
-    "when": "13 Sep"
-   },
-   {
-    "org": "Council for Development and Reconstruction (CDR)",
     "usd": 4810,
     "when": "6 Sep"
    },
    {
     "org": "Libanconsult AGM",
     "usd": 5200,
-    "when": "4 Sep",
+    "when": "7 Sep",
     "won": true
+   },
+   {
+    "org": "Council for Development and Reconstruction (CDR)",
+    "usd": 6250,
+    "when": "4 Sep"
    }
   ],
   "won": "Libanconsult AGM",

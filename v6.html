@@ -5709,12 +5709,21 @@ button.cn:hover{border-color:var(--accent)}
 <!-- Template metadata: release schedules as numbers, work shape, units of
      measure and milestone titles for all 80 templates. Extracted once from
      bs3-templates.js so nothing downstream has to read the prose. -->
-<script src="bs4-tplmeta.js?d=7"></script>
+<script src="bs4-tplmeta.js?d=8"></script>
 <!-- Which checklist belongs to which request. Reviewed by hand, one at a
      time; the nine that fit nothing are simply absent from this map. -->
-<script src="bs4-assign.js?d=7"></script>
-<script src="bs4-rates.js?d=7"></script>
-<script src="bs4-forecast.js?d=7"></script>
+<script src="bs4-assign.js?d=8"></script>
+<script src="bs4-rates.js?d=8"></script>
+<script src="bs4-forecast.js?d=8"></script>
+<!-- Who bid, who won, who lost, and what each has evidenced since. Built
+     by scripts/make-bids.mjs from v6.html's own records, so the winner is
+     always the firm the request names and the winning bid is always the
+     request's own figure — the file cannot drift from the app. Covers
+     the 16 requests a council either competed or handed to a firm.
+     HIS CALL, 30 Dec: load it. It had been built, checked and committed
+     on 29 Dec and never given a script tag, so nothing read it and the
+     bid lists were guessing. -->
+<script src="bs4-bids.js?d=8"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
@@ -22525,19 +22534,43 @@ window.SEAT6 = { render: go, rows: function(){ return rows(); } };
 
 /* Work a council has approved, priced and opened. This is how a
    contractor finds a job at all, so it leads the section. Real: 7. */
+/* bs4-bids.js is loaded now (HIS CALL, 30 Dec), so these three lists read
+   a real record instead of guessing. One accessor, so they cannot disagree. */
+function bidsOf(p){ return (window.__BS_BIDS__ || {})[String(p.id)] || null; }
+function wonBy(p){ var b = bidsOf(p); return (b && b.won) || null; }
+function iBidOn(p){
+  var b = bidsOf(p);
+  return !!(b && (b.bids || []).some(function(x){ return x.org === X7ORG; }));
+}
+/* TO-DO 4.1c, HIS CALL: this counted every request whose route was 'bids',
+   including the ones where bidding had closed and a firm had already won —
+   so work nobody could bid on sat under "Open to bids". A request is open
+   only while no winner is recorded against it. */
 function xOpenToBids(){
   return pool().filter(function(p){
-    return p.st === 'funding' && routeOf(p) === 'bids'; });
+    /* "st is funding" was standing in for "a council has opened this" back
+       when nothing recorded a winner. It excluded the one request that is
+       genuinely open \u2014 #8 Byblos, standing AT the Contract step with
+       bidding under way but no money asked for yet. Certified with no
+       winner recorded is the real test. */
+    return routeOf(p) === 'bids' && p.certSt === 'certified' && !wonBy(p); });
 }
-/* You bid, and are waiting to hear. Needs bs4-bids.js: nothing in the
-   record says who bid on what. Empty until then, and the page says so. */
-function xBidsSubmitted(){ return []; }
-/* You bid, somebody else won. Same file, same reason. */
-function xBidsLost(){ return []; }
-/* Jobs YOU asked the council to put out to bid — his "Asked to bid".
-   A different thing from bidding, and the one list here that is not
-   about work already on offer. */
-function xAskedToBid(){ return expReqAll(); }
+/* You bid, and are waiting to hear: your name is in the bids and nobody has
+   won yet. */
+function xBidsSubmitted(){
+  return pool().filter(function(p){ return iBidOn(p) && !wonBy(p); });
+}
+/* You bid, somebody else won. */
+function xBidsLost(){
+  return pool().filter(function(p){
+    var w = wonBy(p); return iBidOn(p) && w && w !== X7ORG; });
+}
+/* "Asked to bid" is GONE. HIS CALL, 30 Dec: "delete the list until there's
+   something real in it. (will populate data later, no need to confuse
+   system now)". It read expReqAll(), which hashed the request id and kept
+   `h % 23` when it landed under 5 — the same trick that made waitDays
+   indefensible. Fifteen requests appeared to have asked this firm to bid
+   and not one of them had. To-do 4.1d. */
 /* HIS CALL, 30 Dec, and the gap the Contract rename exposed. Under the
    invoice ceiling a council goes straight to a firm it already works with:
    no notice, no bracket, nothing to bid on. Such a job can therefore never
@@ -22583,7 +22616,6 @@ var XTREE = [
   { k:'bids', n:'Contract', kids:[
     { k:'open',   n:'Open to bidding',  of:xOpenToBids },
     { k:'handed', n:'Chosen, not bid',  of:xHanded },
-    { k:'asked',  n:'Asked to bid',     of:xAskedToBid },
     { k:'sub',    n:'Bids submitted',   of:xBidsSubmitted },
     { k:'lost',   n:'Bids lost',        of:xBidsLost }
   ] },
@@ -22892,7 +22924,6 @@ var XWHY = {
   lost: 'Nothing yet \u2014 a bid has to be placed before one can be lost.',
   stop: 'Nothing stopped. No job in the register carries a stopped state yet.',
   open: 'No council has opened a job to bids right now.',
-  asked:'You have not asked a council for any job yet.',
   cur:  'Nothing under way.',
   done: 'Nothing finished yet.',
   handed:'No council has chosen you without bidding. These are the ones under the invoice ceiling, where a council may go straight to a firm it already works with and publish the reason.'
