@@ -6460,11 +6460,14 @@ var PAYER = {
   sponsor:{ n:'Sponsors', side:'external',
     line:'Open for pledges against the published figure, held in escrow and ' +
       'released a milestone at a time.' },
-  both:{ n:'Both', side:'external',
-    line:'Part budget, part pledged. It counts as a sponsored job, because ' +
-      'the money from outside is the part that has to be accounted for.' }
+  /* HIS CALL, 30 Dec: "either council is doing job OR pledges... can't be
+     both." PAYER.both was the whole of to-do 4.1h — a job marked as the
+     council's own budget while pledges already sat against it. Two answers
+     now, and they are exclusive. No request used 'both', so no money moves.
+     NOTE: this is the PAYER 'both', not the route 'both', which went
+     earlier today for the same reason. */
 };
-var PAYERK = ['council', 'sponsor', 'both'];
+var PAYERK = ['council', 'sponsor'];
 function payerOf(p){ return p && PAYER[p.payer] ? p.payer : null; }
 /* Before certification the question has not been asked, and under his rule
    the answer until then is the council's anyway — so an unanswered request
@@ -18408,7 +18411,14 @@ function extPanelHTML(p, rk){
       'is certified it is the council\u2019s own, budget included.') +
     (funded && raised ? ' ' + money(raised) +
       (p.goal ? ' of ' + money(p.goal) : '') + ' pledged so far.' : '') +
-    (rk === 'municipality' ? '<span class="paysw">' + PAYERK.map(function(k){
+    /* Once a pledge has arrived the council cannot declare the job its own
+       budget: somebody outside has already put money against this figure.
+       Who pays is decided before you ask for money, not after. The option
+       is withdrawn rather than greyed, and the row says why. */
+    (raised > 0 ? ' Pledges are in, so this is a sponsored job \u2014 the ' +
+      'council\u2019s own budget is no longer one of the answers.' : '') +
+    (rk === 'municipality' ? '<span class="paysw">' + PAYERK.filter(function(k){
+        return !(raised > 0 && k === 'council'); }).map(function(k){
         return '<button type="button" data-act="payer" data-payp="' + p.id +
           '" data-payv="' + k + '"' + (pk === k ? ' class="on"' : '') + '>' +
           esc(PAYER[k].n) + '</button>'; }).join('') + '</span>' : ''),
@@ -19330,6 +19340,9 @@ document.addEventListener('click', function(ev){
      once, because all three now read the one answer. */
   if(act === 'payer'){
     var pp = proj(+t.dataset.payp), pv = t.dataset.payv;
+    /* The rule lives here as well as in the markup: withdrawing a button
+       is not the same as refusing the act. */
+    if(pp && pv === 'council' && (pp.raised || 0) > 0){ route(); return; }
     if(pp && PAYER[pv]){ pp.payer = pp.payer === pv ? null : pv; route(); }
     return;
   }
