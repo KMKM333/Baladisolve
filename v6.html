@@ -5482,6 +5482,27 @@ button.cn:hover{border-color:var(--accent)}
    town, step, certification, price and Open away from the rows above it.
    80px holds the longest of them. */
 .seat6 .r.xrow .xrask{flex:none;width:80px;text-align:center}
+/* The template a job sits on. 34 names, the longest 34 characters, so the
+   column truncates rather than widening every row for one outlier. */
+.seat6 .r.xrow .tpl{flex:none;width:148px;font-size:11.5px;color:var(--dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The headings. Each is a button carrying its own column's class, so it
+   takes that column's width and cannot drift from the cells below it. */
+.seat6 .r.xrow.xhead{background:#f7f9fb;border-bottom:1px solid var(--hair);cursor:default}
+.seat6 .r.xrow.xhead .xrgo{cursor:default}
+.seat6 .r.xrow.xhead .xrgo:hover{background:none}
+.seat6 .xh{display:flex;align-items:center;gap:3px;background:none;border:0;padding:0;
+  font-family:var(--mono);font-size:9px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--faint);cursor:pointer;text-align:left}
+.seat6 .xh:hover{color:var(--ink)}
+.seat6 .xh.on{color:var(--ink)}
+.seat6 .xh i{font-style:normal;font-size:10px}
+.seat6 .xh.v{justify-content:flex-end}
+/* The Open cell is 49px of text in a row and empty in the heading, and
+   that 29px difference fed straight into the flexible title beside it,
+   so every column of the heading sat 28px right of its own cells. Fixed,
+   so the heading's empty cell takes the same room as the word. */
+.seat6 .r.xrow .go{flex:none;width:50px;text-align:right}
 .seat6 .r.xrow .xrask.gap{border-color:transparent;background:none;pointer-events:none}
 .seat6 .empty{padding:16px 12px;font-size:12.5px;color:var(--faint);background:#fbfcfd;
   text-align:center}
@@ -23782,6 +23803,74 @@ var XFIELD = 1, XAREA = 1, XTYPE = '';
    the tag: 7 certified jobs sit unopened among 97 uncertified ones, and
    scrolling for them is not a search. */
 var XCERT = '';
+
+/* Clicking a column heading sorts by it; clicking the same one again
+   reverses it. His ruling, 30 Dec. */
+var XSORT = 'id', XDIR = 1;
+
+/* Step does not sort alphabetically, which would put Can bid above Won
+   above Request Project and say nothing. It sorts the way a job moves for
+   a contractor: what you can ask for, then bid on, then are building,
+   then have delivered, then have been paid for. Taken last, because it is
+   somebody else's. */
+var XSTEP_ORDER = ['Request Project', 'Requested', 'Can bid', 'Won',
+  'Delivered', 'Paid', 'Taken (another contractor)'];
+
+/* 18 jobs carry no price, and 15 of them are the enforcement siding —
+   Notices, and Not the council's to fix — where the council answers with
+   a notice and there is no work to price. They are not cheap jobs; they
+   are not jobs. So they sink to the bottom whichever way the column
+   points, and clicking Price twice gives the dearest and the cheapest
+   real work rather than a run of dashes. */
+function xSortVal(p, k){
+  if(k === 'id')  return +p.id || 0;
+  if(k === 'tpl') return tplNameOf(p).toLowerCase();
+  if(k === 'l')   return String(townOf(p) || '').toLowerCase();
+  if(k === 'st')  { var i = XSTEP_ORDER.indexOf(xStepOf(p));
+                    return i < 0 ? XSTEP_ORDER.length : i; }
+  if(k === 'ct')  return isCertified(p) ? 0 : 1;
+  if(k === 'v')   return (projPrice(p) || {}).v || null;
+  return String(p.t || '').toLowerCase();
+}
+function xSorted(rs){
+  var k = XSORT, d = XDIR;
+  return rs.slice().sort(function(a, b){
+    var x = xSortVal(a, k), y = xSortVal(b, k);
+    /* Unpriced sinks both ways, so it is settled before the direction is
+       applied rather than after it. */
+    if(k === 'v'){
+      if(x === null && y === null) return (+a.id) - (+b.id);
+      if(x === null) return 1;
+      if(y === null) return -1;
+    }
+    if(x < y) return -d;
+    if(x > y) return d;
+    return (+a.id) - (+b.id);
+  });
+}
+
+/* The columns, in the order the row draws them, with his headings. Each
+   heading carries the class its cells already use, so one width governs
+   the heading and the column beneath it and they cannot drift apart. */
+var XCOLS = [
+  { k:'id',  c:'id',  n:'#' },
+  { k:'t',   c:'t',   n:'Project' },
+  { k:'tpl', c:'tpl', n:'Template' },
+  { k:'l',   c:'l',   n:'Municipality' },
+  { k:'st',  c:'st',  n:'Step' },
+  { k:'ct',  c:'ct',  n:'Certified' },
+  { k:'v',   c:'v',   n:'Price' }
+];
+function xHeadHTML(){
+  return '<div class="r xrow xhead">' +
+    '<span class="xrgo">' + XCOLS.map(function(c){
+      return '<button type="button" class="' + c.c + ' xh' +
+        (XSORT === c.k ? ' on' : '') + '" data-x7sort="' + c.k + '">' +
+        esc(c.n) + (XSORT === c.k ? '<i>' + (XDIR > 0 ? '\u2191' : '\u2193') +
+        '</i>' : '') + '</button>'; }).join('') +
+      '<span class="go"></span></span>' +
+    '<span class="xrask gap" aria-hidden="true"></span></div>';
+}
 function xAllRows(){
   return pool().filter(function(p){
     if(XFIELD && !inMyField(p)) return false;
@@ -23963,6 +24052,17 @@ function xCell(area, html){
    two words. */
 function isCertified(p){ return !!p && p.certSt === 'certified'; }
 
+/* The template a job sits on, by its name rather than its key. All 127
+   carry an assignment, so this never falls back in practice; the key
+   shows if one ever does, because a blank cell would hide the gap rather
+   than show it. */
+function tplNameOf(p){
+  var k = (window.__BS_ASSIGN__ || {})[String(p && p.id)];
+  if(!k) return '';
+  var m = (typeof TMETA_BY !== 'undefined' && TMETA_BY) ? TMETA_BY[k] : null;
+  return (m && (m.n || m.t)) || k;
+}
+
 function xFirmOn(p){
   return wonBy(p) || (p.expert && p.expert.n) || null;
 }
@@ -23988,6 +24088,7 @@ function xRowHTML(p){
     '<button type="button" class="xrgo" data-x7row="' + esc(p.id) + '">' +
       '<span class="id">#' + esc(p.id) + '</span>' +
       '<span class="t">' + esc(p.t) + '</span>' +
+      '<span class="tpl">' + esc(tplNameOf(p)) + '</span>' +
       '<span class="l">' + esc(townOf(p)) + '</span>' +
       '<span class="st"><span class="pill">' + esc(xStepOf(p)) + '</span></span>' +
       /* HIS RULING, 30 Dec: tag every row, not only the odd ones. It is
@@ -24318,7 +24419,8 @@ function xPageHTML(){
         '</select>' +
       '</div>' +
       '<section class="dbx">' +
-        xListHTML(ar, 0, 'Nothing matches those filters. ' +
+        (ar.length ? xHeadHTML() : '') +
+        xListHTML(xSorted(ar), 0, 'Nothing matches those filters. ' +
           'Turn one off to widen it.') +
       '</section></div>';
   }
@@ -24417,6 +24519,13 @@ document.addEventListener('click', function(e){
           'here, and the council reads it before booking a meeting.',
         st:'asked' });
     }
+    xGo(); return;
+  }
+  /* A heading: sort by it, or reverse it if it is already the one. */
+  var so = e.target.closest ? e.target.closest('[data-x7sort]') : null;
+  if(so){
+    var sk = so.getAttribute('data-x7sort');
+    if(XSORT === sk) XDIR = -XDIR; else { XSORT = sk; XDIR = 1; }
     xGo(); return;
   }
   var b = e.target.closest ? e.target.closest('[data-x7pick]') : null;
