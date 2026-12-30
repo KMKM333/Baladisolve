@@ -5353,6 +5353,23 @@ button.cn:hover{border-color:var(--accent)}
   text-align:left;width:100%;font:inherit}
 .seat6 .r:last-child{border-bottom:0}
 .seat6 .r:hover{background:#fafbfd}
+/* The contractor's row only. The container keeps .r so the hairline, the
+   left edge and the hover stay exactly as the council's; the opening half
+   takes over the flex layout the button used to do, so the line looks
+   unchanged until the Request button appears at its end. */
+.seat6 .r.xrow{padding:0;cursor:default;gap:0}
+.seat6 .r.xrow:hover{background:#fff}
+.seat6 .r.xrow .xrgo{flex:1 1 auto;min-width:0;display:flex;align-items:center;
+  gap:10px;padding:7px 10px;background:none;border:0;cursor:pointer;
+  text-align:left;font:inherit;color:inherit}
+.seat6 .r.xrow .xrgo:hover{background:#fafbfd}
+.seat6 .r.xrow .xrgo:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
+.seat6 .r.xrow .xrask{flex:none;margin-right:10px;font:inherit;font-size:11.5px;
+  font-weight:700;cursor:pointer;border:1px solid var(--line);background:#fff;
+  border-radius:6px;padding:4px 10px;color:var(--dim);white-space:nowrap}
+.seat6 .r.xrow .xrask:hover{border-color:var(--accent);color:var(--accent)}
+.seat6 .r.xrow .xrask.done{opacity:.55;cursor:default;border-style:dashed}
+.seat6 .r.xrow .xrask.done:hover{border-color:var(--line);color:var(--dim)}
 .seat6 .r:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
 .seat6 .r.g-internal{border-left-color:var(--internal)}
 .seat6 .r.g-external{border-left-color:var(--external)}
@@ -23616,6 +23633,13 @@ function iBidOn(p){
 function xAskedFor(){
   return D.projects.filter(function(p){ return !!askBy(p, X7ORG); });
 }
+/* One predicate, so the list and anything that asks "can this be bid on"
+   cannot drift. EXPCOLS still carries the older test and therefore still
+   calls #8 Not open; that is his to change, and this is why the Request
+   button does not simply trust the chip. */
+function xIsOpenToBids(p){
+  return routeOf(p) === 'bids' && p.certSt === 'certified' && !wonBy(p);
+}
 function xOpenToBids(){
   return pool().filter(function(p){
     /* "st is funding" was standing in for "a council has opened this" back
@@ -23623,7 +23647,7 @@ function xOpenToBids(){
        genuinely open \u2014 #8 Byblos, standing AT the Contract step with
        bidding under way but no money asked for yet. Certified with no
        winner recorded is the real test. */
-    return routeOf(p) === 'bids' && p.certSt === 'certified' && !wonBy(p); });
+    return xIsOpenToBids(p); });
 }
 /* You bid, and are waiting to hear: your name is in the bids and nobody has
    won yet. */
@@ -23860,15 +23884,45 @@ function xCell(area, html){
    its own chain group on it. A contractor has no chain group, so this
    renders the same .r markup off the request. Same classes, same measured
    sizes \u2014 nothing new is styled. */
+/* HIS CALL: a firm should be able to ask for a job from the list, not
+   only from inside the job. The row was one big <button> and a button
+   cannot hold a button \u2014 the browser could not say which of the two a
+   click meant. So the row is now a container holding two buttons side by
+   side: the whole line opens the job, the one at the end asks for it.
+
+   Only this seat's rows change. The council draws its own (data-s6row)
+   and is untouched; the shared .seat6 .r styling is untouched too, which
+   is why the container keeps that class and the opening half carries the
+   layout. All twelve of this seat's lists draw through here.
+
+   Asking is offered exactly where the row would otherwise say Not open
+   \u2014 his ruling. A job already Won, Delivered or Paid keeps its own word,
+   because a firm cannot ask for work it already holds. */
+function xCanAsk(p){
+  /* A job already open for bidding is not asked for, it is bid on \u2014 even
+     where the chip still reads Not open, which is a disagreement between
+     EXPCOLS and xOpenToBids that predates this and is flagged, not
+     silently patched here. */
+  return xStepOf(p) === 'Not open' && !xIsOpenToBids(p);
+}
 function xRowHTML(p){
   var pr = projPrice(p) || {};
-  return '<button type="button" class="r" data-x7row="' + esc(p.id) + '">' +
-    '<span class="id">#' + esc(p.id) + '</span>' +
-    '<span class="t">' + esc(p.t) + '</span>' +
-    '<span class="l">' + esc(townOf(p)) + '</span>' +
-    '<span class="st"><span class="pill">' + esc(xStepOf(p)) + '</span></span>' +
-    '<span class="v">' + (pr.v ? money(pr.v) : '\u2014') + '</span>' +
-    '<span class="go">Open</span></button>';
+  var asked = askBy(p, X7ORG);
+  return '<div class="r xrow">' +
+    '<button type="button" class="xrgo" data-x7row="' + esc(p.id) + '">' +
+      '<span class="id">#' + esc(p.id) + '</span>' +
+      '<span class="t">' + esc(p.t) + '</span>' +
+      '<span class="l">' + esc(townOf(p)) + '</span>' +
+      '<span class="st"><span class="pill">' + esc(xStepOf(p)) + '</span></span>' +
+      '<span class="v">' + (pr.v ? money(pr.v) : '\u2014') + '</span>' +
+      '<span class="go">Open</span>' +
+    '</button>' +
+    (xCanAsk(p)
+      ? '<button type="button" class="xrask' + (asked ? ' done' : '') + '"' +
+        (asked ? ' disabled' : '') + ' data-x7ask="' + esc(p.id) + '">' +
+        (asked ? 'Requested' : 'Request') + '</button>'
+      : '') +
+    '</div>';
 }
 function xListHTML(rs, n, emptyWhy){
   if(!rs.length) return '<div class="empty">' + esc(emptyWhy) + '</div>';
@@ -24229,6 +24283,20 @@ document.addEventListener('click', function(e){
   if(ff){
     var w = ff.getAttribute('data-x7f');
     if(w === 'field') XFIELD = XFIELD ? 0 : 1; else XAREA = XAREA ? 0 : 1;
+    xGo(); return;
+  }
+  /* Asking from the row. Same act as the button inside the job, writing
+     the same ask record, so the two cannot disagree about what a request
+     is \u2014 the council's Project requests page reads one list. */
+  var ak = e.target.closest ? e.target.closest('[data-x7ask]') : null;
+  if(ak){
+    var ap = proj(ak.getAttribute('data-x7ask'));
+    if(ap && !askBy(ap, X7ORG)){
+      (ap.asks || (ap.asks = [])).push({ org:X7ORG, d:todayLabel(),
+        why:'Asked from this demo account \u2014 a firm writes its own reason ' +
+          'here, and the council reads it before booking a meeting.',
+        st:'asked' });
+    }
     xGo(); return;
   }
   var b = e.target.closest ? e.target.closest('[data-x7pick]') : null;
