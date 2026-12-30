@@ -2503,6 +2503,7 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .cw-y{margin:0;font-size:13.5px;color:var(--dim);max-width:70ch}
 .cw-no{margin:11px 0 0;font-size:13px;color:var(--warn);max-width:70ch}
 .cw-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+.cw-two.one{grid-template-columns:minmax(0,1fr)}
 .cw-opt{display:block;text-align:left;border:1px solid var(--line);border-radius:10px;
   background:var(--card);padding:11px 13px;font:inherit;color:inherit;cursor:pointer}
 .cw-opt:hover{border-color:var(--accent);box-shadow:var(--lift)}
@@ -18127,19 +18128,32 @@ function contractWayHTML(p){
       '</div>';
   }
   if(!mine) return '';
-  return '<div class="cway"><div class="kick">Contract</div>' +
-    '<h3>Two ways to get a firm on this</h3>' +
-    '<div class="cw-two">' +
+  /* THE CEILING DECIDES WHETHER CHOOSING IS EVEN ON OFFER. Law 244/2021
+     Art 47 caps buying by invoice at 1.5bn LBP; above that a council
+     cannot simply pick a firm, and the checklist on this very page already
+     says so — "Over $16,760, so quotations must be sought". Offering a
+     Choose button beside that sentence invited a council to do the one
+     thing the page had just told it it could not. Over the ceiling the
+     card offers bidding only, and says why in the law's own terms.
+     PPROUTE's wording is reused, never reinvented. */
+  var pk = ppRouteOf(p), over = pk && pk !== 'invoice';
+  var chooseBtn = over ? '' :
       '<button type="button" class="cw-opt" data-cway="' + p.id + '|pick">' +
         '<b>Choose a contractor</b>' +
         '<span>Hand it to a firm you already work with. No bidding, and your ' +
-        'reason is published with the name.</span></button>' +
+        'reason is published with the name.</span></button>';
+  return '<div class="cway"><div class="kick">Contract</div>' +
+    '<h3>' + (over ? 'This one has to go out to bidding' :
+      'Two ways to get a firm on this') + '</h3>' +
+    (over ? '<p class="cw-l">' + esc(PPROUTE[pk].line) + '</p>' : '') +
+    '<div class="cw-two' + (over ? ' one' : '') + '">' +
+      chooseBtn +
       '<button type="button" class="cw-opt" data-cway="' + p.id + '|open">' +
         '<b>Open it to bidding</b>' +
         '<span>Publish the bracket. Firms tagged for this work here can put a ' +
         'number in, and you pick.</span></button>' +
     '</div>' +
-    (open ? firmListHTML(p) : '') + '</div>';
+    (open && !over ? firmListHTML(p) : '') + '</div>';
 }
 function routePickHTML(p){
   return '<div class="wr-pick">' + ROUTEK.map(function(k){
@@ -19626,6 +19640,10 @@ document.addEventListener('click', function(ev){
   if(cw){
     var cp = cw.split('|'), cj = proj(cp[0]);
     if(cj){
+      /* The button is not rendered above the ceiling, but hiding a control
+         is not the same as refusing the act. The rule lives here too. */
+      var pk2 = ppRouteOf(cj);
+      if(cp[1] === 'pick' && pk2 && pk2 !== 'invoice'){ CPICK[cj.id] = 0; route(); return; }
       if(cp[1] === 'open'){
         cj.route = 'bids';
         cj.routeWhy = 'Opened to bidding from this demo account \u2014 a council ' +
@@ -19639,6 +19657,8 @@ document.addEventListener('click', function(ev){
   if(cf){
     var fp = cf.split('|'), fj = proj(fp[0]);
     var lead = (D.leads || []).filter(function(l){ return l.n === fp[1]; })[0];
+    var pk3 = fj && ppRouteOf(fj);
+    if(pk3 && pk3 !== 'invoice'){ CPICK[fj.id] = 0; route(); return; }
     if(fj && lead){
       fj.route = 'named';
       /* The name is the point. Without this the route said "named" and the
