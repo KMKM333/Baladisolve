@@ -5312,6 +5312,49 @@ button.cn:hover{border-color:var(--accent)}
   font-family:var(--mono);font-size:8px;line-height:1.2;text-align:center;
   color:var(--faint);padding:2px}
 .seat6 .r .id{flex:none;width:40px;font-family:var(--mono);font-size:11px;color:var(--faint)}
+/* ---- the sponsor's row. Measured off .seat6 .r above, not eyeballed:
+   same 7px/10px padding, same hairline, same 40px id and 13.5px title.
+   It differs in one way and on purpose \u2014 a contractor's row ends in the
+   price, a sponsor's ends in the gap and the press, because the gap is
+   the only number a giver acts on. */
+.seat6 .s8r{display:flex;align-items:center;gap:10px;padding:7px 10px;
+  background:#fff;border-bottom:1px solid var(--hair);
+  border-left:3px solid transparent;flex-wrap:wrap}
+.seat6 .s8r.open{border-left-color:var(--navy);background:var(--bg)}
+.seat6 .s8main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;
+  text-decoration:none;color:inherit}
+.seat6 .s8main:hover .t{text-decoration:underline}
+.seat6 .s8r .id{flex:none;width:40px;font-family:var(--mono);font-size:11px;
+  color:var(--faint)}
+.seat6 .s8r .t{flex:1;min-width:0;font-size:13.5px;font-weight:600;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat6 .s8r .l{flex:none;width:118px;font-size:12px;color:var(--dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat6 .s8m{flex:none;width:188px;display:flex;flex-direction:column;gap:3px}
+.seat6 .s8bar{height:5px;border-radius:3px;background:var(--line2);
+  overflow:hidden}
+.seat6 .s8bar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.seat6 .s8fig{font-family:var(--mono);font-size:11px;color:var(--dim);
+  display:flex;justify-content:space-between;gap:8px}
+.seat6 .s8fig em{font-style:normal;color:var(--faint)}
+.seat6 .s8mine{flex:none;font-family:var(--mono);font-size:10.5px;
+  color:var(--ok);background:var(--ok-soft);padding:2px 6px;border-radius:3px}
+.seat6 .s8full{flex:none;font-family:var(--mono);font-size:11px;
+  color:var(--faint)}
+/* the giving panel takes the whole row's width under it */
+.seat6 .s8give{flex-basis:100%;padding:10px 0 4px;border-top:1px solid var(--line2);
+  margin-top:8px}
+.seat6 .s8gw{margin:0 0 9px;font-size:12.5px;line-height:1.6;color:var(--dim);
+  max-width:72ch}
+.seat6 .s8chips{display:flex;gap:7px;flex-wrap:wrap}
+.seat6 .s8chips button{font:inherit;font-size:12.5px;font-weight:600;
+  padding:6px 12px;border:1px solid var(--line);border-radius:4px;
+  background:var(--card);color:var(--ink);cursor:pointer;
+  font-variant-numeric:tabular-nums}
+.seat6 .s8chips button:hover{border-color:var(--navy);color:var(--navy)}
+.seat6 .s8chips button:last-child{background:var(--navy);border-color:var(--navy);
+  color:#fff}
+.seat6 .s8chips button:last-child:hover{opacity:.9;color:#fff}
 .seat6 .r .t{flex:1;min-width:0;font-size:13.5px;font-weight:600;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
 .seat6 .r .l{flex:none;width:118px;font-size:12px;color:var(--dim);overflow:hidden;
@@ -8388,6 +8431,8 @@ function route(){
     window.SEAT6.render();
   if(name === 'role' && parts[1] === 'expert' && window.SEAT7)
     window.SEAT7.render();
+  if(name === 'role' && parts[1] === 'sponsor' && window.SEAT8)
+    window.SEAT8.render();
   if(anchor){
     /* The browser does its own fragment jump after this handler and lands at
        the top, because "#/how#trio" is not an element id. Scroll on the next
@@ -14956,6 +15001,13 @@ VIEWS.role = function(parts){
     if(myRole() !== rk) setRole(rk);
     return '<div class="seat6" id="seat7"></div>';
   }
+  /* HIS CALL, 30 Dec: the sponsor's account page is the new layout too.
+     Same door, new room \u2014 #/role/sponsor keeps working and every link to
+     it still lands, the dead "Pledge $50" buttons included. */
+  if(rk === 'sponsor'){
+    if(myRole() !== rk) setRole(rk);
+    return '<div class="seat6" id="seat8"></div>';
+  }
   if(!r) return '<section class="sec"><div class="wrap"><h1 class="h1">No such role</h1>' +
     '<p class="lede">Pick one from the home page.</p><p style="margin-top:16px">' +
     '<a class="btn" href="#/#who">Who are you?</a></p></div></section>';
@@ -17461,6 +17513,79 @@ var ASKST = {
    contractor seat, because the request page needs it too and the seat's own
    X7ORG is shut inside that module's closure. */
 var DEMO_FIRM = 'Khatib & Alami';
+/* The sponsor demo account, taken from SEATWHO.sponsor so the seat and the
+   rest of the app name the same organisation. Declared up here, not inside
+   the seat, because a pledge can be made from the public project page too
+   \u2014 HIS CALL, 30 Dec \u2014 and that page is nowhere near the seat's closure. */
+var DEMO_SPONSOR = 'Lebanese Community Association \u2014 Lagos';
+
+/* ---------------- GIVING. HIS RULES, 30 Dec ----------------
+   - a sponsor gives from the PUBLIC project page as well as the seat;
+   - giving needs an account, so the public button is a sign-in step first;
+   - a pledge is capped so it cannot take a job past what it is asking for;
+   - a verifier does NOT approve a donation. The lock is on the total price
+     only. See fundLocked.                                                 */
+function pledgesOf(p){ return (p && p.donations) || []; }
+function raisedOf(p){ return (p && p.raised) || 0; }
+/* What is still wanted. Never negative \u2014 a job can be fully pledged. */
+function stillWanted(p){ return Math.max(0, fundAsk(p) - raisedOf(p)); }
+/* Open for money. His rule is certified first, and the record already says
+   which ones are actually collecting: `st` is 'funding' on those. A job that
+   is built, being built or finished is not asking for anything. */
+function openForMoney(p){
+  return !!(p && p.certSt === 'certified' && fundAsk(p) > 0 &&
+    p.st === 'funding' && stillWanted(p) > 0);
+}
+function fundableList(){ return D.projects.filter(openForMoney); }
+/* What this demo account has already given. The seeded donations carry no
+   account behind them, so a pledge is ours only when the name matches. */
+function myPledges(org){
+  return D.projects.filter(function(p){
+    return pledgesOf(p).some(function(d){ return d.n === org; });
+  });
+}
+function pledgeBy(p, org){
+  return pledgesOf(p).filter(function(d){ return d.n === org; })[0] || null;
+}
+function pledgedTotal(org){
+  return myPledges(org).reduce(function(a, p){
+    return a + pledgesOf(p).filter(function(d){ return d.n === org; })
+      .reduce(function(b, d){ return b + (d.a || 0); }, 0); }, 0);
+}
+/* The one place a pledge is written, used by the seat, the public page and
+   the request page alike \u2014 three buttons, one act. Returns what was taken,
+   which is less than was offered when the cap bites. */
+function givePledge(p, org, ty, amount){
+  var take = Math.max(0, Math.min(Math.round(amount || 0), stillWanted(p)));
+  if(!take) return 0;
+  var had = pledgeBy(p, org);
+  if(had){ had.a += take; had.d = todayLabel(); }
+  else (p.donations || (p.donations = [])).push(
+    { ty:ty || 'Organisation', n:org, a:take, d:todayLabel() });
+  p.raised = raisedOf(p) + take;
+  /* HIS FLOOR RULE finally has something to stamp it. The council's share at
+     the moment this pledge landed is what it may never go below afterwards. */
+  p.askFloor = councilShare(p);
+  return take;
+}
+function myOrgSponsor(){ return myRole() === 'sponsor' ? DEMO_SPONSOR : null; }
+/* The button on a PUBLIC page. HIS RULE, 30 Dec: giving needs an account,
+   so someone who is not signed in as a sponsor gets a sign-in step, not a
+   card form. Signed in, the press gives straight away and the figure on
+   the page moves \u2014 same `givePledge` the seat calls, so the two cannot
+   come apart. `width` is passed because one of the two callers is a
+   full-width panel and the other a narrow bar. */
+function backBtnHTML(p, wide){
+  var st = wide ? ' style="width:100%;text-align:center;box-sizing:border-box"'
+                : '';
+  if(!openForMoney(p)) return '';
+  if(myRole() !== 'sponsor')
+    return '<a class="btn"' + st + ' href="#/role/sponsor">Sign in to back ' +
+      'this</a>';
+  var want = stillWanted(p), step = Math.min(500, want);
+  return '<button class="btn" type="button"' + st + ' data-back="' + p.id +
+    '|' + step + '">Back this \u2014 ' + money(step) + '</button>';
+}
 /* The ledger writes "18 Dec", so an ask written today reads the same way. */
 function todayLabel(){
   var d = new Date(), M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep',
@@ -17751,8 +17876,7 @@ function fundSideHTML(p){
       '<div class="bar" style="height:8px;margin:10px 0 7px"><i style="width:' + pct + '%"></i></div>' +
       fundersLineHTML(p) +
       (p.goal && p.st === 'funding'
-        ? '<a class="btn" style="width:100%;text-align:center;box-sizing:border-box" ' +
-          'href="#/role/sponsor">Pledge $50</a>'
+        ? backBtnHTML(p, true)
         /* Before a price there is nothing to press and nothing to say: the
            strip at the top of the page already says the council has not
            signed it off. A greyed button and a paragraph under it were the
@@ -18199,7 +18323,9 @@ function mpbHTML(p){
       '<div class="mo">' + pct + '% of ' + money(p.goal) + ' goal</div>' +
     '</div>' +
     (p.st === 'funding'
-      ? '<a class="btn" href="#/role/sponsor">Pledge $50</a>'
+      ? (backBtnHTML(p, false) ||
+         '<button class="btn gh" type="button" disabled style="opacity:.6">' +
+         'Fully funded</button>')
       : '<button class="btn gh" type="button" disabled style="opacity:.6">' +
         (p.st === 'proposed' ? 'Not open yet' : 'Funding closed') + '</button>') +
   '</div>';
@@ -19629,7 +19755,7 @@ document.addEventListener('click', function(ev){
     '[data-fclear],[data-gal],[data-tplg],[data-ntg],[data-vcmode],[data-vcband],' +
     '[data-dseas],[data-dsort],[data-scope],[data-scopex],[data-scopeq],' +
     '[data-scopeopen],' +
-    '[data-car],' +
+    '[data-car],[data-back],' +
     '[data-vcopen],' +
     '[data-phase],' +
     '[data-msev],[data-sidex],[data-sidem],[data-mug],[data-dtab],[data-pview],[data-pmore],' +
@@ -19660,6 +19786,15 @@ document.addEventListener('click', function(ev){
     t.style.opacity = '.6'; return; }
   /* The firm asking for a job. Unlike 'advance' this writes to the record,
      because the council has to see who asked \u2014 that is the whole feature. */
+  var bk = t.getAttribute('data-back');
+  if(bk){
+    var bb = bk.split('|'), bp = proj(bb[0]);
+    if(bp && myRole() === 'sponsor'){
+      var took = givePledge(bp, DEMO_SPONSOR, 'Organisation', +bb[1]);
+      if(took) logAuto(bp, DEMO_SPONSOR + ' pledged ' + money(took));
+    }
+    route(); return;
+  }
   if(act === 'ask'){
     var ap = proj(t.getAttribute('data-pid')), org = myOrg();
     if(ap && org && !askBy(ap, org)){
@@ -19671,6 +19806,10 @@ document.addEventListener('click', function(ev){
     t.textContent = 'You have asked for this one';
     t.disabled = true; t.style.opacity = '.6'; return;
   }
+  /* Backing a job from a PUBLIC page. Same givePledge the sponsor seat
+     calls \u2014 one act, three buttons, so the public page and the seat cannot
+     disagree about what a pledge did. Not on `act`: the money bar's button
+     is not inside the data-act family. */
   if(act === 'affected'){
     var pr = proj(t.getAttribute('data-pid'));
     if(pr){ pr.__aff = affectedOf(pr) + 1;
@@ -23448,6 +23587,252 @@ document.addEventListener('click', function(e){
 
 /* The route calls this; nothing runs at parse time. */
 window.SEAT7 = { render: xGo };
+
+})();
+
+/* ================= THE SPONSOR'S SEAT (#/role/sponsor) =================
+   The fourth seat in the .seat6 shape, after the council's and the
+   contractor's. HIS CALL, 30 Dec: the sponsor seat is rebuilt like the
+   others, and giving happens by a press on the job itself \u2014 here, on the
+   public project page, and on the request page \u2014 never on a payments page
+   of its own. One function writes the pledge (givePledge) so the three
+   buttons cannot drift apart.
+
+   WHAT THIS SEAT HONESTLY HAS: the Lagos association has given to nothing
+   in the seeded data, so every "your money" line reads zero until he sets
+   the splits and makes the pledges. Thin and honest beats padded. */
+(function(){
+
+var SPICK = 'home', SFOLD = { give:true, mine:true }, SOPEN = null;
+var SORG = DEMO_SPONSOR;
+
+/* ---- the lists behind the rail ---- */
+function sOpen(){ return fundableList(); }
+function sBehind(){
+  return sOpen().filter(function(p){
+    return p.tl && p.tl.schedule === 'atrisk'; });
+}
+function sBacked(){ return myPledges(SORG); }
+function sWaiting(){
+  return sBacked().filter(function(p){ return p.st !== 'complete'; });
+}
+function sFinished(){
+  return sBacked().filter(function(p){ return p.st === 'complete'; });
+}
+
+var STREE = [
+  { k:'give', n:'Giving', kids:[
+    { k:'open',   n:'Open for funding',  of:sOpen },
+    { k:'behind', n:'Behind schedule',   of:sBehind },
+    { k:'backed', n:'What you have backed', of:sBacked }
+  ] },
+  { k:'mine', n:'Your money', kids:[
+    { k:'wait', n:'Waiting on the work', of:sWaiting },
+    { k:'done', n:'Finished',            of:sFinished }
+  ] }
+];
+var SWHY = {
+  open:   'Nothing is open for funding. A job appears here once a council ' +
+          'has certified it and asked for money towards it.',
+  behind: 'Nothing is behind. Every job open for funding is still on track ' +
+          'for the date its council set.',
+  backed: 'You have not backed anything yet. Open for funding is the list ' +
+          'to start from.',
+  wait:   'Nothing of yours is still being done.',
+  done:   'Nothing you have backed has been finished yet.'
+};
+function sNodeOf(k){
+  var out = null;
+  STREE.forEach(function(g){ g.kids.forEach(function(n){
+    if(n.k === k) out = n; }); });
+  return out;
+}
+
+/* ---- the rail ---- */
+function sCaret(){
+  return '<svg class="cr" width="10" height="10" viewBox="0 0 10 10" ' +
+    'aria-hidden="true"><path d="M3 1.5 L7 5 L3 8.5" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" ' +
+    'stroke-linejoin="round"/></svg>';
+}
+function sLine(node, cls){
+  return '<button type="button" class="ri ' + cls +
+    (SPICK === node.k ? ' on' : '') + '" data-s8pick="' + node.k + '">' +
+    '<span class="riname">' + esc(node.n) + '</span>' +
+    '<span class="n">' + num(node.of().length) + '</span></button>';
+}
+function sRailHTML(){
+  var out = '<aside class="rail">' +
+    '<div class="railtop"><i>SP</i><div><b>LCA \u00b7 Lagos</b>' +
+      '<span>Sponsor \u00b7 demo</span></div></div>' +
+    '<button type="button" class="ri' + (SPICK === 'home' ? ' on' : '') +
+      '" data-s8pick="home"><span class="riname">Dashboard</span></button>' +
+    '<button type="button" class="ri' + (SPICK === 'map' ? ' on' : '') +
+      '" data-s8pick="map"><span class="riname">Map</span></button>' +
+    '<div class="rdiv"></div>';
+  STREE.forEach(function(g){
+    var open = !!SFOLD[g.k];
+    var tot = g.kids.reduce(function(a, k){ return a + k.of().length; }, 0);
+    out += '<button type="button" class="rgrpb' + (open ? ' open' : '') +
+      '" data-s8fold="' + g.k + '">' + sCaret() +
+      '<span>' + esc(g.n) + '</span><em>' + num(tot) + '</em></button>' +
+      '<div class="rkid' + (open ? ' open' : '') + '">' +
+        g.kids.map(function(k){ return sLine(k, 'l2'); }).join('') +
+      '</div>';
+  });
+  out += '<div class="sp"></div><div class="rfoot">' +
+    '<div class="rdiv"></div>' +
+    '<div class="rgrpb nf"><span>My team</span></div>' +
+    '<button type="button" class="ri' + (SPICK === 'team' ? ' on' : '') +
+      '" data-s8pick="team"><span>Members</span></button>' +
+    '<button type="button" class="ri' + (SPICK === 'roles' ? ' on' : '') +
+      '" data-s8pick="roles"><span>Roles &amp; permissions</span></button>' +
+    '</div></aside>';
+  return out;
+}
+
+/* ---- a row, with the gap and the press on it ----
+   A contractor's row shows the price. A sponsor's shows what is still
+   wanted, because that is the only number a giver acts on. */
+function sRowHTML(p){
+  var want = stillWanted(p), pct = fundAsk(p)
+    ? Math.min(100, Math.round(raisedOf(p) / fundAsk(p) * 100)) : 0;
+  var mine = pledgeBy(p, SORG);
+  return '<div class="s8r' + (SOPEN === String(p.id) ? ' open' : '') + '">' +
+    '<a class="s8main" href="#/work/' + p.id + '">' +
+      '<span class="id">#' + esc(p.id) + '</span>' +
+      '<span class="t">' + esc(p.t) + '</span>' +
+      '<span class="l">' + esc(townOf(p)) + '</span>' +
+    '</a>' +
+    '<div class="s8m">' +
+      '<div class="s8bar"><i style="width:' + pct + '%"></i></div>' +
+      '<span class="s8fig">' + money(raisedOf(p)) + ' of ' +
+        money(fundAsk(p)) + '<em>' + pct + '%</em></span>' +
+    '</div>' +
+    (mine ? '<span class="s8mine">You gave ' + money(mine.a) + '</span>' : '') +
+    (want > 0
+      ? '<button type="button" class="btn sm" data-s8give="' + p.id + '">' +
+          (SOPEN === String(p.id) ? 'Close' : 'Back this') + '</button>'
+      : '<span class="s8full">Fully funded</span>') +
+    (SOPEN === String(p.id) ? sGiveHTML(p) : '') +
+  '</div>';
+}
+
+/* ---- the giving panel. One panel, three homes ----
+   HIS CAP: a pledge can never take a job past what it is asking for, so
+   the chips above what is left are not offered at all. */
+function sGiveHTML(p){
+  var want = stillWanted(p);
+  var chips = [100, 500, 1000, 5000].filter(function(v){ return v < want; });
+  chips.push(want);
+  return '<div class="s8give">' +
+    '<p class="s8gw">' + money(want) + ' still wanted. It is held in escrow ' +
+      'and released a milestone at a time, never paid straight to anyone.</p>' +
+    '<div class="s8chips">' + chips.map(function(v){
+      return '<button type="button" data-s8amt="' + p.id + '|' + v + '">' +
+        (v === want ? 'All of it \u2014 ' + money(v) : money(v)) + '</button>';
+    }).join('') + '</div>' +
+  '</div>';
+}
+function sListHTML(rs, why){
+  if(!rs.length) return '<div class="empty">' + esc(why) + '</div>';
+  return rs.map(sRowHTML).join('');
+}
+
+/* ---- the pages ----
+   SEAT7 has xCell/xNumHTML/xBoxHTML and they are shut inside its closure,
+   so these are the same three again. Same classes, same measured sizes. */
+function sCell(area, html){
+  return '<div class="cell" style="grid-area:' + area + '">' + html + '</div>';
+}
+function sNum(kick, big, label, warn){
+  return '<section class="dbx"><p class="dbxk">' + esc(kick) + '</p>' +
+    '<p class="dbxn"><em>' + big + '</em> ' + esc(label) + '</p>' +
+    (warn ? '<p class="dbxw">' + esc(warn) + '</p>' : '') + '</section>';
+}
+function sBox(kick, inner, warn){
+  return '<section class="dbx"><p class="dbxk">' + esc(kick) + '</p>' + inner +
+    (warn ? '<p class="dbxw">' + esc(warn) + '</p>' : '') + '</section>';
+}
+function sDashHTML(){
+  var open = sOpen(), behind = sBehind(), backed = sBacked();
+  var gap = open.reduce(function(a, p){ return a + stillWanted(p); }, 0);
+  var given = pledgedTotal(SORG);
+  return '<div class="ph"><h3>Dashboard</h3><em>Lebanese Community ' +
+      'Association \u2014 Lagos</em></div>' +
+    '<div class="mbody">' +
+      '<div class="dgrid">' +
+        sCell('1/1/2/2', sNum('Open for funding', num(open.length), 'jobs',
+          money(gap) + ' between them is still wanted.')) +
+        sCell('1/2/2/3', sNum('Behind schedule', num(behind.length), 'of them',
+          'Their councils set a date and the money has not kept up.')) +
+        sCell('1/3/2/4', sNum('You have given', money(given), '',
+          backed.length
+            ? 'Across ' + num(backed.length) +
+              (backed.length === 1 ? ' job.' : ' jobs.')
+            : 'Nothing yet. Open for funding is where to start.')) +
+        sCell('1/4/2/5', sNum('Fully funded', num(D.projects.filter(
+          function(x){ return fundAsk(x) > 0 && stillWanted(x) === 0; }).length),
+          'need no more', 'Their money is in escrow, waiting on the work.')) +
+        sCell('2/1/4/5', sBox('Closest to done',
+          sListHTML(open.slice().sort(function(a, b){
+            return stillWanted(a) - stillWanted(b); }).slice(0, 5), SWHY.open),
+          'The smallest gaps first, because they are the ones a single ' +
+          'gift can close.')) +
+      '</div></div>';
+}
+function sPageHTML(){
+  if(SPICK === 'home') return sDashHTML();
+  var n = sNodeOf(SPICK);
+  if(n){
+    var rs = n.of();
+    return '<div class="ph"><h3>' + esc(n.n) + '</h3><em>' + num(rs.length) +
+        (rs.length === 1 ? ' job' : ' jobs') + '</em></div>' +
+      '<div class="mbody"><section class="dbx">' +
+        sListHTML(rs, SWHY[n.k] || 'Nothing here.') + '</section></div>';
+  }
+  if(SPICK === 'team') return membersPageHTML();
+  if(SPICK === 'roles') return rolesPageHTML();
+  if(SPICK === 'map'){
+    return '<div class="ph"><h3>Map</h3><em>' + num(sOpen().length) +
+        ' open for funding</em></div>' +
+      '<div class="mbody"><div class="empty">The map is not wired to this ' +
+      'seat yet.</div></div>';
+  }
+  return '<div class="ph"><h3>' + esc(SPICK) + '</h3></div>' +
+    '<div class="mbody"><div class="empty">Not rebuilt yet.</div></div>';
+}
+
+function sGo(){
+  var host = document.getElementById('seat8');
+  if(!host) return;
+  host.innerHTML = '<div class="app">' + sRailHTML() +
+    '<div class="main">' + backBarHTML(null) + sPageHTML() + '</div></div>';
+}
+
+document.addEventListener('click', function(e){
+  if(!document.getElementById('seat8')) return;
+  if(!e.target.closest) return;
+  var f = e.target.closest('[data-s8fold]');
+  if(f){ var k = f.getAttribute('data-s8fold'); SFOLD[k] = !SFOLD[k]; sGo(); return; }
+  var b = e.target.closest('[data-s8pick]');
+  if(b){ SPICK = b.getAttribute('data-s8pick'); SOPEN = null; sGo(); return; }
+  var g = e.target.closest('[data-s8give]');
+  if(g){ var id = g.getAttribute('data-s8give');
+    SOPEN = SOPEN === id ? null : id; sGo(); return; }
+  var a = e.target.closest('[data-s8amt]');
+  if(a){
+    var bits = a.getAttribute('data-s8amt').split('|'), gp = proj(bits[0]);
+    if(gp){
+      givePledge(gp, SORG, 'Organisation', +bits[1]);
+      logAuto(gp, SORG + ' pledged ' + money(+bits[1]));
+      SOPEN = null;
+    }
+    sGo(); return;
+  }
+});
+
+window.SEAT8 = { render: sGo };
 
 })();
 
