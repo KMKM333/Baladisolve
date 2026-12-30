@@ -4295,6 +4295,22 @@ button.c4st:hover>i{border-color:var(--navy)}
   padding:9px 12px}
 /* The who-pays switch, inside the External support row. Sized off the
    seat's own small ghost button — measured, not guessed. */
+.fundbox .fbrow{display:flex;align-items:baseline;gap:9px;padding:7px 0}
+.fundbox .fbrow + .fbrow{border-top:1px solid var(--line2)}
+.fundbox .fbrow span{flex:1;font-size:12.5px;color:var(--dim)}
+.fundbox .fbrow b{font-size:14px;font-weight:600;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+.fundbox .fbrow.asking b{color:var(--navy)}
+.fundbox .fbrow em{font-family:var(--mono);font-size:11px;color:var(--faint);
+  font-style:normal}
+.fundbox .fblock{font-family:var(--mono);font-size:10.5px;color:var(--warn);
+  background:var(--warn-soft);padding:2px 6px;border-radius:3px;font-style:normal}
+.fundbox .fbin{font:inherit;font-size:14px;font-weight:600;width:108px;
+  text-align:right;padding:4px 7px;border:1px solid var(--line);border-radius:4px;
+  background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+.fundbox .fbin:focus{outline:2px solid var(--navy);outline-offset:1px;
+  border-color:var(--navy)}
+.fundbox .lockn{color:var(--warn)}
 .paysw{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
 .paysw button{font:inherit;font-size:11.5px;line-height:1;padding:6px 10px;
   border:1px solid var(--line);border-radius:999px;background:transparent;
@@ -6486,21 +6502,6 @@ function seedRoutes(){
    So the council records the answer, the way it already records who does
    the work. `both` means some of each, and classifies as a sponsor job,
    because that is the money anybody outside the building is watching. */
-var PAYER = {
-  council:{ n:'The council\u2019s own budget', side:'internal',
-    line:'Paid for out of the budget, which is the default on every request.' },
-  sponsor:{ n:'Sponsors', side:'external',
-    line:'Open for pledges against the published figure, held in escrow and ' +
-      'released a milestone at a time.' },
-  /* HIS CALL, 30 Dec: "either council is doing job OR pledges... can't be
-     both." PAYER.both was the whole of to-do 4.1h — a job marked as the
-     council's own budget while pledges already sat against it. Two answers
-     now, and they are exclusive. No request used 'both', so no money moves.
-     NOTE: this is the PAYER 'both', not the route 'both', which went
-     earlier today for the same reason. */
-};
-var PAYERK = ['council', 'sponsor'];
-function payerOf(p){ return p && PAYER[p.payer] ? p.payer : null; }
 /* Before certification the question has not been asked, and under his rule
    the answer until then is the council's anyway — so an unanswered request
    reads as the council's own budget and no Fund step appears.
@@ -6508,13 +6509,42 @@ function payerOf(p){ return p && PAYER[p.payer] ? p.payer : null; }
    Seeded from what the record can actually show, never invented: money
    already pledged means sponsors, and a priced job with nothing pledged is
    the council's own. Anything still at Report or Certify is left unset. */
-function seedPayers(){
+/* ---------------- WHO PAYS. HIS CALL, 30 Dec ----------------
+   There were two controls for this and they disagreed: a Council-funded /
+   Needs support box saved to the browser, and a council's-budget / Sponsors
+   switch saved to the record. The browser one survived a reload and the
+   record one did not, which is backwards. Both are gone. One number answers
+   it now: `ask`, the dollars the council is asking sponsors for.
+
+   Dollars, not a percentage, for two reasons: his floor rule is written in
+   dollars, and a percentage of an odd price rounds to figures nobody typed.
+   The percentage is shown, derived, never stored.
+
+   HIS RULE: the council's own share can never fall below what it was when
+   the last pledge arrived. It may ask for more of what is still missing,
+   never less of what is already promised. `askFloor` is that promise. */
+function fundAsk(p){ return (p && p.ask) || 0; }
+function fundPrice(p){ var pr = projPrice(p) || {}; return pr.v || 0; }
+function councilShare(p){ return Math.max(0, fundPrice(p) - fundAsk(p)); }
+function fundFloor(p){ return (p && p.askFloor) || 0; }
+/* Outsiders are in it \u2014 a firm doing the work, sponsors paying, or both.
+   His rule: then the council cannot move the total on its own. A job its own
+   crew does out of its own budget is nobody else's business. */
+function fundLocked(p){
+  var r = routeOf(p);
+  return !!((r && r !== 'crew') || (p.raised || 0) > 0 || (p.donations || []).length);
+}
+/* Seeded from what the record already says, so the 18 jobs that read as
+   sponsored today read exactly the same afterwards. A job with pledges is
+   asking for its whole published figure \u2014 which is what the data says:
+   every sponsored job has goal equal to price, so the council has promised
+   nothing on any of them yet. Honest, and the new form is how that changes. */
+function seedAsk(){
   D.projects.forEach(function(p){
-    if(payerOf(p)) return;
-    var k = stageOf(p);
-    if(k === 'report' || k === 'approve' || k === 'scope' || k === 'price') return;
+    if(p.ask != null) return;
     var pledged = ((p.donations || []).length > 0) || (p.raised || 0) > 0;
-    p.payer = pledged ? 'sponsor' : 'council';
+    p.ask = pledged ? (p.goal || fundPrice(p)) : 0;
+    p.askFloor = pledged ? councilShare(p) : 0;
   });
 }
 
@@ -6602,7 +6632,7 @@ var PUBSTEP = {
 var PUB_OF = { report:'report', approve:'certify', scope:'certify', price:'certify',
   bid:'bid', fund:'fund', fix:'fix', verify:'fix', done:'done' };
 function byExpert(p){ var r = routeOf(p); return r === 'bids' || r === 'named'; }
-function bySponsor(p){ var k = payerOf(p); return !!(k && PAYER[k].side === 'external'); }
+function bySponsor(p){ return fundAsk(p) > 0; }
 function isExternal(p){ return !onSiding(p) && (byExpert(p) || bySponsor(p)); }
 /* The chain a given request is on, and where it has got to.
    Returns { steps, i, ext, step } — i is -1 for a request on a siding,
@@ -6990,38 +7020,11 @@ function mergeCandidates(p){
    for most of what it does out of its own budget, and a platform that
    assumes otherwise is telling every municipality it is a charity case.
 
-   So each job carries one of two answers, and the council chooses it per
-   job: it is paying, or it has agreed this is one of the few it cannot
-   cover alone and would take support. Only the second kind ever shows a
-   funding bar, a pledge, or an appeal to anybody outside the town. */
-var FUNDKEY = 'bs3_fund_' + MODE;
-var FUNDMODES = [
-  ['council', 'Council-funded',
-   'Paid out of the town\u2019s own budget. Nobody outside is asked for anything.'],
-  ['support', 'Needs support',
-   'The council has agreed it cannot cover this one alone, and will take ' +
-   'help towards it \u2014 from residents, from the diaspora, from a sponsor.']
-];
-function fundMode(p){
-  var k;
-  try { k = (JSON.parse(localStorage.getItem(FUNDKEY) || '{}') || {})[p.id]; }
-  catch(e){ k = null; }
-  if(k !== 'support' && k !== 'council'){
-    /* Nothing chosen yet: a request that already carries pledges in the
-       demo data is plainly one of the supported few, and everything else
-       is the council's own. */
-    k = (p.goal && (p.raised || 0) > 0) ? 'support' : 'council';
-  }
-  return FUNDMODES.filter(function(m){ return m[0] === k; })[0];
-}
-function setFundMode(id, k){
-  var st;
-  try { st = JSON.parse(localStorage.getItem(FUNDKEY) || '{}') || {}; }
-  catch(e){ st = {}; }
-  st[id] = k;
-  try { localStorage.setItem(FUNDKEY, JSON.stringify(st)); } catch(e){}
-}
-function needsSupport(p){ return fundMode(p)[0] === 'support'; }
+   The two-button answer that used to live here is gone. One number says it
+   now — see fundAsk above — and a job only ever shows a funding bar, a
+   pledge or an appeal to anybody outside the town when that number is
+   above zero. */
+function needsSupport(p){ return fundAsk(p) > 0; }
 
 /* ---------------- what the council says about it ----------------
    The stage a request sits at is worked out from the record: approve, scope,
@@ -14139,21 +14142,48 @@ function csvDownload(name, text){
 /* The switch, and the sentence that says what choosing it means. A
    supervisor's call, like the holding label and the folding: it commits the
    council to asking outsiders for money. */
+/* The one box. Replaces the two that disagreed. The council types what it
+   is putting in; the ask and the percentage follow from the price. */
 function fundPanelHTML(p){
   if(myRole() !== 'municipality') return '';
-  var cur = fundMode(p), may = can('Assign a job to someone');
-  return '<div class="cstbox">' +
-    '<div class="kick">Who is paying for this one</div>' +
-    (may
-      ? '<div class="cstpick">' + FUNDMODES.map(function(m){
-          return '<button type="button" class="' + (m[0] === cur[0] ? 'on' : '') +
-            '" data-fund="' + p.id + '|' + m[0] + '">' + esc(m[1]) + '</button>';
-        }).join('') + '</div>'
-      : '<p class="cstread">' + esc(cur[1]) + '</p>') +
-    '<p class="cstnote">' + esc(cur[2]) +
-      (may ? ' Most jobs stay council-funded. Mark a job as needing support ' +
-        'only when the budget genuinely will not stretch to it.'
-           : ' Only a supervisor or the head of the municipality can change it.') +
+  var price = fundPrice(p);
+  if(!price) return '<div class="cstbox"><div class="kick">Who pays for this</div>' +
+    '<p class="cstnote">There is no figure on it yet, so there is nothing to ' +
+    'divide. Price it first.</p></div>';
+  var may = can('Assign a job to someone');
+  var ask = fundAsk(p), mine = councilShare(p), floor = fundFloor(p),
+      lock = fundLocked(p), pct = Math.round(ask / price * 100);
+  var raised = p.raised || 0;
+
+  return '<div class="cstbox fundbox">' +
+    '<div class="kick">Who pays for this</div>' +
+    '<div class="fbrow"><span>Total</span><b>' + money(price) + '</b>' +
+      (lock ? '<em class="fblock" title="Changing this needs a verifier to ' +
+        'approve.">\ud83d\udd12 locked</em>' : '') + '</div>' +
+    '<div class="fbrow"><span>The council pays</span>' +
+      (may
+        ? '<input class="fbin" type="text" inputmode="numeric" value="' + mine +
+          '" data-fundin="' + p.id + '">'
+        : '<b>' + money(mine) + '</b>') + '</div>' +
+    '<div class="fbrow asking"><span>Asking sponsors for</span><b>' + money(ask) +
+      '</b><em>' + pct + '%</em></div>' +
+    (lock ? '<p class="cstnote lockn">Changing this needs a verifier to ' +
+      'approve.</p>' : '') +
+    (floor > 0
+      ? '<p class="cstnote">You cannot go below ' + money(floor) + '. That is ' +
+        'what the council had promised when the last pledge came in \u2014 it can ' +
+        'ask for more of what is still missing, never less of what is already ' +
+        'promised.</p>'
+      : '') +
+    '<p class="cstnote">' +
+      (ask > 0
+        ? 'Open for pledges against the published figure, held in escrow and ' +
+          'released a milestone at a time.' +
+          (raised ? ' ' + money(raised) + ' of ' + money(ask) + ' in so far.' : '')
+        : 'Paid out of the town\u2019s own budget. Nobody outside is asked for ' +
+          'anything.') +
+      (may ? '' : ' Only a supervisor or the head of the municipality can ' +
+        'change it.') +
     '</p>' +
   '</div>';
 }
@@ -18534,7 +18564,7 @@ VIEWS.order = function(parts){
   var p = proj(parts[0]);
   if(!p) return notFound('No request with that number.');
   var pr = projPrice(p), ph = phasesFor(p), c = cstatOf(p), t = tmetaForProject(p);
-  var fm = fundMode(p), sz = sizeOf(p);
+  var sz = sizeOf(p);
   var kids = mergedOnes(p);
   var rows =
     woRow('Request', esc(p.bm || '#' + p.id)) +
@@ -18555,7 +18585,9 @@ VIEWS.order = function(parts){
       : '<span class="womut">No template fits this job</span>') +
     woRow('Price', (pr && pr.v ? priceCell(pr) + priceBadge(pr)
       : '<span class="womut">Not priced</span>')) +
-    woRow('Paid by', esc(fm[1])) +
+    woRow('Paid by', bySponsor(p)
+      ? esc('Sponsors \u2014 ' + money(fundAsk(p)) + ' of ' + money(fundPrice(p)))
+      : 'The council\u2019s own budget') +
     (c ? woRow('Noted as', esc(c[1])) : '');
   var phases = ph
     ? '<h2>Milestones, and what releases each payment</h2>' +
@@ -18711,13 +18743,16 @@ function extPanelHTML(p, rk){
      with the chain and the register donut, both of which asked whether the
      request had a price at all. Now all three read the one stored answer
      and the council can change it here. */
-  var pk = payerOf(p), funded = bySponsor(p);
+  var funded = bySponsor(p);
   var raised = p.raised || 0;
   rows.push([funded, 1, 'Ask for money towards it',
-    (pk ? esc(PAYER[pk].line) : 'Nobody has decided yet. Until this request ' +
-      'is certified it is the council\u2019s own, budget included.') +
+    (funded
+      ? 'Open for pledges against the published figure, held in escrow and ' +
+        'released a milestone at a time.'
+      : 'Paid out of the town\u2019s own budget. The council sets this on the ' +
+        'Who pays for this box.') +
     (funded && raised ? ' ' + money(raised) +
-      (p.goal ? ' of ' + money(p.goal) : '') + ' pledged so far.' : '') +
+      ' of ' + money(fundAsk(p)) + ' pledged so far.' : '') +
     /* Once a pledge has arrived the council cannot declare the job its own
        budget: somebody outside has already put money against this figure.
        Who pays is decided before you ask for money, not after. The option
@@ -18730,12 +18765,8 @@ function extPanelHTML(p, rk){
     (routeOf(p) === 'crew' && raised > 0 ? ' The council\u2019s own crew is doing ' +
       'this one, so it would normally come out of the council\u2019s budget. It asked ' +
       'for help instead, which is allowed and uncommon.' : '') +
-    (rk === 'municipality' ? '<span class="paysw">' + PAYERK.filter(function(k){
-        return !(raised > 0 && k === 'council'); }).map(function(k){
-        return '<button type="button" data-act="payer" data-payp="' + p.id +
-          '" data-payv="' + k + '"' + (pk === k ? ' class="on"' : '') + '>' +
-          esc(PAYER[k].n) + '</button>'; }).join('') + '</span>' : ''),
-    pk ? (PAYER[pk].side === 'external' ? 'on' : 'not needed') : 'available', '']);
+    '',
+    funded ? 'on' : 'not needed', '']);
 
   /* 3. who checks it */
   var needsCheck = !!(r && r.ver);
@@ -18825,8 +18856,8 @@ VIEWS.work = function(parts){
           '<div class="wrecc">' +
             quickActionsHTML(p, true) +
             extPanelHTML(p, rk) +
-            routeCardHTML(p) +
-            cstatPanelHTML(p) + fundPanelHTML(p) + mergePanelHTML(p) +
+            routeCardHTML(p) + fundPanelHTML(p) +
+            cstatPanelHTML(p) + mergePanelHTML(p) +
             logPanelHTML(p) + signPanelHTML(p) +
             vcheckHTML(p) + phasesHTML(p) +
             moneyDrawerHTML(p) + docsHTML(p) +
@@ -19664,14 +19695,6 @@ document.addEventListener('click', function(ev){
      of its own would. Setting it moves the chain (a council-funded job
      shows no Fund step), the register donut and the projects filter at
      once, because all three now read the one answer. */
-  if(act === 'payer'){
-    var pp = proj(+t.dataset.payp), pv = t.dataset.payv;
-    /* The rule lives here as well as in the markup: withdrawing a button
-       is not the same as refusing the act. */
-    if(pp && pv === 'council' && (pp.raised || 0) > 0){ route(); return; }
-    if(pp && PAYER[pv]){ pp.payer = pp.payer === pv ? null : pv; route(); }
-    return;
-  }
   if(act === 'pfreset'){ PF = JSON.parse(PF0); route(); return; }
   if(act === 'svsave'){
     var nm = '';
@@ -20140,19 +20163,7 @@ document.addEventListener('click', function(ev){
      handler above theirs would have swallowed every chip click. */
   if(t.getAttribute('data-act') === 'woprint'){ window.print(); return; }
 
-  var fnd = t.getAttribute('data-fund');
-  if(fnd){
-    var fp = fnd.split('|'), fpp = proj(fp[0]);
-    if(fundMode(fpp)[0] !== fp[1]){
-      setFundMode(fpp.id, fp[1]);
-      logAuto(fpp, fp[1] === 'support'
-        ? 'Marked as needing support \u2014 the council cannot cover this one alone'
-        : 'Marked council-funded \u2014 paid from the town\u2019s own budget');
-    }
-    route();
-    return;
-  }
-
+  
   var qfc = t.getAttribute('data-qfclear');
   if(qfc){ DTY[qfc] = 'all'; DCST[qfc] = 'all'; DQ[qfc] = ''; route(); return; }
 
@@ -20389,6 +20400,34 @@ document.addEventListener('mouseover', function(ev){
 document.addEventListener('mouseout', function(ev){
   var t = ev.target.closest ? ev.target.closest('.sideitem') : null;
   if(t) hoverSide(t, false);
+});
+
+/* The council typing its own share. On 'change', not 'input', so the figure
+   settles before it is read \u2014 typing 600 on the way to 6000 must not look
+   like a cut to the floor and bounce.
+
+   HIS FLOOR RULE, enforced here as well as stated in the box: the council's
+   share cannot fall below what it had promised when the last pledge came in.
+   Refusing it in the handler matters \u2014 a note under an input is a sentence,
+   not a rule. */
+document.addEventListener('change', function(ev){
+  var fi = ev.target && ev.target.getAttribute &&
+    ev.target.getAttribute('data-fundin');
+  if(!fi) return;
+  var fp = proj(fi);
+  if(!fp) return;
+  var price = fundPrice(fp), floor = fundFloor(fp);
+  var want = Math.round(+String(ev.target.value).replace(/[^0-9.\-]/g, '') || 0);
+  want = Math.max(0, Math.min(price, want));
+  /* The mirror of his floor rule, and the same principle: money already
+     promised cannot be un-promised. The council taking the whole price back
+     would leave pledges already in escrow with nothing to pay for. So the ask
+     can never drop below what has come in. */
+  want = Math.min(want, price - (fp.raised || 0));
+  if(want < floor) want = floor;
+  fp.ask = price - want;
+  if(!fp.ask) fp.raised = fp.raised || 0;
+  route();
 });
 
 document.addEventListener('input', function(ev){
@@ -23413,7 +23452,7 @@ window.SEAT7 = { render: xGo };
   seedComplexStages();
   seedScoped();
   seedRoutes();
-  seedPayers();
+  seedAsk();
   seedSignoff();
   route();
   paintBubble();
