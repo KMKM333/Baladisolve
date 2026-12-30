@@ -61,10 +61,24 @@ Anchored to the request's **own real report date** (`tl.start`, which 126 of
 indefensible. Generated once, written into the file, stable from then on.
 
 ### `bids[].org` — who bid
-Drawn from the **84 real expert organisations**, filtered two ways:
-1. **Type** — the expert's own types must include the request's type.
-2. **Place** — experts are already tagged by governorate (98.2% validated),
-   so the bidders are organisations plausibly near the work.
+Drawn from the **140 organisations on the register that actually fix things**
+— 186 leads, less the sponsors, embassies and business bodies that only fund
+or convene. Filtered three ways:
+1. **Trade** — the organisation's own tags must include the request's trade,
+   read from the template's group *and* from the request's own type. Reading
+   only the template's group is what once offered a clinic generator to ten
+   charities.
+2. **Place** — an organisation tagged for a governorate bids on work there;
+   one with no governorate, or flagged nationwide, bids anywhere, because a
+   private firm can take work in any governorate. 126 carry a governorate and
+   38 are flagged nationwide.
+3. **Not the appointed firm** — a job handed straight to one firm never lists
+   that firm bidding against itself.
+
+**This pool is a subset of `firmsFor()`**, the shortlist a council actually
+sees on the request, never a different set. `scripts/make-bids.mjs` lifts
+`TY_OLD`, `TY_FIX` and `SERVES` straight out of v6.html instead of keeping its
+own copies, so the two cannot drift apart.
 
 Count per request: **2 to 5**. A request with one bid is allowed and useful —
 it makes `why: 'only bid'` real.
