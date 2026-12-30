@@ -2495,20 +2495,12 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 /* The two ways through Contract. Same shell and the same option buttons as
    .wroute/.wr-opt, measured off them rather than guessed, so it reads as one
    of the family. Two across instead of three, because there are two. */
-.cway{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;
-  background:var(--paper);padding:14px 16px;margin:0 0 16px}
-.cway.done{border-left-color:var(--line2)}
-.cway h3{margin:3px 0 6px;font-size:19px;font-weight:800}
-.cw-l{margin:0 0 8px;font-size:14px;color:var(--ink);max-width:70ch}
-.cw-y{margin:0;font-size:13.5px;color:var(--dim);max-width:70ch}
+/* .cway and .cw-opt are gone with contractWayHTML — the merged card uses
+   .wroute and .wr-opt, which it always should have. What survives is the
+   firm shortlist, which has no equivalent on the route card. */
 .cw-no{margin:11px 0 0;font-size:13px;color:var(--warn);max-width:70ch}
-.cw-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
-.cw-two.one{grid-template-columns:minmax(0,1fr)}
-.cw-opt{display:block;text-align:left;border:1px solid var(--line);border-radius:10px;
-  background:var(--card);padding:11px 13px;font:inherit;color:inherit;cursor:pointer}
-.cw-opt:hover{border-color:var(--accent);box-shadow:var(--lift)}
-.cw-opt b{display:block;font-size:13.5px;font-weight:800;margin-bottom:3px}
-.cw-opt span{display:block;font-size:12px;color:var(--faint);line-height:1.4}
+.wr-opt.on{border-color:var(--accent);background:var(--paper)}
+.wr-pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cw-firms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px;
   max-height:330px;overflow-y:auto;padding-top:2px}
 .cw-f{display:block;text-align:left;border:1px solid var(--line);border-radius:9px;
@@ -2518,7 +2510,7 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .cw-f span{display:block;font-size:11.5px;color:var(--faint);line-height:1.35}
 .cw-f i{display:block;font-style:normal;font-family:var(--mono);font-size:10px;
   color:var(--dim);margin-top:4px}
-@media(max-width:700px){.cw-two,.cw-firms{grid-template-columns:1fr}}
+@media(max-width:700px){.cw-firms,.wr-pick.two{grid-template-columns:1fr}}
 /* ---------- V4 step 5: closing a job ---------- */
 .wsign{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:12px;
   background:var(--paper);padding:14px 16px;margin:0 0 16px}
@@ -18105,62 +18097,28 @@ function firmListHTML(p){
       '<i>' + esc(l.g === p.g ? govOf(p) : 'Works nationally') + '</i></button>';
   }).join('') + '</div>';
 }
-/* The card itself. Only the council sees the buttons; everybody sees where
-   the job got to, because the reason being public is the whole safeguard. */
-function contractWayHTML(p){
-  if(!byExpert(p) && routeOf(p)) return '';
-  var mine = myRole() === 'municipality';
-  var k = routeOf(p), open = CPICK[p.id];
-  if(k === 'named' && p.expert){
-    return '<div class="cway done"><div class="kick">Contract</div>' +
-      '<h3>Chosen, not bid</h3>' +
-      '<p class="cw-l">' + partyA('expert', p.expert.n) + ' was picked by the council. ' +
-      'No bidding \u2014 the job is under the invoice ceiling, so none was required.</p>' +
-      (p.routeWhy ? '<p class="cw-y"><b>The reason, published:</b> ' + esc(p.routeWhy) +
-        '</p>' : '') + '</div>';
-  }
-  if(k === 'bids'){
-    return '<div class="cway done"><div class="kick">Contract</div>' +
-      '<h3>Open to bidding</h3>' +
-      '<p class="cw-l">The bracket is published. Any firm tagged for this work in ' +
-      esc(govOf(p)) + ' or nationally can bid inside it' +
-      (firmsFor(p).length ? ' \u2014 ' + num(firmsFor(p).length) + ' can' : '') + '.</p>' +
-      '</div>';
-  }
-  if(!mine) return '';
-  /* THE CEILING DECIDES WHETHER CHOOSING IS EVEN ON OFFER. Law 244/2021
-     Art 47 caps buying by invoice at 1.5bn LBP; above that a council
-     cannot simply pick a firm, and the checklist on this very page already
-     says so — "Over $16,760, so quotations must be sought". Offering a
-     Choose button beside that sentence invited a council to do the one
-     thing the page had just told it it could not. Over the ceiling the
-     card offers bidding only, and says why in the law's own terms.
-     PPROUTE's wording is reused, never reinvented. */
-  var pk = ppRouteOf(p), over = pk && pk !== 'invoice';
-  var chooseBtn = over ? '' :
-      '<button type="button" class="cw-opt" data-cway="' + p.id + '|pick">' +
-        '<b>Choose a contractor</b>' +
-        '<span>Hand it to a firm you already work with. No bidding, and your ' +
-        'reason is published with the name.</span></button>';
-  return '<div class="cway"><div class="kick">Contract</div>' +
-    '<h3>' + (over ? 'This one has to go out to bidding' :
-      'Two ways to get a firm on this') + '</h3>' +
-    (over ? '<p class="cw-l">' + esc(PPROUTE[pk].line) + '</p>' : '') +
-    '<div class="cw-two' + (over ? ' one' : '') + '">' +
-      chooseBtn +
-      '<button type="button" class="cw-opt" data-cway="' + p.id + '|open">' +
-        '<b>Open it to bidding</b>' +
-        '<span>Publish the bracket. Firms tagged for this work here can put a ' +
-        'number in, and you pick.</span></button>' +
-    '</div>' +
-    (open && !over ? firmListHTML(p) : '') + '</div>';
-}
+/* contractWayHTML lived here. HIS CALL, 30 Dec: it duplicated "Who does
+   the work" — both asked internal-or-external and, if external, which of
+   the two ways, in different words, one above the other on the same page.
+   Everything it did now lives in routeCardHTML and routePickHTML below:
+   the firm shortlist, the invoice ceiling, the published reason, and the
+   winner of a bid. */
 function routePickHTML(p){
-  return '<div class="wr-pick">' + ROUTEK.map(function(k){
-    var r = ROUTE[k];
-    return '<button type="button" class="wr-opt" data-route="' + p.id + '|' + k + '">' +
-      '<b>' + esc(r.n) + '</b><span>' + esc(r.line) + '</span></button>'; }).join('') +
-    '</div>';
+  var pk = ppRouteOf(p), over = pk && pk !== 'invoice';
+  var ks = ROUTEK.filter(function(k){ return !(over && k === 'named'); });
+  var open = CPICK[p.id];
+  return '<div class="wr-pick' + (ks.length === 2 ? ' two' : '') + '">' +
+    ks.map(function(k){
+      var r = ROUTE[k];
+      var attr = k === 'named' ? ' data-cway="' + p.id + '|pick"'
+                               : ' data-route="' + p.id + '|' + k + '"';
+      return '<button type="button" class="wr-opt' +
+        (k === 'named' && open ? ' on' : '') + '"' + attr + '>' +
+        '<b>' + esc(r.n) + '</b><span>' + esc(r.line) + '</span></button>'; }).join('') +
+    '</div>' +
+    (over ? '<p class="wr-c">' + esc(PPROUTE[pk].line) +
+      ' Appointing a firm directly is not one of the choices at this figure.</p>' : '') +
+    (open && !over ? firmListHTML(p) : '');
 }
 function routeCardHTML(p){
   if(!routeAsked(p)) return '';
@@ -18172,7 +18130,7 @@ function routeCardHTML(p){
     if(!mine) return '';
     return '<div class="wroute wr-none">' +
       '<div class="kick">Who does the work</div>' +
-      '<p class="wr-l">Not decided. Once the price is set the council chooses one of three, ' +
+      '<p class="wr-l">Not decided. Once the price is set the council chooses, ' +
       'and the choice is published with its reason.</p>' +
       routePickHTML(p) +
       '</div>';
@@ -18544,7 +18502,6 @@ VIEWS.work = function(parts){
           '<div class="wrecc">' +
             quickActionsHTML(p, true) +
             extPanelHTML(p, rk) +
-            contractWayHTML(p) +
             routeCardHTML(p) +
             cstatPanelHTML(p) + fundPanelHTML(p) + mergePanelHTML(p) +
             logPanelHTML(p) + signPanelHTML(p) +
@@ -18604,7 +18561,6 @@ VIEWS.project = function(parts){
          between an appointment and a favour" — a reason nobody outside can
          read is not published. contractWayHTML shows the decision and its
          reason to everyone and the two buttons only to the council. */
-      contractWayHTML(p) +
       /* Two columns: the words on the left, the things you press and the map
          on the right, which stays with you as the left side scrolls. */
       '<div class="pcols">' +
@@ -19656,13 +19612,8 @@ document.addEventListener('click', function(ev){
       /* The button is not rendered above the ceiling, but hiding a control
          is not the same as refusing the act. The rule lives here too. */
       var pk2 = ppRouteOf(cj);
-      if(cp[1] === 'pick' && pk2 && pk2 !== 'invoice'){ CPICK[cj.id] = 0; route(); return; }
-      if(cp[1] === 'open'){
-        cj.route = 'bids';
-        cj.routeWhy = 'Opened to bidding from this demo account \u2014 a council ' +
-          'writes its own reason here.';
-        CPICK[cj.id] = 0;
-      } else { CPICK[cj.id] = CPICK[cj.id] ? 0 : 1; }
+      if(pk2 && pk2 !== 'invoice'){ CPICK[cj.id] = 0; route(); return; }
+      CPICK[cj.id] = CPICK[cj.id] ? 0 : 1;
     }
     route(); return;
   }
@@ -19680,6 +19631,7 @@ document.addEventListener('click', function(ev){
       fj.routeWhy = 'Picked from this demo account \u2014 a council writes its own ' +
         'reason here, and it is published with the name.';
       CPICK[fj.id] = 0;
+      ROPEN[fj.id] = 0;
     }
     route(); return;
   }
