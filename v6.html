@@ -2558,6 +2558,25 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .wmst-submitted{background:rgba(217,119,6,.13);color:#b45309}
 .wmst-rejected{background:rgba(220,38,38,.11);color:#b91c1c}
 .wmst-verified{background:rgba(22,163,74,.12);color:#15803d}
+/* The presses, on the milestone in hand only. Laid out so the two acts
+   read in order: put the proof in, then send it. */
+.wmsdo{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:7px 9px;
+  margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.wmsdo i{font-style:normal;font-size:11.5px;color:var(--faint);flex:1 1 100%}
+.wmsup{display:inline-flex}
+.wmsup input[type=file]{position:absolute;width:1px;height:1px;opacity:0;
+  overflow:hidden;clip:rect(0 0 0 0)}
+.wmsup span{display:inline-block;cursor:pointer;border:1px solid var(--line);
+  background:var(--card);border-radius:8px;padding:6px 11px;
+  font:600 12.5px/1.2 var(--sans);color:var(--ink)}
+.wmsup span:hover{border-color:var(--accent)}
+.wmsup input[type=file]:focus-visible + span{outline:2px solid var(--navy);
+  outline-offset:2px}
+.wmsnote{flex:1 1 170px;min-width:0;border:1px solid var(--line);border-radius:8px;
+  background:var(--card);padding:6px 10px;font:400 12.5px/1.2 var(--sans);
+  color:var(--ink)}
+.wmsnote:focus{outline:none;border-color:var(--navy)}
+.btn.off{opacity:.45;cursor:not-allowed}
 .wsg{list-style:none;margin:11px 0 10px;padding:0;display:grid;gap:7px}
 .wsg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;
   border:1px solid var(--line);border-radius:10px;background:var(--card);padding:9px 12px}
@@ -7554,6 +7573,24 @@ function seedSignoff(){
    money", "No photograph yet" and the sentence about signing are lifted
    from the template pages, not written fresh, so the same thing is called
    the same name wherever it appears. */
+/* ---- who may press what ----
+   HIS RULE: on a council job the council does both halves \u2014 it marks its
+   own crew's work done and then accepts it. The photograph is the only
+   real check there, and he said so plainly. On a contractor job the firm
+   doing the work marks it, and the council accepts. */
+function msWorkerOf(p){
+  return bySponsor(p) || (routeOf(p) || 'crew') !== 'crew'
+    ? ((p.expert && p.expert.n) || null) : null;
+}
+function canDoWork(p){
+  var w = msWorkerOf(p);
+  if(!w) return myRole() === 'municipality';
+  return myRole() === 'expert' && myOrg() === w;
+}
+function canAccept(p){ return myRole() === 'municipality'; }
+/* Who is recorded against a milestone when it is marked. */
+function msWorkerName(p){ return msWorkerOf(p) || 'Council crew'; }
+
 function msPhotoHTML(r){
   if(!r || !r.photo) return '';
   return '<span class="wmsp"><img src="' + esc(r.photo) + '" alt="" loading="lazy"></span>';
@@ -7591,7 +7628,45 @@ function msRowHTML(p, i, nm){
     '<b>' + esc(nm) + '</b>' +
     '<span class="wsg-n">' + right + '</span>' +
     (said || tag ? '<span class="wsg-w">' + tag + said +
-      msPhotoHTML(r) + '</span>' : '') + '</li>';
+      msPhotoHTML(r) + '</span>' : '') +
+    msPressHTML(p, i, where, st, r) + '</li>';
+}
+/* ---- the two presses, HIS SPLIT ----
+   "Once milestone is ticked, contractor can submit finished milestone to
+   municipality as proof to then get paid." So marking it done and sending
+   it are two acts, not one. Mark it, put the proof against it, then send.
+   A milestone sitting marked with its photograph in is the firm's own
+   business; the council only sees it when it is sent.
+
+   Only on the milestone in hand, and only for whoever is doing the work:
+   the firm on a contractor job, the council on its own. */
+function msPressHTML(p, i, where, st, r){
+  if(where !== 'here' || !canDoWork(p)) return '';
+  if(st === 'submitted') return '';
+  var key = p.id + '|' + i;
+  if(!r)
+    return '<span class="wmsdo">' +
+      '<button type="button" class="btn sm" data-mstick="' + key + '">' +
+        'Mark it done</button>' +
+      '<i>Marking it starts the proof. Nothing goes to the council yet.</i>' +
+      '</span>';
+  var gap = msProofGap(p, i, r);
+  return '<span class="wmsdo">' +
+    '<label class="wmsup"><input type="file" accept="image/*" ' +
+      'data-msphoto="' + key + '">' +
+      '<span>' + (r.photo ? 'Replace the photograph' : 'Add a photograph') +
+      '</span></label>' +
+    '<input class="wmsnote" type="text" data-msnote="' + key + '" ' +
+      'value="' + esc(r.note || '') + '" placeholder="What was done">' +
+    '<button type="button" class="btn sm' + (gap ? ' off' : '') + '" ' +
+      (gap ? 'disabled ' : '') + 'data-mssend="' + key + '">' +
+      'Send to the council</button>' +
+    (st === 'rejected'
+      ? '<i>Sent back. Put it right, then send it again.</i>'
+      : gap ? '' : '<i>' + (msPaysCash(p, i)
+        ? money(msPaysCash(p, i)) + ' is released when they accept it.'
+        : 'They accept it and the next milestone opens.') + '</i>') +
+    '</span>';
 }
 function msPanelHTML(p){
   var st = stageOf(p);
@@ -20115,7 +20190,7 @@ document.addEventListener('click', function(ev){
     '[data-fclear],[data-gal],[data-tplg],[data-ntg],[data-vcmode],[data-vcband],' +
     '[data-dseas],[data-dsort],[data-scope],[data-scopex],[data-scopeq],' +
     '[data-scopeopen],' +
-    '[data-car],[data-back],' +
+    '[data-car],[data-back],[data-mstick],[data-mssend],' +
     '[data-vcopen],' +
     '[data-phase],' +
     '[data-msev],[data-sidex],[data-sidem],[data-mug],[data-dtab],[data-pview],[data-pmore],' +
@@ -20146,6 +20221,30 @@ document.addEventListener('click', function(ev){
     t.style.opacity = '.6'; return; }
   /* The firm asking for a job. Unlike 'advance' this writes to the record,
      because the council has to see who asked \u2014 that is the whole feature. */
+  /* ---- marking a milestone, and sending it ---- */
+  var mk = t.getAttribute('data-mstick');
+  if(mk){
+    var mp = mk.split('|'), mj = proj(mp[0]), mi = +mp[1];
+    if(mj && canDoWork(mj) && !msRec(mj, mi)){
+      (mj.msDone || (mj.msDone = [])).push({ i:mi, st:'working',
+        d:todayLabel(), by:msWorkerName(mj), note:'', photo:null });
+    }
+    route(); return;
+  }
+  var sn = t.getAttribute('data-mssend');
+  if(sn){
+    var sp = sn.split('|'), sj = proj(sp[0]), si = +sp[1];
+    var sr = sj && msRec(sj, si);
+    /* The gap is checked here as well as on the button. A disabled button
+       is a courtesy; this is the rule. */
+    if(sr && canDoWork(sj) && !msProofGap(sj, si, sr)){
+      sr.st = 'submitted'; sr.d = todayLabel();
+      /* Named, not numbered. Same rule as the ledger rows. */
+      logAuto(sj, 'Milestone ' + (si + 1) + ' \u2014 ' + (msOf(sj)[si] || '') +
+        ' \u2014 sent to the council');
+    }
+    route(); return;
+  }
   var bk = t.getAttribute('data-back');
   if(bk){
     var bb = bk.split('|'), bp = proj(bb[0]);
@@ -20909,6 +21008,43 @@ document.addEventListener('mouseout', function(ev){
    share cannot fall below what it had promised when the last pledge came in.
    Refusing it in the handler matters \u2014 a note under an input is a sentence,
    not a rule. */
+/* The photograph. Nothing in this page had ever taken a file before, so
+   this is the first file input in it. There is no server: the browser
+   reads the file and holds it as a data URL, which lasts as long as the
+   tab does \u2014 the same life as every other change made in this demo. */
+document.addEventListener('change', function(ev){
+  var ph = ev.target && ev.target.getAttribute &&
+    ev.target.getAttribute('data-msphoto');
+  if(!ph) return;
+  var pp = ph.split('|'), pj = proj(pp[0]), pi = +pp[1];
+  var file = ev.target.files && ev.target.files[0];
+  var rec = pj && msRec(pj, pi);
+  if(!file || !rec || !canDoWork(pj)) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    rec.photo = fr.result;
+    rec.ai = false;   /* the firm's own camera, not ours */
+    route();
+  };
+  fr.readAsDataURL(file);
+});
+/* The note, as it is typed. */
+document.addEventListener('input', function(ev){
+  var nk = ev.target && ev.target.getAttribute &&
+    ev.target.getAttribute('data-msnote');
+  if(!nk) return;
+  var np = nk.split('|'), nj = proj(np[0]), nrec = nj && msRec(nj, +np[1]);
+  if(!nrec || !canDoWork(nj)) return;
+  nrec.note = ev.target.value;
+  /* Deliberately no re-render: it would take the cursor out of the field.
+     The Send button re-reads the gap when it is pressed. */
+  var btn = document.querySelector('[data-mssend="' + nk + '"]');
+  if(btn){
+    var gap = msProofGap(nj, +np[1], nrec);
+    btn.disabled = !!gap;
+    btn.className = 'btn sm' + (gap ? ' off' : '');
+  }
+});
 document.addEventListener('change', function(ev){
   var fi = ev.target && ev.target.getAttribute &&
     ev.target.getAttribute('data-fundin');
