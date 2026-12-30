@@ -5364,12 +5364,6 @@ button.cn:hover{border-color:var(--accent)}
   text-align:left;font:inherit;color:inherit}
 .seat6 .r.xrow .xrgo:hover{background:#fafbfd}
 .seat6 .r.xrow .xrgo:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
-.seat6 .r.xrow .xrask{flex:none;margin-right:10px;font:inherit;font-size:11.5px;
-  font-weight:700;cursor:pointer;border:1px solid var(--line);background:#fff;
-  border-radius:6px;padding:4px 10px;color:var(--dim);white-space:nowrap}
-.seat6 .r.xrow .xrask:hover{border-color:var(--accent);color:var(--accent)}
-.seat6 .r.xrow .xrask.done{opacity:.55;cursor:default;border-style:dashed}
-.seat6 .r.xrow .xrask.done:hover{border-color:var(--line);color:var(--dim)}
 .seat6 .r:focus-visible{outline:2px solid var(--internal);outline-offset:-2px}
 .seat6 .r.g-internal{border-left-color:var(--internal)}
 .seat6 .r.g-external{border-left-color:var(--external)}
@@ -5476,12 +5470,6 @@ button.cn:hover{border-color:var(--accent)}
    in it. Measured at his window width, 1900px. */
 .seat6 .r.xrow .st{flex:none;width:172px}
 .seat6 .r.xrow .ct{flex:none;width:72px}
-/* One width for all three states of this slot, so nothing in the row
-   can move sideways: Request draws 66px, Requested 79px and the empty
-   placeholder 22px, and each of those differences would shift that row's
-   town, step, certification, price and Open away from the rows above it.
-   80px holds the longest of them. */
-.seat6 .r.xrow .xrask{flex:none;width:80px;text-align:center}
 /* The template a job sits on. 34 names, the longest 34 characters, so the
    column truncates rather than widening every row for one outlier. */
 .seat6 .r.xrow .tpl{flex:none;width:148px;font-size:11.5px;color:var(--dim);
@@ -5503,7 +5491,12 @@ button.cn:hover{border-color:var(--accent)}
    so every column of the heading sat 28px right of its own cells. Fixed,
    so the heading's empty cell takes the same room as the word. */
 .seat6 .r.xrow .go{flex:none;width:50px;text-align:right}
-.seat6 .r.xrow .xrask.gap{border-color:transparent;background:none;pointer-events:none}
+/* 70px rather than 66, so "Not priced" sits on one line beside figures
+   up to $339,945. */
+.seat6 .r.xrow .v{width:70px}
+/* A reason, not a figure: it reads as the dim note it is rather than
+   lining up with the money above and below it. */
+.seat6 .r.xrow .v.vwhy{font-size:11px;color:var(--faint)}
 .seat6 .empty{padding:16px 12px;font-size:12.5px;color:var(--faint);background:#fbfcfd;
   text-align:center}
 .seat6 .sect{display:flex;align-items:baseline;gap:9px;padding:7px 10px;background:#f7f9fb;
@@ -23868,8 +23861,7 @@ function xHeadHTML(){
         (XSORT === c.k ? ' on' : '') + '" data-x7sort="' + c.k + '">' +
         esc(c.n) + (XSORT === c.k ? '<i>' + (XDIR > 0 ? '\u2191' : '\u2193') +
         '</i>' : '') + '</button>'; }).join('') +
-      '<span class="go"></span></span>' +
-    '<span class="xrask gap" aria-hidden="true"></span></div>';
+      '<span class="go"></span></span></div>';
 }
 function xAllRows(){
   return pool().filter(function(p){
@@ -24039,9 +24031,8 @@ function xCell(area, html){
    is why the container keeps that class and the opening half carries the
    layout. All twelve of this seat's lists draw through here.
 
-   Asking is offered exactly where the row would otherwise say Not open
-   \u2014 his ruling. A job already Won, Delivered or Paid keeps its own word,
-   because a firm cannot ask for work it already holds. */
+   The asking half is gone again, by his call of the same day: it now
+   happens inside the job. What is left is one wide button that opens it. */
 /* Whose job is this? A contractor seat only ever asks two things of a
    job it does not hold: is somebody else on it, and is that somebody me.
    Both answers come from the same two places — the winner of a bid and
@@ -24069,21 +24060,8 @@ function xFirmOn(p){
 function xHeldByMe(p){ return xFirmOn(p) === X7ORG; }
 function xHeldByOther(p){ var w = xFirmOn(p); return !!w && w !== X7ORG; }
 
-function xCanAsk(p){
-  /* Open for bidding is not asked for, it is bid on. */
-  if(xIsOpenToBids(p)) return false;
-  /* Nor is work that already has somebody on it, mine or anyone's. */
-  if(xFirmOn(p)) return false;
-  /* Nor work already under way, delivered or paid: those are the four
-     steps and each keeps its own word. Read from EXPCOLS rather than from
-     the word xStepOf prints, which is what tied this button to a label
-     and would have made renaming that label delete 104 buttons. */
-  for(var i = 0; i < EXPCOLS.length; i++) if(EXPCOLS[i].of(p)) return false;
-  return true;
-}
 function xRowHTML(p){
   var pr = projPrice(p) || {};
-  var asked = askBy(p, X7ORG);
   return '<div class="r xrow">' +
     '<button type="button" class="xrgo" data-x7row="' + esc(p.id) + '">' +
       '<span class="id">#' + esc(p.id) + '</span>' +
@@ -24104,18 +24082,26 @@ function xRowHTML(p){
       '<span class="ct">' +
         (isCertified(p) ? '<span class="pill p-cert">Certified</span>' : '') +
       '</span>' +
-      '<span class="v">' + (pr.v ? money(pr.v) : '\u2014') + '</span>' +
+      /* A dash said nothing about why a job has no figure, and the 18 that
+         carry one are two different things. 15 sit on the answer group —
+         Notices, and Not the council's to fix — where a council replies
+         with a notice and nothing gets built, so there will never be a
+         price; noProjectNeeded is the site's own test for that, already
+         used by the funding box, which words it the same way. The other 3
+         — the old tree, rats, stray dogs — should carry a figure and do
+         not. Both phrases are the platform's, not new ones. */
+      '<span class="v' + (pr.v ? '' : ' vwhy') + '">' +
+        (pr.v ? money(pr.v)
+          : noProjectNeeded(p) ? 'A notice' : 'Not priced') + '</span>' +
       '<span class="go">Open</span>' +
     '</button>' +
-    /* A row with nothing to request still keeps the button's place.
-       Without it the opening half grows by the button's width and every
-       column in that row — town, step, certification, price, Open —
-       slides 76px to the right of the rows above it. */
-    (xCanAsk(p)
-      ? '<button type="button" class="xrask' + (asked ? ' done' : '') + '"' +
-        (asked ? ' disabled' : '') + ' data-x7ask="' + esc(p.id) + '">' +
-        (asked ? 'Requested' : 'Request') + '</button>'
-      : '<span class="xrask gap" aria-hidden="true"></span>') +
+    /* HIS CALL, 30 Dec, reversing this morning's: the Request button is
+       gone from the row. Asking for a job now happens inside it, on the
+       button that already said "Request this job", so a firm reads the
+       scope before asking for the work rather than asking blind off a
+       list, there is one button to keep right instead of two, and the
+       step chip beside it stops repeating what the button said. The row
+       opens the job; the job is where you act on it. */
     '</div>';
 }
 function xListHTML(rs, n, emptyWhy){
@@ -24510,17 +24496,6 @@ document.addEventListener('click', function(e){
   /* Asking from the row. Same act as the button inside the job, writing
      the same ask record, so the two cannot disagree about what a request
      is \u2014 the council's Project requests page reads one list. */
-  var ak = e.target.closest ? e.target.closest('[data-x7ask]') : null;
-  if(ak){
-    var ap = proj(ak.getAttribute('data-x7ask'));
-    if(ap && !askBy(ap, X7ORG)){
-      (ap.asks || (ap.asks = [])).push({ org:X7ORG, d:todayLabel(),
-        why:'Asked from this demo account \u2014 a firm writes its own reason ' +
-          'here, and the council reads it before booking a meeting.',
-        st:'asked' });
-    }
-    xGo(); return;
-  }
   /* A heading: sort by it, or reverse it if it is already the one. */
   var so = e.target.closest ? e.target.closest('[data-x7sort]') : null;
   if(so){
