@@ -23921,18 +23921,28 @@ function xCell(area, html){
    Asking is offered exactly where the row would otherwise say Not open
    \u2014 his ruling. A job already Won, Delivered or Paid keeps its own word,
    because a firm cannot ask for work it already holds. */
+/* Whose job is this? A contractor seat only ever asks two things of a
+   job it does not hold: is somebody else on it, and is that somebody me.
+   Both answers come from the same two places — the winner of a bid and
+   the contractor named on the job — so they are read once, here, rather
+   than tested again at each callsite with a slightly different list. */
+function xFirmOn(p){
+  return wonBy(p) || (p.expert && p.expert.n) || null;
+}
+function xHeldByMe(p){ return xFirmOn(p) === X7ORG; }
+function xHeldByOther(p){ var w = xFirmOn(p); return !!w && w !== X7ORG; }
+
 function xCanAsk(p){
   /* Open for bidding is not asked for, it is bid on. */
   if(xIsOpenToBids(p)) return false;
-  /* Nor is work that already has somebody on it. Correcting the Can bid
-     test moved #4 Rmeish and #7 Nabatieh out of it and down to Not open,
-     which is true \u2014 they are closed to you \u2014 but it would have offered
-     Request on two jobs awarded to Yelloblue and Libanconsult AGM. A
-     winner recorded, or a contractor named on the job, both mean the
-     council has already chosen and there is nothing to ask for. */
-  if(wonBy(p)) return false;
-  if(p.expert && p.expert.n) return false;
-  return xStepOf(p) === 'Not open';
+  /* Nor is work that already has somebody on it, mine or anyone's. */
+  if(xFirmOn(p)) return false;
+  /* Nor work already under way, delivered or paid: those are the four
+     steps and each keeps its own word. Read from EXPCOLS rather than from
+     the word xStepOf prints, which is what tied this button to a label
+     and would have made renaming that label delete 104 buttons. */
+  for(var i = 0; i < EXPCOLS.length; i++) if(EXPCOLS[i].of(p)) return false;
+  return true;
 }
 function xRowHTML(p){
   var pr = projPrice(p) || {};
@@ -23984,14 +23994,28 @@ function xBoxHTML(kick, inner, warn){
    drop-offs, nothing claimed about flow between them. */
 function xStepOf(p){
   for(var i = 0; i < EXPCOLS.length; i++) if(EXPCOLS[i].of(p)) return EXPCOLS[i].n;
-  /* A job handed straight to a firm never opens to bids, so every test above
-     misses it and the row printed "Not open" — literally true and useless,
-     because it reads as nothing happening on a job that already has a
-     contractor's name on it. Only the two states before the work starts land
-     here: progress, fixed and complete are all caught above. The five steps
-     themselves are left alone; they are his, and adding a sixth is his call. */
-  if(routeOf(p) === 'named') return 'Yours';
-  return 'Not open';
+  /* HIS RULING, 30 Dec. "Not open" was never one of the four steps. It
+     was the leftover for everything the four missed, and it swallowed 36
+     of the 37 rows a contractor actually sees, telling them to walk away
+     from every job the council has not certified yet — which is exactly
+     the work they are now able to ask for.
+
+     "Yours" was worse. It went to any job on the named route with no test
+     of WHOSE name, so all six rows carrying it belonged to other firms:
+     North Lebanon Water Establishment, NAHNOO, Beit el Baraka, Bekaa
+     Water Establishment, Khatib & Alami and Ecocitizens.lb. The seat told
+     Laceco that six of another contractor's jobs were theirs.
+
+     Both are gone. Three honest answers take their place, each in his own
+     words rather than a new one. */
+
+  /* Somebody else is on it: a bid they won, or the council naming them. */
+  if(xHeldByOther(p)) return 'Taken (another contractor)';
+  /* Mine, but not yet under way, so none of the four steps fit. */
+  if(xHeldByMe(p)) return 'Yours';
+  /* Nobody holds it and the council has not opened it. This is the one a
+     firm can ask for, and the word moves when the ask is written. */
+  return askBy(p, X7ORG) ? 'Requested' : 'Request Project';
 }
 function xStepsHTML(){
   /* Four, because EXPCOLS holds four. The heading said five and counted
