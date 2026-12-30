@@ -1,11 +1,24 @@
 {
-  "_why": "seedRoutes() in v6.html decides each request's route at load time; it is not stored in __BS_DATA__, so this script cannot read it from the files. Frozen here from the running app, 2026-12-29. ONLY the route is frozen — status, price, place and the named firm are all read from v6.html itself, because the running app mutates status as the demo is clicked and we must not bake one person's demo state into a committed file.",
-  "_redump": "Open #/role/expert and run: JSON.stringify(D.projects.filter(p=>p.route==='bids'||p.route==='named').map(p=>[p.id,p.route]))",
-  "route": {
-    "2": "bids",  "4": "bids",  "7": "bids",  "8": "bids", "10": "bids",
-   "14": "bids", "17": "bids", "19": "bids", "22": "bids",
-    "9": "named", "11": "named", "13": "named", "16": "named",
-   "18": "named", "21": "named"
-  },
-  "_expertFromOrg": "Request 9 carries no expert in __BS_DATA__. seedRoutes() gives it one at load: CO_RX matches an org name that reads like a firm (Co., Ltd, Group, Engineers, Contracting...) and the org becomes the expert. Replicated in the script so the file matches what the app shows."
+ "_why": "seedRoutes() in v6.html decides each request's route at load time; it is not stored in __BS_DATA__, so this script cannot read it from the files. Frozen here from the running app, 2026-12-29. ONLY the route is frozen — status, price, place and the named firm are all read from v6.html itself, because the running app mutates status as the demo is clicked and we must not bake one person's demo state into a committed file.",
+ "_redump": "Open #/role/expert and run: JSON.stringify(D.projects.filter(p=>p.route==='bids'||p.route==='named').map(p=>[p.id,p.route]))",
+ "route": {
+  "2": "bids",
+  "4": "bids",
+  "7": "bids",
+  "8": "bids",
+  "10": "bids",
+  "14": "bids",
+  "17": "bids",
+  "19": "bids",
+  "22": "bids",
+  "9": "named",
+  "11": "named",
+  "13": "named",
+  "16": "named",
+  "18": "named",
+  "21": "named",
+  "20": "named"
+ },
+ "_expertFromOrg": "Request 9 carries no expert in __BS_DATA__. seedRoutes() gives it one at load: CO_RX matches an org name that reads like a firm (Co., Ltd, Group, Engineers, Contracting...) and the org becomes the expert. Replicated in the script so the file matches what the app shows.",
+ "_faraya": "#20 Faraya was certified and appointed on 30 Dec, his call, so the demo contractor holds one real job. Handed straight to Khatib & Alami under framework: $14,000 is below the invoice ceiling, so no tender was required and there is nothing to compete."
 }
