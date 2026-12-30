@@ -24326,6 +24326,21 @@ document.addEventListener('click', function(e){
   }
   var b = e.target.closest ? e.target.closest('[data-x7pick]') : null;
   if(b){ XPICK = b.getAttribute('data-x7pick'); xGo(); return; }
+  /* OPENING A JOB. data-x7row was written on every row in this seat and
+     read by nothing, in any of the twelve lists, since the seat was
+     built \u2014 a key the markup carries and no handler answers, which is
+     the silent dead button this page has been bitten by before. Nothing
+     happened when you clicked a row, and giving the row a button marked
+     Open only made the silence obvious.
+
+     Same destination as the council's own rows, which go to #/work/<id>
+     off data-s6row. One route for opening a job, whichever seat you are
+     sitting in. Last, so a press on Request is answered first. */
+  var ro = e.target.closest ? e.target.closest('[data-x7row]') : null;
+  if(ro){
+    var rid = ro.getAttribute('data-x7row');
+    if(rid) location.hash = '#/work/' + rid;
+  }
 });
 
 /* The kind-of-work dropdown. A select changes, it does not click. */
