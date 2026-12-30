@@ -4641,6 +4641,10 @@ button.cn:hover{border-color:var(--accent)}
 .pubchain .c4st.open:hover .c4n{color:var(--navy)}
 .pubchain .c4st.open .c4n::after{content:" \2192";opacity:.45;font-weight:400}
 .fromb{margin-bottom:16px}
+.backbar{padding:18px 0 0}
+.seat6 .main>.backbar,.seat7 .main>.backbar{padding:16px 22px 0}
+.seat6 .main>.backbar .wrap,.seat7 .main>.backbar .wrap{max-width:none;padding:0}
+.backbar .fromb{margin-bottom:0}
 .fromb .btn{text-transform:none}
 .bact{margin-top:18px;border:1px solid var(--line);border-radius:14px;
   background:var(--card);padding:15px 16px}
@@ -8263,6 +8267,78 @@ function routeHere(){
   window.scrollTo(0, y);
   requestAnimationFrame(function(){ window.scrollTo(0, y); });
 }
+/* HIS CALL, 30 Dec (6.5): "back to go back to previous page whatever the
+   workflow." The .../from/<kind>/<id> crumb could not do that \u2014 it only
+   knows the one origin whoever wrote the link thought of, so reaching a
+   request from the map still offered Projects. This is a real history of
+   where the reader has been in this app.
+
+   Kept alongside it, not instead of it: a from/ crumb survives a reload and
+   a shared link, which a stack in memory cannot, so where one exists it
+   wins. The stack answers everywhere else. */
+var NAVBACK = [], NAVLAST = null;
+function navTrack(h){
+  if(h === NAVLAST) return;            /* a re-render, not a navigation */
+  if(NAVLAST !== null){
+    /* Arriving at the page on top of the stack means the reader went back.
+       Popping it is what stops Back bouncing between two pages for ever. */
+    if(NAVBACK[NAVBACK.length - 1] === h) NAVBACK.pop();
+    else {
+      NAVBACK.push(NAVLAST);
+      if(NAVBACK.length > 24) NAVBACK.shift();
+    }
+  }
+  NAVLAST = h;
+}
+/* What to call a page in "Back to ___". Every name here is the page's own \u2014
+   the nav's word for it, or the record's own title \u2014 never a new one. */
+function navLabel(h){
+  var ps = String(h || '').replace(/^#\/?/, '').split('#')[0]
+    .split('/').filter(function(x){ return x !== ''; });
+  var n = ps[0] || '';
+  var nav = NAV.filter(function(x){ return x[0] === n; })[0];
+  if(nav) return nav[1];
+  if(n === 'work' || n === 'project'){
+    var p = proj(ps[1]);
+    return p ? (p.t || 'the request') : null;
+  }
+  if(n === 'role'){ var r = role(ps[1]); return r ? ('my ' + r.n.toLowerCase() +
+    ' account') : null; }
+  if(n === 'seat'){ var rm = role('municipality');
+    return rm ? ('my ' + rm.n.toLowerCase() + ' account') : null; }
+  if(n === 'bundle'){
+    var b = bundleByKey(ps[1]);
+    return b ? ('the group of ' + num(b.members.length)) : null;
+  }
+  if(n === 'templates') return 'the templates';
+  /* Taken verbatim from the site's own link text for these pages. A page
+     with no short name of its own gets a plain "Back" rather than a name
+     invented here \u2014 the button still works, which is the point. */
+  var NAMED = { handbook:'Handbook', attributes:'Attribute system',
+    baladi:'Baladi Map partnership', order:'Work order',
+    join:'Choose your account type' };
+  if(NAMED[n]) return NAMED[n];
+  if(n === 'who'){ var w = role(ps[1]); return w ? ('what ' + ('aeiou'.indexOf(
+    w.n.charAt(0).toLowerCase()) >= 0 ? 'an ' : 'a ') + w.n.toLowerCase() +
+    ' does') : null; }
+  return null;
+}
+/* One control, same look and same place on every page. It reuses .fromb and
+   btn gh sm, which is exactly what the templates page already used, so there
+   is one back button on this site and not two that look different. */
+function backBarHTML(parts){
+  var fc = parts ? fromCrumb(parts) : null;
+  var href, lab;
+  if(fc){ href = fc.href; lab = fc.label; }
+  else {
+    href = NAVBACK[NAVBACK.length - 1];
+    lab = href ? navLabel(href) : null;
+  }
+  if(!href) return '';
+  return '<div class="backbar"><div class="wrap"><div class="fromb">' +
+    '<a class="btn gh sm" href="' + esc(href) + '">\u2190 Back' +
+    (lab ? ' to ' + esc(lab) : '') + '</a></div></div></div>';
+}
 function route(){
   var raw = (location.hash || '#/').replace(/^#\/?/, '');
   var anchor = '';
@@ -8272,7 +8348,14 @@ function route(){
   var name = parts[0] || 'home';
   var fn = VIEWS[name] || VIEWS.home;
   closePanel();
-  el('app').innerHTML = fn(parts.slice(1)) + footHTML();
+  navTrack(location.hash || '#/');
+  /* The seat pages are a full-bleed grid with their own rail; their bar goes
+     inside .main, in SEAT6/SEAT7's own render, or it would push the whole
+     layout down. */
+  var seatish = name === 'seat' ||
+    (name === 'role' && (parts[1] === 'municipality' || parts[1] === 'expert'));
+  var bar = seatish ? '' : backBarHTML(parts.slice(1));
+  el('app').innerHTML = bar + fn(parts.slice(1)) + footHTML();
   /* Only a request page carries the fixed pledge bar, and only that page needs
      the room at the bottom of the footer for it. */
   if(document.body) document.body.className = name === 'project' ? 'hasmpb' : '';
@@ -20735,9 +20818,9 @@ VIEWS.templates = function(parts){
     return TPL.some(function(t){ return t.group === g[0]; }); }).length;
 
   var fc = fromCrumb(parts);
+  /* The back button used to be built here. It is in the page shell now, so
+     every page has one and this page does not have two. */
   return '<section class="sec"><div class="wrap">' +
-      (fc ? '<div class="fromb"><a class="btn gh sm" href="' + esc(fc.href) +
-        '">\u2190 Back to ' + esc(fc.label) + '</a></div>' : '') +
       '<div class="tplhero"><div>' +
         '<div class="crumbs">' +
           (fc ? '<a href="' + esc(fc.href) + '">' +
@@ -22416,7 +22499,7 @@ function go(){
   if(!host) return;
   host.innerHTML =
     '<div class="app' + (RAILCOL ? ' icons' : '') + '">' + topNav() + railHTML() +
-    '<div class="main">' + pageHTML() + '</div></div>';
+    '<div class="main">' + backBarHTML(null) + pageHTML() + '</div></div>';
   [].slice.call(host.querySelectorAll('[data-s6scope]')).forEach(function(b){
     b.classList.toggle('on', b.getAttribute('data-s6scope') === SCOPE); });
   /* The map only exists after the page is in the document, and go() runs
@@ -23101,7 +23184,7 @@ function xGo(){
      grid. Without this wrapper the rail and the main both run full
      width, which is exactly what happened on the first render. */
   host.innerHTML = '<div class="app">' + xRailHTML() +
-    '<div class="main">' + xPageHTML() + '</div></div>';
+    '<div class="main">' + backBarHTML(null) + xPageHTML() + '</div></div>';
   /* The map is drawn after the markup exists, never inside it. */
   if(document.getElementById('x7map')) buildX7Map('x7map');
   else if(document.getElementById('x7mini')) buildX7Map('x7mini');
