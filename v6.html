@@ -17569,6 +17569,129 @@ function givePledge(p, org, ty, amount){
   return take;
 }
 function myOrgSponsor(){ return myRole() === 'sponsor' ? DEMO_SPONSOR : null; }
+
+/* ================= MILESTONES, AND THE PROOF AT EACH ONE =================
+   HIS CALL, 30 Dec. Every template already carries the two halves of this
+   and they already agree:
+     t.ms  \u2014 the steps of the work, in order. All 84 templates.
+     t.rel \u2014 [share, step index, wording]: which step releases which slice
+             of the money. 82 templates; the two that have none are the
+             enforcement sidings, which carry no job and no money.
+   The indices are 0-BASED and every one points at a real step. Checked
+   across all 82: no index out of range, every share list sums to 100, and
+   the sentence inside each tranche agrees with its own index \u2014 zero
+   mismatches. The data was built for this.
+
+   A PHASE IS NOT A SECOND SCHEDULE. On the 27 staged templates t.phases
+   groups those same steps into 2\u20133 blocks and sums their shares. Checked
+   all 27: every phase share equals the sum of the release tranches inside
+   its own steps. They have never disagreed. The only fault was that the
+   grouping lived in a sentence \u2014 step names glued with "\u00b7" \u2014 instead of
+   as a list the page could tick off. That is what msGroups fixes.
+
+   HIS RULE on proof: in Fix, internal or external, every step needs a
+   photograph before the next one can start. A step that releases money
+   needs the photograph; a step that releases none needs a photograph and a
+   note, because there is no money check behind it to catch a thin one. */
+
+/* The steps of a job, from its template. Empty for a request on a siding. */
+function msOf(p){ var t = tmetaForProject(p); return (t && t.ms) || []; }
+/* The release schedule, as [share, stepIndex, wording]. */
+function relOf(p){ var t = tmetaForProject(p); return (t && t.rel) || []; }
+/* What a step releases, in dollars and as a share. Internal jobs release
+   nothing \u2014 HIS CALL: a council does not pay its own crew in instalments,
+   and the rate card prices what a contractor charges, not what a crew costs.
+   So on an internal job the steps are a work checklist and nothing else. */
+function msPays(p, i){
+  if(!bySponsor(p)) return 0;
+  return relOf(p).filter(function(r){ return r[1] === i; })
+    .reduce(function(a, r){ return a + (r[0] || 0); }, 0);
+}
+function msPaysCash(p, i){
+  return Math.round(fundPrice(p) * msPays(p, i) / 100);
+}
+/* The grouping, as data. A staged template's phases name their own steps in
+   `w`, joined with " \u00b7 ". Split it and match each name back to its index.
+   A template with no phases is not a failure: 55 of the 84 are one-pass or
+   study and their steps stand on their own. Then there is one group holding
+   everything, so the page has one shape to render, not two. */
+function msGroups(p){
+  var ms = msOf(p), t = tmetaForProject(p);
+  if(!ms.length) return [];
+  var ph = (t && t.phases) || [];
+  if(!ph.length)
+    return [{ n:null, idx:ms.map(function(x, i){ return i; }), pc:null }];
+  var out = [], used = {};
+  ph.forEach(function(x){
+    var idx = String(x.w || '').split(' \u00b7 ').map(function(nm){
+      return ms.indexOf(nm.trim()); }).filter(function(i){
+      if(i < 0 || used[i]) return false; used[i] = 1; return true; });
+    out.push({ n:x.n, idx:idx, pc:x.pc, ev:x.ev });
+  });
+  /* A step no phase claimed would vanish off the page, so it is caught here
+     rather than silently dropped. Across the 27 this never fires today. */
+  var loose = ms.map(function(x, i){ return i; })
+    .filter(function(i){ return !used[i]; });
+  if(loose.length) out.push({ n:'Also', idx:loose, pc:null });
+  return out;
+}
+
+/* ---- what a job has actually done ----
+   A list, not a counter, because the platform stores every other record of
+   this kind as a list \u2014 donations, asks, the ledger \u2014 and because a
+   counter cannot hold a photograph or say who signed it.
+     { i, d, by, note, photo, ai, ok }
+   `ok` is the council accepting it. Finishing a step and being paid for it
+   are two acts: the crew or the firm marks it done with the proof, the
+   council accepts, and only then does the money move. */
+function msDoneOf(p){ return (p && p.msDone) || []; }
+function msRec(p, i){
+  return msDoneOf(p).filter(function(x){ return x.i === i; })[0] || null;
+}
+function msIsDone(p, i){ return !!msRec(p, i); }
+function msIsOk(p, i){ var r = msRec(p, i); return !!(r && r.ok); }
+/* How far it has got: the first step with no record on it. */
+function msAt(p){
+  var ms = msOf(p);
+  for(var i = 0; i < ms.length; i++) if(!msIsDone(p, i)) return i;
+  return ms.length;
+}
+/* HIS RULE: a photograph on every step, and on a step that pays nothing a
+   note as well. Returns '' when the proof is good, or what is missing. */
+function msProofGap(p, i, rec){
+  var r = rec || msRec(p, i);
+  if(!r) return 'Nothing recorded yet.';
+  if(!r.photo) return 'A photograph is needed before this step counts.';
+  if(!msPays(p, i) && !String(r.note || '').trim())
+    return 'This step releases no money, so it needs a note saying what ' +
+      'was done as well as the photograph.';
+  return '';
+}
+/* Can the next step start? Only if this one is proved. */
+function msCanStart(p, i){
+  if(i === 0) return true;
+  return !msProofGap(p, i - 1);
+}
+/* Money earned so far: the tranches on steps the council has accepted. */
+function msReleased(p){
+  if(!bySponsor(p)) return 0;
+  return relOf(p).filter(function(r){ return msIsOk(p, r[1]); })
+    .reduce(function(a, r){ return a + Math.round(fundPrice(p) * r[0] / 100); }, 0);
+}
+/* Money a step has earned but nobody has accepted yet. */
+function msAwaiting(p){
+  if(!bySponsor(p)) return 0;
+  return relOf(p).filter(function(r){
+      return msIsDone(p, r[1]) && !msIsOk(p, r[1]); })
+    .reduce(function(a, r){ return a + Math.round(fundPrice(p) * r[0] / 100); }, 0);
+}
+/* HIS RULE, 30 Dec: anything not imported from Baladi Map is AI-generated.
+   Scoped to job photographs on purpose \u2014 the logos are real organisations'
+   real marks and are not touched by this. Nothing is drawn on screen for it
+   yet; he places the badge once the images are in. This only records it. */
+function isAiPhoto(src){
+  return !!src && String(src).indexOf('images/baladi/') !== 0;
+}
 /* The button on a PUBLIC page. HIS RULE, 30 Dec: giving needs an account,
    so someone who is not signed in as a sponsor gets a sign-in step, not a
    card form. Signed in, the press gives straight away and the figure on
