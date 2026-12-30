@@ -23652,11 +23652,18 @@ function xHanded(){
 }
 /* Won and in your hands. 'fixed' is still yours — the proof is in but
    nobody has signed it off, so it is not finished. */
+/* This firm's own jobs. pool() narrows by council and never by
+   contractor, so these two lists counted every live job in the country:
+   every firm saw the same 5 current and 7 completed, none of them
+   theirs. A seat's lists are what that seat is responsible for. */
+function xIsMine(p){ return (p.expert && p.expert.n) === X7ORG; }
 function xCurrent(){
   return pool().filter(function(p){
-    return p.st === 'progress' || p.st === 'fixed'; });
+    return xIsMine(p) && (p.st === 'progress' || p.st === 'fixed'); });
 }
-function xCompleted(){ return pool().filter(function(p){ return p.st === 'complete'; }); }
+function xCompleted(){
+  return pool().filter(function(p){ return xIsMine(p) && p.st === 'complete'; });
+}
 /* ---- the milestone queues, HIS THREE ----
    Ready to send, waiting, rejected. Each is a question about the one
    milestone in hand, so a job appears in exactly one of them, or in none
@@ -23664,11 +23671,9 @@ function xCompleted(){ return pool().filter(function(p){ return p.st === 'comple
    been marked yet. "Nothing recorded" is not a queue: it is the whole of
    Current projects minus these three. */
 function xMsHere(p){ return msAt(p); }
-/* Scoped to this firm's own jobs. pool() narrows by council, never by
-   contractor, so xCurrent() hands back every live job in the country \u2014
-   fine for a list you are only looking at, wrong for a queue of things
-   you are supposed to press. A firm cannot send another firm's milestone
-   and should not be told it is waiting. */
+/* xCurrent() is now this firm's own, so the queues just read it. The
+   canDoWork check stays: it also asks whether the seat you are signed
+   into may press anything on that job. */
 function xMsMine(){
   return xCurrent().filter(function(p){ return canDoWork(p); });
 }
