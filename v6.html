@@ -10459,11 +10459,37 @@ function isNotice(p){
    contractor's seat (to-do 4.1d): it counted expReqOf(p), a hash of the
    request id, not anybody asking. HIS CALL, 30 Dec — delete it until
    there is something real behind it. */
+/* Is this request actually open for a firm to bid on? One definition,
+   read by the chip here and by the contractor seat's Open to bidding
+   list, so the two cannot drift. It sits at the top level rather than in
+   that seat's closure because EXPCOLS, far above it, is what reads it.
+   The bid record is looked up the same way bidsOf does inside the seat. */
+function xIsOpenToBids(p){
+  if(!p || routeOf(p) !== 'bids' || p.certSt !== 'certified') return false;
+  var b = (window.__BS_BIDS__ || {})[String(p.id)];
+  return !(b && b.won);
+}
 var EXPCOLS = [
   /* Only the bidding route has a bid. A job the council gave to its own
-     crew or to a named contractor never opens, however much it is worth. */
+     crew or to a named contractor never opens, however much it is worth.
+
+     THE OLD TEST WAS BACKWARDS ON EVERY JOB IT TOUCHED. "st is funding"
+     was a stand-in from before a winner was recorded anywhere, and once
+     bids carried winners it caught exactly the wrong ones: #4 Rmeish,
+     won by Yelloblue, and #7 Nabatieh, won by Libanconsult AGM — both
+     telling firms to bid on work already awarded — while #8 Byblos, the
+     one request genuinely open with no bid on it yet, read Not open and
+     was the only one hidden.
+
+     xOpenToBids had long since been corrected to "certified, nobody
+     recorded as having won it". The list was right; the chip was never
+     moved with it. Both now read xIsOpenToBids. Three rows change and
+     all three become true: Can bid 2 to 1, Not open 107 to 108. Won,
+     Delivered, Paid and Yours do not move — checked, because Can bid is
+     tested first and a looser test here would have swallowed work that
+     is finished. */
   { n:'Can bid',   hint:'opened to bids by the council, priced — put a number in',
-    of:function(p){ return p.st === 'funding' && routeOf(p) === 'bids'; } },
+    of:function(p){ return xIsOpenToBids(p); } },
   { n:'Won',       hint:'funded and yours to build',
     of:function(p){ return p.st === 'progress'; } },
   { n:'Delivered', hint:'your proof is in, waiting on the council and a verifier',
@@ -23633,13 +23659,6 @@ function iBidOn(p){
 function xAskedFor(){
   return D.projects.filter(function(p){ return !!askBy(p, X7ORG); });
 }
-/* One predicate, so the list and anything that asks "can this be bid on"
-   cannot drift. EXPCOLS still carries the older test and therefore still
-   calls #8 Not open; that is his to change, and this is why the Request
-   button does not simply trust the chip. */
-function xIsOpenToBids(p){
-  return routeOf(p) === 'bids' && p.certSt === 'certified' && !wonBy(p);
-}
 function xOpenToBids(){
   return pool().filter(function(p){
     /* "st is funding" was standing in for "a council has opened this" back
@@ -23899,11 +23918,17 @@ function xCell(area, html){
    \u2014 his ruling. A job already Won, Delivered or Paid keeps its own word,
    because a firm cannot ask for work it already holds. */
 function xCanAsk(p){
-  /* A job already open for bidding is not asked for, it is bid on \u2014 even
-     where the chip still reads Not open, which is a disagreement between
-     EXPCOLS and xOpenToBids that predates this and is flagged, not
-     silently patched here. */
-  return xStepOf(p) === 'Not open' && !xIsOpenToBids(p);
+  /* Open for bidding is not asked for, it is bid on. */
+  if(xIsOpenToBids(p)) return false;
+  /* Nor is work that already has somebody on it. Correcting the Can bid
+     test moved #4 Rmeish and #7 Nabatieh out of it and down to Not open,
+     which is true \u2014 they are closed to you \u2014 but it would have offered
+     Request on two jobs awarded to Yelloblue and Libanconsult AGM. A
+     winner recorded, or a contractor named on the job, both mean the
+     council has already chosen and there is nothing to ask for. */
+  if(wonBy(p)) return false;
+  if(p.expert && p.expert.n) return false;
+  return xStepOf(p) === 'Not open';
 }
 function xRowHTML(p){
   var pr = projPrice(p) || {};
