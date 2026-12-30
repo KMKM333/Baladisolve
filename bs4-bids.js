@@ -64,29 +64,29 @@ window.__BS_BIDS__ = {
   "closes": "9 Mar",
   "bids": [
    {
+    "org": "Baytna Baytak",
+    "usd": 14350,
+    "when": "24 Feb"
+   },
+   {
     "org": "Yelloblue",
     "usd": 18000,
-    "when": "19 Feb",
+    "when": "2 Mar",
     "won": true
    },
    {
-    "org": "Makhzoumi Foundation",
-    "usd": 21190,
-    "when": "20 Feb"
+    "org": "IECD Lebanon",
+    "usd": 19530,
+    "when": "6 Mar"
    },
    {
-    "org": "Beit el Baraka",
-    "usd": 21250,
-    "when": "26 Feb"
-   },
-   {
-    "org": "Baytna Baytak",
-    "usd": 21940,
-    "when": "24 Feb"
+    "org": "Électricité du Liban (EDL)",
+    "usd": 20780,
+    "when": "28 Feb"
    }
   ],
   "won": "Yelloblue",
-  "why": "lowest",
+  "why": "experience",
   "msTotal": 7,
   "ms": [],
   "retention": "held",

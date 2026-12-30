@@ -18073,11 +18073,35 @@ function tradeOf(p){
   var m = tmetaForProject(p);
   return m && m.g ? m.g : null;
 }
+/* HIS CALL, 30 Dec, and a real hole. The shortlist read the TEMPLATE's trade
+   and nothing else. Request 4 is "Rmeish clinic generator & fuel reserve",
+   type Electricity, and its template is "Energy for critical facilities" —
+   the right checklist for the job, a clinic being exactly a critical
+   facility, but filed under ngoinit because NGOs run those programmes. So
+   the council was offered ten charities to install a generator and not one
+   electrical firm.
+   A request's own type is a fact about the work; the template's tag is a
+   fact about the checklist. Both are true, so both count, and a firm tagged
+   for either is a firm that could do this job. */
+/* p.tys, not p.ty: TY_FIX gives some requests two types on purpose — #3 is
+   a riverside cleanup AND new bins — and a firm tagged for either can do it. */
+function typeTradesOf(p){
+  var box = BOXES.filter(function(b){ return b.k === 'fix'; })[0], ts = (box && box.types) || [];
+  return (p.tys || (p.ty ? [p.ty] : [])).map(function(n){
+    var hit = ts.filter(function(t){ return t.n === n; })[0];
+    return hit ? hit.k : null; }).filter(Boolean);
+}
+function tradesFor(p){
+  var out = [], a = tradeOf(p);
+  if(a) out.push(a);
+  typeTradesOf(p).forEach(function(k){ if(out.indexOf(k) < 0) out.push(k); });
+  return out;
+}
 function firmsFor(p){
-  var g = tradeOf(p), gov = p.g;
-  if(!g) return [];
+  var gs = tradesFor(p), gov = p.g;
+  if(!gs.length) return [];
   return (D.leads || []).filter(function(l){
-    if(!l.tags || l.tags.indexOf(g) < 0) return false;
+    if(!l.tags || !gs.some(function(g){ return l.tags.indexOf(g) >= 0; })) return false;
     if(l.tags.every(function(t){ return NOT_A_CONTRACTOR.indexOf(t) >= 0; })) return false;
     /* beirut holds the national firms, which work everywhere. */
     return l.g === gov || l.g === 'beirut';

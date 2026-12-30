@@ -117,9 +117,41 @@ const DAY = 86400000;
    the national firms that work everywhere. Never the council, never a
    sponsor or embassy: those tags are not contractors. */
 const NOT_A_CONTRACTOR = ['orgbiz', 'sponsorngo', 'embassies'];
-function bidderPool(group, gov, exclude){
+/* A request's own type counts as well as its template's trade, exactly as
+   firmsFor() in v6.html does — the two rules have to stay identical or the
+   council would be offered firms the bidding never would. Request 4 is the
+   case: type Electricity, template filed under ngoinit, so on the template
+   alone the only possible bidders for a clinic generator were charities. */
+const TYPE_TRADE = {
+  'Electricity':'electricity', 'Waste Collection':'waste', 'Water':'water',
+  'Public Land & Pavements':'publicland', 'Environment':'environment',
+  'Roads & Traffic':'roads', 'Sewage':'sewage', 'NGOs & Initiatives':'ngoinit'
+};
+/* The raw records still carry the OLD eight types — request 4 says "Health"
+   when the work is a clinic generator — and v6.html translates them at load
+   with TY_OLD and TY_FIX. Lift both maps out of v6.html rather than copying
+   them here, so they cannot drift; everything else in this file is read from
+   v6.html for the same reason. */
+function liftObject(name){
+  const src = read('v6.html'), i = src.indexOf('var ' + name + ' = {');
+  if(i < 0) throw new Error('STOP: ' + name + ' not found in v6.html. Re-dump.');
+  let d = 0, st = src.indexOf('{', i);
+  for(let j = st; j < src.length; j++){
+    if(src[j] === '{') d++;
+    else if(src[j] === '}' && --d === 0) return new Function('return ' + src.slice(st, j + 1))();
+  }
+  throw new Error('STOP: ' + name + ' never closes.');
+}
+const TY_OLD = liftObject('TY_OLD'), TY_FIX = liftObject('TY_FIX');
+function typesOf(p){
+  if(p.real) return p.ty ? [p.ty] : [];
+  return TY_FIX[p.id] || TY_OLD[p.ty] || (p.ty ? [p.ty] : []);
+}
+function bidderPool(group, gov, exclude, p){
+  const gs = [group].concat(typesOf(p).map(n => TYPE_TRADE[n]))
+    .filter((g, i, a) => g && a.indexOf(g) === i);
   return D.leads.filter(l => {
-    if(!l.tags || !l.tags.includes(group)) return false;
+    if(!l.tags || !gs.some(g => l.tags.includes(g))) return false;
     if(l.tags.every(t => NOT_A_CONTRACTOR.includes(t))) return false;
     if(l.n === exclude) return false;
     return l.g === gov || l.g === 'beirut';   /* beirut = the national firms */
@@ -170,7 +202,7 @@ for(const p of JOBS){
         closeAt = openAt + (rnd() < .5 ? 14 : 21) * DAY;
       }
 
-      const pool = bidderPool(group, p.firm === null ? p.g : p.g, p.firm);
+      const pool = bidderPool(group, p.g, p.firm, p);
       /* How many others bothered. Not a dice roll: a bigger job draws more
          firms, and a thin local pool caps it however big the job is. A
          $3,000 park tidy in Akkar genuinely may draw one bid, and that is
