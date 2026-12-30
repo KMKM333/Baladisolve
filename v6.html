@@ -23608,38 +23608,48 @@ var SORG = DEMO_SPONSOR;
 
 /* ---- the lists behind the rail ---- */
 function sOpen(){ return fundableList(); }
-function sBehind(){
-  return sOpen().filter(function(p){
-    return p.tl && p.tl.schedule === 'atrisk'; });
-}
 function sBacked(){ return myPledges(SORG); }
+/* HIS yes, 30 Dec: a line for what has actually gone to the work.
+   The honest limit, and it is worth knowing: NOTHING in the record says a
+   milestone was signed off. The ledger carries events and states, the
+   phases carry their shares, and no row anywhere says "this share was
+   released". So release can only be told per whole job \u2014 a finished job's
+   money has gone, everything else is still held. Per-milestone release
+   needs a field that does not exist yet.
+   This is also why there is no separate "Finished" line: it would be the
+   same jobs as Released, named twice. */
 function sWaiting(){
   return sBacked().filter(function(p){ return p.st !== 'complete'; });
 }
-function sFinished(){
+function sReleased(){
   return sBacked().filter(function(p){ return p.st === 'complete'; });
+}
+/* What this account gave to one list of jobs. */
+function sSum(list){
+  return list.reduce(function(a, p){
+    return a + pledgesOf(p).filter(function(d){ return d.n === SORG; })
+      .reduce(function(b, d){ return b + (d.a || 0); }, 0); }, 0);
 }
 
 var STREE = [
   { k:'give', n:'Giving', kids:[
     { k:'open',   n:'Open for funding',  of:sOpen },
-    { k:'behind', n:'Behind schedule',   of:sBehind },
     { k:'backed', n:'What you have backed', of:sBacked }
   ] },
   { k:'mine', n:'Your money', kids:[
-    { k:'wait', n:'Waiting on the work', of:sWaiting },
-    { k:'done', n:'Finished',            of:sFinished }
+    { k:'wait', n:'Still in escrow',  of:sWaiting },
+    { k:'done', n:'Released to the work', of:sReleased }
   ] }
 ];
 var SWHY = {
   open:   'Nothing is open for funding. A job appears here once a council ' +
           'has certified it and asked for money towards it.',
-  behind: 'Nothing is behind. Every job open for funding is still on track ' +
-          'for the date its council set.',
   backed: 'You have not backed anything yet. Open for funding is the list ' +
           'to start from.',
-  wait:   'Nothing of yours is still being done.',
-  done:   'Nothing you have backed has been finished yet.'
+  wait:   'Nothing of yours is still being done, so nothing of yours is ' +
+          'being held.',
+  done:   'None of your money has gone out yet. It is released when the ' +
+          'work is finished and signed off.'
 };
 function sNodeOf(k){
   var out = null;
@@ -23755,7 +23765,7 @@ function sBox(kick, inner, warn){
     (warn ? '<p class="dbxw">' + esc(warn) + '</p>' : '') + '</section>';
 }
 function sDashHTML(){
-  var open = sOpen(), behind = sBehind(), backed = sBacked();
+  var open = sOpen(), backed = sBacked();
   var gap = open.reduce(function(a, p){ return a + stillWanted(p); }, 0);
   var given = pledgedTotal(SORG);
   return '<div class="ph"><h3>Dashboard</h3><em>Lebanese Community ' +
@@ -23764,16 +23774,18 @@ function sDashHTML(){
       '<div class="dgrid">' +
         sCell('1/1/2/2', sNum('Open for funding', num(open.length), 'jobs',
           money(gap) + ' between them is still wanted.')) +
-        sCell('1/2/2/3', sNum('Behind schedule', num(behind.length), 'of them',
-          'Their councils set a date and the money has not kept up.')) +
-        sCell('1/3/2/4', sNum('You have given', money(given), '',
+        sCell('1/2/2/3', sNum('You have given', money(given), '',
           backed.length
             ? 'Across ' + num(backed.length) +
               (backed.length === 1 ? ' job.' : ' jobs.')
             : 'Nothing yet. Open for funding is where to start.')) +
-        sCell('1/4/2/5', sNum('Fully funded', num(D.projects.filter(
-          function(x){ return fundAsk(x) > 0 && stillWanted(x) === 0; }).length),
-          'need no more', 'Their money is in escrow, waiting on the work.')) +
+        sCell('1/3/2/4', sNum('Still in escrow', money(sSum(sWaiting())), '',
+          'Yours, held until the work it paid for is finished and signed ' +
+          'off. Nobody can draw on it before then.')) +
+        sCell('1/4/2/5', sNum('Released to the work', money(sSum(sReleased())),
+          '', 'Gone out, against finished work. Release is told per job, ' +
+          'not per milestone \u2014 nothing in the record signs a milestone off ' +
+          'on its own yet.')) +
         sCell('2/1/4/5', sBox('Closest to done',
           sListHTML(open.slice().sort(function(a, b){
             return stillWanted(a) - stillWanted(b); }).slice(0, 5), SWHY.open),
