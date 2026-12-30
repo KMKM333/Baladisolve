@@ -138,6 +138,8 @@ Items below use his name, not the figure.
 
 | 6.9 | **One dashboard format, every account type** | **His, 30 Dec — later task, not now.** Cross-reference all five seats, fine-tune each dashboard, then turn them into one format. Raised by the sponsor seat, whose four dashboard boxes (Open for funding, You have given, Still in escrow, Released to the work) repeat the four rail entries behind them with the same numbers; the council and contractor seats each solve the same problem their own way. Decide one shape and apply it everywhere rather than tidying one seat at a time. Overlaps 6.3 (one design format) and 6.6 (the five role pages, visual pass) — do them together. |
 
+| 6.10 | **Notifications, every account type** | **His, 30 Dec — after 6.9.** There is no notification anywhere on the platform today: nothing tells any role that something is waiting. The verifier audit found it — a job sent back, a price to sign, a pledge landing, a bid won, all of it is discovered only by opening the seat and looking. He wants it done once the layout is uniform, so every seat gets the same thing rather than five different inboxes. Depends on 6.9 (one dashboard format) and 6.3. |
+
 ## 7. Parked
 
 | # | Item | Where it stands |

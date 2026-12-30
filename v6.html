@@ -2555,6 +2555,10 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 /* Two of the four change that frame: with the council, and sent back. */
 .wms .wsg li.ms-submitted{border-color:var(--warn);box-shadow:0 0 0 3px var(--warn-soft,rgba(217,119,6,.12))}
 .wms .wsg li.ms-submitted b::before{content:'\2192';color:var(--warn)}
+.wmsj{margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wmsj .wmsnote{flex:1 1 180px;min-width:120px}
+.wsgpress{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wsgpress i{flex:1 1 220px;font-style:normal;font-size:12px;color:var(--faint)}
 .wms .wsg li.ms-rejected{border-color:var(--bad,#dc2626);
   box-shadow:0 0 0 3px rgba(220,38,38,.1)}
 .wms .wsg li.ms-rejected b::before{content:'\2717';color:var(--bad,#dc2626)}
@@ -7668,6 +7672,20 @@ function canDoWork(p){
   return myRole() === 'expert' && myOrg() === w;
 }
 function canAccept(p){ return myRole() === 'municipality'; }
+/* ---- WHO SIGNS A MILESTONE. HIS RULE, 30 Dec ----
+   On work over the invoice limit the verifier checks the milestones that
+   RELEASE MONEY \u2014 not every milestone. The arithmetic is why: of 21 staged
+   jobs only 4 are over the limit, and on the 17 below it one phase is worth
+   about $800, as little as $200, against a $350 visit. Below the limit the
+   photograph is the check and the council accepts, as before. Above it, the
+   paying milestones are where an independent signature earns its fee: 4 or 5
+   of them per job rather than 7, which on the smallest major job is the
+   difference between the checks costing 13.6% of the work and 7.8%. */
+function msVerifierSigns(p, i){
+  return needsVerifier(p) && msPaysCash(p, i) > 0;
+}
+function msAcceptor(p, i){ return msVerifierSigns(p, i) ? 'verifier' : 'municipality'; }
+function canPassMilestone(p, i){ return myRole() === msAcceptor(p, i); }
 /* Who is recorded against a milestone when it is marked. */
 function msWorkerName(p){ return msWorkerOf(p) || 'Council crew'; }
 
@@ -7709,7 +7727,35 @@ function msRowHTML(p, i, nm){
     '<span class="wsg-n">' + right + '</span>' +
     (said || tag ? '<span class="wsg-w">' + tag + said +
       msPhotoHTML(r) + '</span>' : '') +
-    msPressHTML(p, i, where, st, r) + '</li>';
+    msPressHTML(p, i, where, st, r) +
+    msJudgeHTML(p, i, where, st, r) + '</li>';
+}
+/* ---- pass it, or send it back ----
+   Until now the chain stopped dead at "submitted": nothing in the site
+   accepted a milestone, refused one, or signed a job off. The record had a
+   field for every one of those and no button wrote to any of them, so a
+   verifier's whole queue was a filter over seeded data. These are the two
+   presses that were missing.
+
+   Sending it back IS the dispute, and it is the only kind there is while
+   there is one verifier \u2014 HIS CALL, 30 Dec: no second verifier for now. The
+   money stays where it is, the work goes back to whoever did it, and it
+   comes round again. */
+function msJudgeHTML(p, i, where, st, r){
+  if(where !== 'here' || st !== 'submitted' || !canPassMilestone(p, i)) return '';
+  var key = p.id + '|' + i, cash = msPaysCash(p, i);
+  var ver = msVerifierSigns(p, i);
+  return '<span class="wmsdo wmsj">' +
+    '<button type="button" class="btn sm" data-msok="' + key + '">' +
+      (ver ? 'Pass it' : 'Accept it') + '</button>' +
+    '<input class="wmsnote" type="text" data-mswhy="' + key + '" ' +
+      'placeholder="Why you are sending it back">' +
+    '<button type="button" class="btn sm ghost" data-msno="' + key + '">' +
+      'Send it back</button>' +
+    '<i>' + (cash ? money(cash) + ' is released when you pass it. ' : '') +
+      (ver ? 'Over the invoice limit, so this one is yours to sign.'
+           : 'Under the limit, so the photograph is the check.') + '</i>' +
+    '</span>';
 }
 /* ---- the two presses, HIS SPLIT ----
    "Once milestone is ticked, contractor can submit finished milestone to
@@ -7780,6 +7826,28 @@ function msPanelHTML(p){
       'somebody has signed for it.</p>' : '') +
   '</div>';
 }
+/* The press that closes a job, and the one that signs for it. Both were
+   missing: signGates has always read g.council and g.ver, seedSignoff has
+   always filled them in at load, and nothing anywhere ever changed one. A
+   gate nobody can open is not a gate. */
+function signPressHTML(p){
+  var g = signOf(p), out = '';
+  if(myRole() === 'municipality')
+    out += '<button type="button" class="btn sm' + (g.council ? ' ghost' : '') +
+      '" data-sgc="' + p.id + '">' +
+      (g.council ? 'Withdraw the council\u2019s approval' : 'Approve the finished work') +
+      '</button>';
+  if(myRole() === 'verifier' && signNeedsVerifier(p))
+    out += '<button type="button" class="btn sm' + (g.ver ? ' ghost' : '') +
+      '" data-sgv="' + p.id + '">' +
+      (g.ver ? 'Withdraw your signature' : 'Sign it off') + '</button>';
+  if(!out) return '';
+  return '<span class="wmsdo wsgpress">' + out +
+    '<i>' + (signNeedsVerifier(p)
+      ? 'It closes when the council has approved it and a verifier has signed.'
+      : 'It closes on the council\u2019s approval. Nothing else is a gate.') +
+    '</i></span>';
+}
 function signPanelHTML(p){
   /* Was keyed to 'verify'. A submitted job now sits on Completed waiting
      for the tick, so that is where the panel has to appear. */
@@ -7809,6 +7877,7 @@ function signPanelHTML(p){
     '<div class="wsq"><p class="wsqh"><b>How well evidenced \u00b7 ' + num(sc) + '%</b>' +
       '<i>Not required to close it. It is what the record shows.</i></p>' +
       '<ul class="wsg">' + rows(signQuality(p)) + '</ul></div>' +
+    signPressHTML(p) +
     (signNeedsVerifier(p) ? '' :
       '<p class="wr-w">No verifier is sent to this one. It is under the invoice limit or it is not ' +
       'staged work, and a $350 visit against a job this size would cost more than it ' +
@@ -18166,6 +18235,15 @@ function todayLabel(){
   return d.getDate() + ' ' + M[d.getMonth()];
 }
 function myOrg(){ return myRole() === 'expert' ? DEMO_FIRM : null; }
+/* Who the seat signs as. myOrg() answers only for a firm, because that is
+   all it was ever asked \u2014 a verifier putting its name on a milestone wants
+   the same answer and was getting null, which would have written a blank
+   into the record. Taken from SEATWHO so the signature and the chip at the
+   top of the page are the same words. */
+function signingOrg(){
+  var w = SEATWHO[myRole()];
+  return myOrg() || (w && w.org) || 'This account';
+}
 function asksOf(p){ return (p && p.asks) || []; }
 function askBy(p, org){
   return asksOf(p).filter(function(a){ return a.org === org; })[0] || null;
@@ -20330,7 +20408,8 @@ document.addEventListener('click', function(ev){
     '[data-fclear],[data-gal],[data-tplg],[data-ntg],[data-vcmode],[data-vcband],' +
     '[data-dseas],[data-dsort],[data-scope],[data-scopex],[data-scopeq],' +
     '[data-scopeopen],' +
-    '[data-car],[data-back],[data-mstick],[data-mssend],' +
+    '[data-car],[data-back],[data-mstick],[data-mssend],[data-msok],[data-msno],' +
+    '[data-sgc],[data-sgv],' +
     '[data-vcopen],' +
     '[data-phase],' +
     '[data-msev],[data-sidex],[data-sidem],[data-mug],[data-dtab],[data-pview],[data-pmore],' +
@@ -20382,6 +20461,66 @@ document.addEventListener('click', function(ev){
       /* Named, not numbered. Same rule as the ledger rows. */
       logAuto(sj, 'Milestone ' + (si + 1) + ' \u2014 ' + (msOf(sj)[si] || '') +
         ' \u2014 sent to the council');
+    }
+    route(); return;
+  }
+  /* Passing a milestone and sending it back. The council does both on work
+     under the invoice limit; the verifier does them on the paying milestones
+     of work above it. Same two presses either way, so the record cannot
+     disagree with itself about what happened. */
+  var mok = t.getAttribute('data-msok');
+  if(mok){
+    var op = mok.split('|'), oj = proj(op[0]), oi = +op[1];
+    var orr = oj && msRec(oj, oi);
+    if(orr && orr.st === 'submitted' && canPassMilestone(oj, oi)){
+      orr.st = 'verified';
+      orr.pby = msAcceptor(oj, oi) === 'verifier' ? signingOrg() : 'The council';
+      orr.pd = todayLabel();
+      var cash = msPaysCash(oj, oi);
+      logAuto(oj, 'Milestone ' + (oi + 1) + ' \u2014 ' + (msOf(oj)[oi] || '') +
+        ' \u2014 passed by ' + orr.pby + (cash ? ', ' + money(cash) + ' released' : ''));
+    }
+    route(); return;
+  }
+  var mno = t.getAttribute('data-msno');
+  if(mno){
+    var np = mno.split('|'), nj = proj(np[0]), ni = +np[1];
+    var nr = nj && msRec(nj, ni);
+    if(nr && nr.st === 'submitted' && canPassMilestone(nj, ni)){
+      var wi = document.querySelector('[data-mswhy="' + mno + '"]');
+      var why = wi && String(wi.value || '').trim();
+      nr.st = 'rejected';
+      /* A reason is the whole point of sending it back, so the record says
+         plainly when none was given rather than inventing one. */
+      nr.why = why || 'Sent back with no reason given.';
+      nr.pby = msAcceptor(nj, ni) === 'verifier' ? signingOrg() : 'The council';
+      nr.pd = todayLabel();
+      logAuto(nj, 'Milestone ' + (ni + 1) + ' \u2014 ' + (msOf(nj)[ni] || '') +
+        ' \u2014 sent back by ' + nr.pby + ' \u2014 ' + nr.why);
+    }
+    route(); return;
+  }
+  /* Closing the job itself. Two signatures, two buttons: the council's is
+     what closes it, the verifier's is the gate on work over the limit. */
+  var sgc = t.getAttribute('data-sgc');
+  if(sgc){
+    var cp = proj(sgc);
+    if(cp && myRole() === 'municipality'){
+      var cg = signOf(cp); cg.council = cg.council ? 0 : 1;
+      logAuto(cp, cg.council ? 'The council approved the finished work'
+        : 'The council withdrew its approval');
+      if(signDone(cp)) cp.st = 'complete';
+    }
+    route(); return;
+  }
+  var sgv = t.getAttribute('data-sgv');
+  if(sgv){
+    var vp = proj(sgv);
+    if(vp && myRole() === 'verifier' && signNeedsVerifier(vp)){
+      var vg = signOf(vp); vg.ver = vg.ver ? 0 : 1;
+      logAuto(vp, vg.ver ? signingOrg() + ' signed the finished work off'
+        : signingOrg() + ' withdrew its signature');
+      if(signDone(vp)) vp.st = 'complete';
     }
     route(); return;
   }
