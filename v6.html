@@ -22317,6 +22317,21 @@ function xBidsLost(){ return []; }
    A different thing from bidding, and the one list here that is not
    about work already on offer. */
 function xAskedToBid(){ return expReqAll(); }
+/* HIS CALL, 30 Dec, and the gap the Contract rename exposed. Under the
+   invoice ceiling a council goes straight to a firm it already works with:
+   no notice, no bracket, nothing to bid on. Such a job can therefore never
+   appear in any of the four lists above, so the firm's own seat showed it
+   nowhere at all — Faraya, awarded to this very contractor, was invisible
+   to them.
+   THE ONE LIST HERE FILTERED BY FIRM. Every other list on this seat is
+   scoped by council, not by contractor (pool() reads lensCouncil), which is
+   why Current projects carries other firms' work. That is 4.1e and is not
+   fixed here. This list has to be firm-scoped to mean anything at all: a
+   national list of every direct award is not "yours". */
+function xHanded(){
+  return pool().filter(function(p){
+    return routeOf(p) === 'named' && p.expert && p.expert.n === X7ORG; });
+}
 /* Won and in your hands. 'fixed' is still yours — the proof is in but
    nobody has signed it off, so it is not finished. */
 function xCurrent(){
@@ -22341,7 +22356,8 @@ var XTREE = [
     { k:'open',   n:'Open to bids',   of:xOpenToBids },
     { k:'sub',    n:'Bids submitted', of:xBidsSubmitted },
     { k:'lost',   n:'Bids lost',      of:xBidsLost },
-    { k:'asked',  n:'Asked to bid',   of:xAskedToBid }
+    { k:'asked',  n:'Asked to bid',   of:xAskedToBid },
+    { k:'handed', n:'Handed to you', of:xHanded }
   ] },
   { k:'fix', n:'Fix', kids:[
     { k:'cur',    n:'Current projects',   of:xCurrent },
@@ -22461,6 +22477,13 @@ function xBoxHTML(kick, inner, warn){
    drop-offs, nothing claimed about flow between them. */
 function xStepOf(p){
   for(var i = 0; i < EXPCOLS.length; i++) if(EXPCOLS[i].of(p)) return EXPCOLS[i].n;
+  /* A job handed straight to a firm never opens to bids, so every test above
+     misses it and the row printed "Not open" — literally true and useless,
+     because it reads as nothing happening on a job that already has a
+     contractor's name on it. Only the two states before the work starts land
+     here: progress, fixed and complete are all caught above. The five steps
+     themselves are left alone; they are his, and adding a sixth is his call. */
+  if(routeOf(p) === 'named') return 'Yours';
   return 'Not open';
 }
 function xStepsHTML(){
@@ -22643,7 +22666,8 @@ var XWHY = {
   open: 'No council has opened a job to bids right now.',
   asked:'You have not asked a council for any job yet.',
   cur:  'Nothing under way.',
-  done: 'Nothing finished yet.'
+  done: 'Nothing finished yet.',
+  handed:'No council has handed you a job without bidding. These are the ones under the invoice ceiling, where a council may go straight to a firm it already works with and publish the reason.'
 };
 
 function xNodeOf(k){
