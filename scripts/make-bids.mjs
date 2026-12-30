@@ -113,9 +113,8 @@ function fmtDay(ms){
 const DAY = 86400000;
 
 /* ---------- who could plausibly have bid --------------------------------- */
-/* Tagged for this kind of work, and either in the same governorate or one of
-   the national firms that work everywhere. Never the council, never a
-   sponsor or embassy: those tags are not contractors. */
+/* Tagged for this kind of work, and close enough to have turned up. Never a
+   sponsor, a business body or an embassy: those tags are not contractors. */
 const NOT_A_CONTRACTOR = ['orgbiz', 'sponsorngo', 'embassies'];
 /* A request's own type counts as well as its template's trade, exactly as
    firmsFor() in v6.html does — the two rules have to stay identical or the
@@ -158,8 +157,18 @@ function bidderPool(group, gov, exclude, p){
     if(!l.tags || !gs.some(g => l.tags.includes(g))) return false;
     if(l.tags.every(t => NOT_A_CONTRACTOR.includes(t))) return false;
     if(l.n === exclude) return false;
-    /* beirut = the national firms */
-    return l.g === gov || l.g === 'beirut' || servesGov(l, gov);
+    /* HIS CALL, 30 Dec: a firm may take work in any governorate, so the
+       council's shortlist no longer filters on place at all. WHO ACTUALLY
+       BOTHERED TO BID is a different question, and distance still answers
+       it: a firm on the ground, one that works nationally, one whose
+       establishment covers this governorate, or one with no base recorded
+       (which under the same call counts as working anywhere). A Beirut
+       jobbing contractor does not chase a $3,000 park tidy in Akkar, and
+       pretending otherwise would flatten the "only bid" cases that make
+       the data worth having.
+       So this pool is a SUBSET of firmsFor(), never a different set —
+       every bidder is a firm the council could itself have picked. */
+    return !l.g || l.g === gov || l.g === 'beirut' || servesGov(l, gov);
   });
 }
 

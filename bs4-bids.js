@@ -22,39 +22,41 @@ window.__BS_BIDS__ = {
   "closes": "7 Jul",
   "bids": [
    {
+    "org": "Lebanese International Road Safety Academy (LIRSA)",
+    "usd": 22130,
+    "when": "23 Jun"
+   },
+   {
     "org": "Laceco Architects & Engineers",
     "usd": 24000,
-    "when": "29 Jun",
+    "when": "26 Jun",
     "won": true
    },
    {
-    "org": "Riders' Rights",
-    "usd": 25520,
-    "when": "24 Jun"
+    "org": "Traintrainngo",
+    "usd": 28480,
+    "when": "23 Jun"
    },
    {
     "org": "ATT Group (Advanced Traffic Technology)",
-    "usd": 27860,
+    "usd": 29470,
     "when": "28 Jun"
-   },
-   {
-    "org": "Erga Group",
-    "usd": 28330,
-    "when": "26 Jun"
    }
   ],
   "won": "Laceco Architects & Engineers",
-  "why": "lowest",
+  "why": "experience",
   "msTotal": 6,
   "ms": [
    0,
    1,
-   2
+   2,
+   3
   ],
   "msWhen": [
-   "28 Jul",
-   "18 Aug",
-   "8 Sep"
+   "24 Jul",
+   "10 Aug",
+   "27 Aug",
+   "13 Sep"
   ],
   "retention": "held",
   "stopped": null
@@ -65,24 +67,24 @@ window.__BS_BIDS__ = {
   "bids": [
    {
     "org": "Baytna Baytak",
-    "usd": 14350,
-    "when": "24 Feb"
+    "usd": 16160,
+    "when": "6 Mar"
    },
    {
     "org": "Yelloblue",
     "usd": 18000,
-    "when": "2 Mar",
+    "when": "24 Feb",
     "won": true
    },
    {
-    "org": "IECD Lebanon",
-    "usd": 19530,
-    "when": "6 Mar"
+    "org": "Ahla Fawda",
+    "usd": 20400,
+    "when": "19 Feb"
    },
    {
     "org": "Électricité du Liban (EDL)",
-    "usd": 20780,
-    "when": "28 Feb"
+    "usd": 21900,
+    "when": "22 Feb"
    }
   ],
   "won": "Yelloblue",
@@ -97,20 +99,20 @@ window.__BS_BIDS__ = {
   "closes": "14 Sep",
   "bids": [
    {
-    "org": "Council for Development and Reconstruction (CDR)",
+    "org": "pS-Eau – LEWAP",
     "usd": 4180,
     "when": "13 Sep"
    },
    {
-    "org": "South Lebanon Water Establishment",
-    "usd": 4810,
-    "when": "6 Sep"
-   },
-   {
     "org": "Libanconsult AGM",
     "usd": 5200,
-    "when": "4 Sep",
+    "when": "6 Sep",
     "won": true
+   },
+   {
+    "org": "South Lebanon Water Establishment",
+    "usd": 6120,
+    "when": "10 Sep"
    }
   ],
   "won": "Libanconsult AGM",
@@ -146,24 +148,24 @@ window.__BS_BIDS__ = {
   "closes": "5 May",
   "bids": [
    {
-    "org": "Litani River Authority (LRA)",
-    "usd": 11480,
-    "when": "28 Apr"
-   },
-   {
     "org": "North Lebanon Water Establishment",
     "usd": 14000,
     "when": "24 Apr",
     "won": true
    },
    {
-    "org": "Khatib & Alami",
-    "usd": 16750,
-    "when": "24 Apr"
+    "org": "Litani River Authority (LRA)",
+    "usd": 15940,
+    "when": "26 Apr"
+   },
+   {
+    "org": "Difaf",
+    "usd": 16520,
+    "when": "26 Apr"
    }
   ],
   "won": "North Lebanon Water Establishment",
-  "why": "experience",
+  "why": "lowest",
   "msTotal": 7,
   "ms": [],
   "retention": "held",
@@ -220,11 +222,11 @@ window.__BS_BIDS__ = {
    {
     "org": "NAHNOO",
     "usd": 6000,
-    "when": "23 Jun",
+    "when": "19 Jun",
     "won": true
    },
    {
-    "org": "Public Works Studio",
+    "org": "Khatib & Alami",
     "usd": 6920,
     "when": "24 Jun"
    }
@@ -266,19 +268,19 @@ window.__BS_BIDS__ = {
   "closes": "15 Apr",
   "bids": [
    {
-    "org": "Offre Joie",
-    "usd": 10800,
-    "when": "13 Apr"
-   },
-   {
     "org": "Beit el Baraka",
     "usd": 13000,
-    "when": "10 Apr",
+    "when": "6 Apr",
     "won": true
+   },
+   {
+    "org": "Offre Joie",
+    "usd": 14630,
+    "when": "4 Apr"
    }
   ],
   "won": "Beit el Baraka",
-  "why": "experience",
+  "why": "lowest",
   "msTotal": 7,
   "ms": [],
   "retention": "held",
@@ -316,7 +318,7 @@ window.__BS_BIDS__ = {
    {
     "org": "Bekaa Water Establishment",
     "usd": 10000,
-    "when": "5 May",
+    "when": "2 May",
     "won": true
    }
   ],
@@ -367,7 +369,7 @@ window.__BS_BIDS__ = {
    {
     "org": "Ecocitizens.lb",
     "usd": 3000,
-    "when": "25 May",
+    "when": "19 May",
     "won": true
    }
   ],
