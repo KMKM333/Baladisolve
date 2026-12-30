@@ -5238,6 +5238,15 @@ button.cn:hover{border-color:var(--accent)}
 /* Measured off .sideitem, the map sidebar's row, which is the platform's
    own list-with-a-picture: 58×44, 7px corners, var(--line2) behind. Same
    numbers here so the two read as one component. */
+/* The undo strip. Sized off the seat's own row padding and its small
+   chip, so it reads as part of the list rather than a banner on top. */
+.seat6 .s6undo{display:flex;align-items:center;gap:10px;padding:8px 10px;
+  background:#eef4fa;border-bottom:1px solid var(--hair);font-size:12.5px}
+.seat6 .s6undo span{flex:1;min-width:0}
+.seat6 .s6undo button{flex:none;font:inherit;font-size:11.5px;font-weight:700;
+  cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;
+  padding:3px 9px;color:var(--dim)}
+.seat6 .s6undo button:hover{border-color:var(--ink);color:var(--ink)}
 .seat6 .r .th{flex:none;width:58px;height:44px;border-radius:7px;overflow:hidden;
   background:var(--line2);position:relative}
 .seat6 .r .th img{width:100%;height:100%;object-fit:cover}
@@ -21051,9 +21060,35 @@ function bothFlagHTML(r){
 }
 /* The seat builds its own rows, so dashRow's actWord never reaches them.
    Same rule, read off the row's own flags. */
+/* The request approved by the last press, so the list can offer to take it
+   back. One at a time: a second press replaces it, which is the honest
+   depth — anything more needs a real history, not a variable. */
+var LASTPRESS = 0;
 function seatAct(r, act){
   if(!act || !r.nb) return act;
   return r.nt ? 'Serve the notice' : 'Pass it on';
+}
+/* HIS REPORT, 30 Dec: the dark chips did nothing. The seat has never
+   written anything — it was built as a drawing — so every verb on it was
+   a label. This is the key the listener dispatches on, decided from the
+   verb the box asked for rather than from the words on the chip, which
+   seatAct may have rewritten for a notice. Only the two the seat can
+   honestly carry out get one: approving a request, and agreeing a group.
+   "Serve the notice" is a letter going out of the building and
+   "Open the file" is not a verb, so both fall through and open the
+   request, which is where those actually happen. */
+function seatDo(r, act){
+  if(!act) return '';
+  if(/^Agree the group/.test(act)) return 'bundle';
+  if(/^Approve it/.test(act) && !r.nb) return 'approve';
+  return '';
+}
+/* The chip, with its verb attached. */
+function seatChipHTML(r, act){
+  if(!act) return '';
+  var k = seatDo(r, act);
+  return '<span class="go pri"' + (k ? ' data-s6do="' + k + '" data-s6p="' + r.i +
+    '" data-s6b="' + esc(r.b || '') + '"' : '') + '>' + esc(seatAct(r, act)) + '</span>';
 }
 /* The same picture the rest of the platform puts on a list row. `.sideitem`
    in the map's sidebar is the reference — 58×44, 7px corners, the line2 grey
@@ -21079,7 +21114,7 @@ function rowHTML(r, act){
       seasonFlagHTML(r) + '</span>' +
     '<span class="v">' + money(r.v) + '</span>' +
     '<span class="go">Open</span>' +
-    (act ? '<span class="go pri">' + esc(act) + '</span>' : '') + '</button>';
+    seatChipHTML(r, act) + '</button>';
 }
 /* The wide row carries seven things across: id, title, town, step, price,
    Open, and the action. At 305px that is five too many. The narrow row
@@ -21097,11 +21132,23 @@ function narRowHTML(r, act){
     '<span class="t">' + esc(r.t) + '</span>' +
     '<span class="sub"><em>' + esc(r.l) + '</em>' +
     '<b>' + money(r.v) + '</b>' +
-    (act ? '<span class="go pri">' + esc(act) + '</span>' : '') +
+    seatChipHTML(r, act) +
     '</span></span></button>';
 }
+/* Above the list the press came from, naming what moved. The verb that list
+   was drawn with is what identifies it: without that test the strip appeared
+   over the bundles box as well, announcing a request that box never held. */
+function undoLineHTML(act){
+  if(!/^Approve it/.test(act || '')) return '';
+  if(!LASTPRESS) return '';
+  var p = proj(LASTPRESS);
+  if(!p || !p.undo6) return '';
+  return '<div class="s6undo"><span>Approved \u2014 <b>' +
+    esc(p.t || 'that request') + '</b> is certified and with your own crew.</span>' +
+    '<button type="button" data-s6undo="' + p.id + '">Undo</button></div>';
+}
 function narListHTML(rs, act, cap){
-  return '<div class="list">' +
+  return '<div class="list">' + undoLineHTML(act) +
     rs.slice(0, cap).map(function(r){ return narRowHTML(r, act); }).join('') +
     (rs.length > cap ? '<button type="button" class="fdoor">All ' + rs.length +
       ' \u2192</button>' : '') + '</div>';
@@ -21110,7 +21157,7 @@ function listHTML(rs, act, cap, empty){
   if(!rs.length) return '<div class="list"><div class="empty">' +
     (empty || 'Nothing is waiting here \u2014 and that is the finding, not a gap.') +
     '</div></div>';
-  return '<div class="list">' +
+  return '<div class="list">' + undoLineHTML(act) +
     rs.slice(0, cap || 999).map(function(r){ return rowHTML(r, act); }).join('') +
     (rs.length > (cap || 999) ? '<button type="button" class="fdoor">All ' +
       rs.length + ' \u2192</button>' : '') + '</div>';
@@ -22192,6 +22239,56 @@ document.addEventListener('click', function(e){
      is worse than the stub was, so the whole row opens including the chip:
      the file is where the verb can be carried out. That the chips do not
      yet act from the list is reported, not hidden. */
+  /* The chip's verb, carried out here rather than opening the file and
+     making the council do it again on the next page — which was the whole
+     complaint. Approving a one-pass request answers all three of the
+     council's questions at once, which is what the box above the list
+     says it does: certified, and straight to the council's own crew. The
+     press is reversible, because a council that mis-clicks a row should
+     not have to reload the site to take it back. */
+  var dochip = e.target.closest('[data-s6do]');
+  if(dochip){
+    var dk = dochip.getAttribute('data-s6do');
+    if(dk === 'bundle'){
+      var bkey = dochip.getAttribute('data-s6b');
+      if(bkey && typeof BUNDLE_AGREED !== 'undefined'){
+        BUNDLE_AGREED[bkey] = 1;
+        if(typeof applyAgreed === 'function') applyAgreed();
+        ALL = null;
+        go();
+      }
+      return;
+    }
+    if(dk === 'approve'){
+      var ap = proj(+dochip.getAttribute('data-s6p'));
+      if(ap){
+        /* Keep what it was, so the undo below is a restore and not a guess. */
+        ap.undo6 = { certSt:ap.certSt, cst:ap.cst, pst:ap.pst, route:ap.route };
+        ap.certSt = 'certified';
+        ap.cst = 2;
+        ap.route = ap.route || 'crew';
+        LASTPRESS = ap.id;
+        /* allRows() caches, deliberately, because it must not run before the
+           init sequence has set the routes. A press changes the record under
+           that cache, so it has to be thrown away or the row stays in the
+           queue it just left and the heading keeps counting it. */
+        ALL = null;
+        go();
+      }
+      return;
+    }
+    return;
+  }
+  var un = e.target.closest('[data-s6undo]');
+  if(un){
+    var up = proj(+un.getAttribute('data-s6undo'));
+    if(up && up.undo6){
+      up.certSt = up.undo6.certSt; up.cst = up.undo6.cst;
+      up.pst = up.undo6.pst; up.route = up.undo6.route;
+      delete up.undo6;
+    }
+    LASTPRESS = 0; ALL = null; go(); return;
+  }
   var r = e.target.closest('[data-s6row]');
   if(r){
     var rid = +r.getAttribute('data-s6row');
