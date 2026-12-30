@@ -15661,7 +15661,7 @@ function notFound(msg){
 
 /* ---------------- projects ---------------- */
 var PF = { q:'', ty:[], st:'all', g:'all', muni:'all', size:'all', sev:'all', seas:'all',
-           sort:'default' };
+           buy:'all', sort:'default' };
 function tyOn(t){ return PF.ty.indexOf(t) >= 0; }
 function tyToggle(t){
   if(t === 'all'){ PF.ty = []; return; }
@@ -15833,6 +15833,7 @@ function filtered(){
     if(PF.muni !== 'all' && p.loc !== PF.muni) return false;
     if(PF.size !== 'all' && (p.size || '') !== PF.size) return false;
     if(PF.sev !== 'all' && p.urg !== PF.sev) return false;
+    if(PF.buy !== 'all' && routeOf(p) !== PF.buy) return false;
     if(PF.seas !== 'all'){
       var sn = seasonOf(p);
       if(!sn) return false;
@@ -15862,6 +15863,10 @@ function muniOptions(){
   return Object.keys(seen).sort();
 }
 var SIZEN = { small:'Small', medium:'Medium', large:'Large' };
+/* HIS CALL, 30 Dec. How a council bought the work is the one thing about a
+   council's spending nobody outside could see. The two names are the two
+   the council itself presses, word for word. */
+var BUYN = { named:'Chosen, not bid', bids:'Open to bidding' };
 var STN = { certify:'Certify', bid:'Contract', fund:'Fund', fix:'Fix', done:'Completed',
             off:'No project needed' };
 function sel(id, label, opts, cur){
@@ -15874,7 +15879,7 @@ function sel(id, label, opts, cur){
    type already applied is otherwise indistinguishable from the full list, and
    the count silently drops by a hundred. */
 var PFLABEL = { q:'Search', ty:'Type', st:'Status', g:'Governorate', muni:'Municipality',
-                size:'Size', sev:'Severity', seas:'Season' };
+                size:'Size', sev:'Severity', seas:'Season', buy:'Contract' };
 function filterNowHTML(list){
   if(!pfDirty()) return '';
   var on = [];
@@ -15883,6 +15888,7 @@ function filterNowHTML(list){
     if(!v || v === 'all' || k === 'ty') return;
     if(k === 'g') v = GOVN[v] || v;
     if(k === 'size') v = SIZEN[v] || v;
+    if(k === 'buy') v = BUYN[v] || v;
     if(k === 'st') v = STN[v] || v;
     if(k === 'seas') v = SEASN[v] || v;
     on.push({ k:k, label:PFLABEL[k], v:v });
@@ -15942,9 +15948,11 @@ VIEWS.projects = function(){
          never be on while hidden. */
       '<div class="fmorerow">' +
       '<details class="morefil"' + (PF.size !== 'all' || PF.sev !== 'all' ||
-          PF.seas !== 'all' ? ' open' : '') + '>' +
+          PF.seas !== 'all' || PF.buy !== 'all' ? ' open' : '') + '>' +
         '<summary>More filters</summary>' +
         '<div class="filterbar sub">' +
+          sel('pbuy', 'Chosen or bid', Object.keys(BUYN).map(function(k){
+            return [k, BUYN[k]]; }), PF.buy) +
           sel('psize', 'All sizes', Object.keys(SIZEN).map(function(k){
             return [k, SIZEN[k]]; }), PF.size) +
           sel('psev', 'All severities', ['Critical','High','Medium','Low'].map(function(u){
@@ -16198,6 +16206,17 @@ VIEWS.party = function(parts){
     /* The question the crew tagging exists to answer. */
     var own = list.filter(function(p){ return routeOf(p) === 'crew'; });
     stats.push([num(own.length), 'Done by its own crew']);
+    /* HIS CALL, 30 Dec. How a council buys its outside work says more about
+       it than almost anything else here, and until now it was nowhere on the
+       record. Only shown when there is outside work to split — a council
+       that has never gone outside would otherwise read "0 bid, 0 chosen",
+       which looks like a failing rather than a council doing its own work. */
+    var cho = list.filter(function(p){ return routeOf(p) === 'named'; });
+    var bid = list.filter(function(p){ return routeOf(p) === 'bids'; });
+    if(cho.length || bid.length){
+      stats.push([num(cho.length + bid.length) + ' \u2014 ' + num(bid.length) +
+        ' bid, ' + num(cho.length) + ' chosen', 'Contracts, and how they went out']);
+    }
   }
   if(kind === 'expert') stats.push([money(worth), 'Value of the work']);
   if(kind === 'crew'){
@@ -18509,6 +18528,13 @@ VIEWS.project = function(parts){
          amber banner, the undecided "who does the work" card and the money
          box's "not yet" copy all said this, so they are gone. */
       chainStripHTML(p) +
+      /* HIS CALL, 30 Dec. How a council bought the work belongs on the
+         PUBLIC page, not only in the council's own seat. ROUTE.named's own
+         warning is that the published reason is "the only thing standing
+         between an appointment and a favour" — a reason nobody outside can
+         read is not published. contractWayHTML shows the decision and its
+         reason to everyone and the two buttons only to the council. */
+      contractWayHTML(p) +
       /* Two columns: the words on the left, the things you press and the map
          on the right, which stays with you as the left side scrolls. */
       '<div class="pcols">' +
@@ -20085,6 +20111,7 @@ document.addEventListener('change', function(ev){
     setTier(parseInt(t.getAttribute('data-ctier'), 10), parseInt(t.value, 10));
     route();
   }
+  if(t.id === 'pbuy'){ PF.buy = t.value; PSHOW = PSTEP; route(); }
   if(t.id === 'psize'){ PF.size = t.value; PSHOW = PSTEP; route(); }
   if(t.id === 'psev'){ PF.sev = t.value; PSHOW = PSTEP; route(); }
   if(t.id === 'pseas'){ PF.seas = t.value; PSHOW = PSTEP; route(); }
@@ -22509,12 +22536,19 @@ var XPICK = 'home';
 var XFOLD = { bids:1, fix:1 };
 
 var XTREE = [
+  /* HIS CALL, 30 Dec. The council presses one of two things at this step,
+     so the contractor's section opens with the same two, in the same words:
+     Open to bidding, and Chosen, not bid. The three lists under them track
+     how a bid went, which is a different question from how the work was
+     bought \u2014 so they sit below, not between. "Handed to you" named the act
+     from the firm's side while the council called it choosing; one thing,
+     one name. Keys are untouched: XFOLD and XPICK save against them. */
   { k:'bids', n:'Contract', kids:[
-    { k:'open',   n:'Open to bids',   of:xOpenToBids },
-    { k:'sub',    n:'Bids submitted', of:xBidsSubmitted },
-    { k:'lost',   n:'Bids lost',      of:xBidsLost },
-    { k:'asked',  n:'Asked to bid',   of:xAskedToBid },
-    { k:'handed', n:'Handed to you', of:xHanded }
+    { k:'open',   n:'Open to bidding',  of:xOpenToBids },
+    { k:'handed', n:'Chosen, not bid',  of:xHanded },
+    { k:'asked',  n:'Asked to bid',     of:xAskedToBid },
+    { k:'sub',    n:'Bids submitted',   of:xBidsSubmitted },
+    { k:'lost',   n:'Bids lost',        of:xBidsLost }
   ] },
   { k:'fix', n:'Fix', kids:[
     { k:'cur',    n:'Current projects',   of:xCurrent },
@@ -22824,7 +22858,7 @@ var XWHY = {
   asked:'You have not asked a council for any job yet.',
   cur:  'Nothing under way.',
   done: 'Nothing finished yet.',
-  handed:'No council has handed you a job without bidding. These are the ones under the invoice ceiling, where a council may go straight to a firm it already works with and publish the reason.'
+  handed:'No council has chosen you without bidding. These are the ones under the invoice ceiling, where a council may go straight to a firm it already works with and publish the reason.'
 };
 
 function xNodeOf(k){
