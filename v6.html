@@ -6508,6 +6508,21 @@ var PUBSTEP = {
     hint:'is it real, how big is it, and what is it worth' },
   bid:     { k:'bid',     n:'Bid',       with:'Expert',
     hint:'experts bid inside the published bracket; the council picks' },
+  /* HIS CALL, 30 Dec. A job handed straight to a firm was getting the Bid
+     step and its words — “experts bid inside the published bracket” — on a page
+     whose own record said no tender was required. Nobody bid, and nobody
+     could have: under the invoice ceiling no notice is published, so “the only
+     bidder” is not available as a reading either. ROUTE.named already puts it
+     in the platform's own words — “The council appoints a firm it already works
+     with. No bidding, and the reason is published with the name.”
+     Dropping the step was the other option and is worse: the appointment is
+     exactly the moment that needs watching, since the published reason is all
+     that stands between an appointment and a favour. So it keeps its place in
+     the chain and loses only the claim. Same key, so every counter, board
+     column and legend that groups by 'bid' still finds it. */
+  appoint: { k:'bid',     n:'Appoint',   with:'Expert',
+    hint:'the council appoints a firm it already works with — no bidding, and the reason is published with the name',
+    plain:'The council has picked a firm it already works with. No bidding — the reason is published with the name.' },
   fund:    { k:'fund',    n:'Fund',      with:'Sponsor',
     hint:'sponsors pay in and the money waits in escrow' },
   fix:     { k:'fix',     n:'Fix',       with:'Municipality',
@@ -6526,11 +6541,17 @@ function isExternal(p){ return !onSiding(p) && (byExpert(p) || bySponsor(p)); }
    which is on no chain at all. */
 function chainFor(p){
   var ks = ['report', 'certify'];
-  if(byExpert(p))  ks.push('bid');
+  /* 'named' is an appointment, 'bids' is a competition. Both are the same
+     step in the chain and the same key; only the word and the sentence
+     under it differ. */
+  if(byExpert(p))  ks.push(routeOf(p) === 'named' ? 'appoint' : 'bid');
   if(bySponsor(p)) ks.push('fund');
   ks.push('fix', 'done');
   var steps = ks.map(function(k){ return PUBSTEP[k]; });
-  var here = PUB_OF[pstageOf(p)] || 'certify';
+  var hk = PUB_OF[pstageOf(p)] || 'certify';
+  /* The chain holds 'appoint' where the route is named, so the “where are we”
+     lookup has to speak the same name or it never matches and falls to 0. */
+  var here = (hk === 'bid' && routeOf(p) === 'named') ? 'appoint' : hk;
   /* Certified means the council's three answers are in. Its record may still
      name a certify stage, because that is where the stage counter stopped,
      but it is not waiting there — it waits at the next step the job takes.
@@ -6543,7 +6564,7 @@ function chainFor(p){
   /* A request can sit at a stage its own chain does not carry — seeded
      data puts one at Bid with no route set. Fall back to the nearest step
      that does exist rather than reporting step zero. */
-  if(i < 0) i = ks.indexOf(here === 'bid' || here === 'fund' ? 'fix' : 'certify');
+  if(i < 0) i = ks.indexOf(here === 'bid' || here === 'appoint' || here === 'fund' ? 'fix' : 'certify');
   return { steps:steps, i:i, ext:isExternal(p), step:steps[i] };
 }
 function chainIsExt(p){ return isExternal(p); }
@@ -8659,7 +8680,12 @@ var PUBSTEP_BYS = { report:['resident'], certify:['municipality'],
 function chainFlowHTML(cfg){
   var at = cfg.at == null ? -1 : cfg.at, seats = {};
   var items = cfg.keys.map(function(k, i){
-    var st = PUBSTEP[k], hold = PUBSTEP_WHO[k] || 'municipality';
+    /* Appoint and Bid share the key 'bid' on purpose, so every counter, board
+       column and map legend that groups by step still sees one step. That
+       makes the key the wrong thing to read a NAME off: a caller holding the
+       actual steps passes them, and they win. */
+    var st = (cfg.steps && cfg.steps[i]) || PUBSTEP[k],
+        hold = PUBSTEP_WHO[k] || 'municipality';
     var col = SEATCOL[hold] || '#0369A1';
     seats[hold] = col;
     /* Dashed only where the step is genuinely conditional, which it is not
@@ -8682,7 +8708,7 @@ function chainFlowHTML(cfg){
     var inner = '<span class="n">' + (at >= 0 && i < at ? '\u2713'
         : (i + 1)) + '</span>' +
       '<span class="wtx"><b>' + esc(st.n) + '</b>' +
-      '<i>' + esc(cfg.meta ? cfg.meta(k) : PUBSTEP_WHON[k]) + '</i>' +
+      '<i>' + esc(cfg.meta ? cfg.meta(k, i) : PUBSTEP_WHON[k]) + '</i>' +
       (body ? '<em class="wbody">' + body + '</em>' : '') + '</span>';
     return tgt
       ? '<li style="--ac:' + col + '" class="' + cls + 'pick"><button type="button" ' +
@@ -16665,8 +16691,11 @@ function chainStripHTML(p){
     if(p.st === 'complete') sd.verified = p.tl.target;
   }
   return '<div class="pchain">' +
-    chainFlowHTML({ keys:pc.steps.map(function(s){ return s.k; }), at:i, horiz:true,
-      meta:function(k){ return sd[k] || (PUBSTEP[k].n === pc.step.n ? 'Here now'
+    chainFlowHTML({ keys:pc.steps.map(function(s){ return s.k; }), steps:pc.steps,
+      at:i, horiz:true,
+      /* By position, not by name: two steps share the key 'bid', so a name
+         test never matched on an appointed job and it never said Here now. */
+      meta:function(k, n){ return sd[k] || (n === i ? 'Here now'
         : PUBSTEP_WHON[k]); } }) +
     /* The scope form is the one thing that still opens in place, under the
        rail; every other action is a button on the card to the right. */
@@ -16696,7 +16725,7 @@ function photoBlockHTML(p){
   var line = noProjectNeeded(p)
     ? 'No project is needed on this one \u2014 no contractor and no price. ' +
       'See below for why.'
-    : (STEPPLAIN[pc.step.k] || pc.step.hint);
+    : (pc.step.plain || STEPPLAIN[pc.step.k] || pc.step.hint);
   return '<div class="pshot">' +
     '<div class="dphoto">' + (galleryHTML(p) || thumbHTML(p, 1200, true)) + '</div>' +
     '<div class="pshotb"><div class="psb-l"><span class="psk">Current step</span>' +
