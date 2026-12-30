@@ -2516,6 +2516,25 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .wsign{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:12px;
   background:var(--paper);padding:14px 16px;margin:0 0 16px}
 .wsign.ok{border-left-color:var(--good,#16a34a)}
+/* The milestone panel borrows .wsign's frame and .wsg's rows outright, so
+   the two read as one family on the same page. Only what differs is new. */
+.wms{border:1px solid var(--line);border-left:3px solid var(--navy);border-radius:12px;
+  background:var(--paper);padding:14px 16px;margin:0 0 16px}
+.wms.ok{border-left-color:var(--good,#16a34a)}
+.wms .wsg{margin:8px 0 12px}
+.wms .wsg:last-of-type{margin-bottom:10px}
+/* A milestone recorded without its proof: the one holding the job up, so
+   it carries the warning edge rather than sitting quiet like the rest. */
+.wms .wsg li.part{border-color:var(--warn);background:var(--card)}
+.wms .wsg li.part b::before{content:'\0021';color:var(--warn)}
+.wmsg{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  margin:12px 0 0;padding:0 2px}
+.wmsg b{font-size:12.5px;font-weight:700;color:var(--dim)}
+.wmsg span{font-family:var(--mono);font-size:11px;color:var(--faint);
+  font-variant-numeric:tabular-nums}
+.wmsp{display:block;margin-top:7px}
+.wmsp img{display:block;width:124px;height:70px;object-fit:cover;border-radius:7px;
+  border:1px solid var(--line)}
 .wsg{list-style:none;margin:11px 0 10px;padding:0;display:grid;gap:7px}
 .wsg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;
   border:1px solid var(--line);border-radius:10px;background:var(--card);padding:9px 12px}
@@ -7501,6 +7520,72 @@ function seedSignoff(){
       if(signDone(p)) p.sg.council = 0;
     }
   });
+}
+/* ================= THE MILESTONES OF A JOB BEING DONE =================
+   Shows from Fix onward, for the council's own crew and for an outside
+   firm alike \u2014 HIS RULE, and the chain's own wording for Fix already
+   promised it: "the work is done, with photographs and receipts at every
+   milestone".
+
+   Every label here is the platform's own. "Milestone", "What releases the
+   money", "No photograph yet" and the sentence about signing are lifted
+   from the template pages, not written fresh, so the same thing is called
+   the same name wherever it appears. */
+function msPhotoHTML(r){
+  if(!r || !r.photo) return '';
+  return '<span class="wmsp"><img src="' + esc(r.photo) + '" alt="" loading="lazy"></span>';
+}
+function msRowHTML(p, i, nm){
+  var r = msRec(p, i), gap = msProofGap(p, i, r), pays = msPaysCash(p, i);
+  var done = !!r && !gap;
+  /* Three states, not two. A milestone nobody has touched is quiet; one
+     recorded without its proof is the loud case, because it is the one
+     holding the job up. */
+  var cls = done ? 'on' : (r ? 'part' : '');
+  var right = pays ? money(pays)
+    : bySponsor(p) ? '\u2014' : 'no payment';
+  var said = done
+    ? (r.by ? esc(r.by) + ' \u00b7 ' + esc(r.d || '') : esc(r.d || ''))
+      + (r.note ? ' \u2014 ' + esc(r.note) : '')
+      + (msIsOk(p, i) ? '' : ' \u00b7 waiting for the council to accept it')
+    : r ? esc(gap)
+    : i === msAt(p) ? 'Next. ' + esc(msProofGap(p, i))
+    : 'Not reached yet.';
+  return '<li class="' + cls + '">' +
+    '<b>' + esc(nm) + '</b>' +
+    '<span class="wsg-n">' + right + '</span>' +
+    '<span class="wsg-w">' + said + msPhotoHTML(r) + '</span></li>';
+}
+function msPanelHTML(p){
+  var st = stageOf(p);
+  if(st !== 'fix' && st !== 'done') return '';
+  var ms = msOf(p);
+  if(!ms.length) return '';
+  var groups = msGroups(p), at = msAt(p), ext = bySponsor(p);
+  var body = groups.map(function(g){
+    /* A one-pass or study template has a single unnamed group, so it gets
+       no header \u2014 the list is the whole thing. 55 of the 84 are that
+       shape, so this is the common case, not the exception. */
+    var head = g.n ? '<div class="wmsg"><b>' + esc(g.n) + '</b>' +
+      (ext && g.pc != null ? '<span>' + g.pc + '%</span>' : '') + '</div>' : '';
+    return head + '<ul class="wsg">' + g.idx.map(function(i){
+      return msRowHTML(p, i, ms[i]); }).join('') + '</ul>';
+  }).join('');
+  var all = at >= ms.length;
+  return '<div class="wms' + (all ? ' ok' : '') + '">' +
+    '<div class="kick">Doing the work</div>' +
+    '<h3 class="wr-n">' + (all ? 'Every milestone passed'
+      : 'Milestone ' + num(at + 1) + ' of ' + num(ms.length)) + '</h3>' +
+    '<p class="wr-l">' + (ext
+      ? 'Each milestone needs a photograph before the next one starts, and ' +
+        'that is what releases its share of the money.'
+      : 'The council\u2019s own crew is doing this one, so no money moves on ' +
+        'a milestone. Each one still needs a photograph and a note before ' +
+        'the next starts.') + '</p>' +
+    body +
+    (ext ? '<p class="wonote">Nothing is released on a milestone until ' +
+      'somebody has signed for it.</p>' : '') +
+  '</div>';
 }
 function signPanelHTML(p){
   /* Was keyed to 'verify'. A submitted job now sits on Completed waiting
@@ -19108,7 +19193,7 @@ VIEWS.work = function(parts){
             routeCardHTML(p) + fundPanelHTML(p) +
             cstatPanelHTML(p) + mergePanelHTML(p) +
             logPanelHTML(p) + signPanelHTML(p) +
-            vcheckHTML(p) + phasesHTML(p) +
+            vcheckHTML(p) + msPanelHTML(p) + phasesHTML(p) +
             moneyDrawerHTML(p) + docsHTML(p) +
             provenanceHTML(p) + gal +
             recActivityHTML(p) +
