@@ -23643,6 +23643,34 @@ function xCurrent(){
     return p.st === 'progress' || p.st === 'fixed'; });
 }
 function xCompleted(){ return pool().filter(function(p){ return p.st === 'complete'; }); }
+/* ---- the milestone queues, HIS THREE ----
+   Ready to send, waiting, rejected. Each is a question about the one
+   milestone in hand, so a job appears in exactly one of them, or in none
+   \u2014 which is the honest state for a job whose current milestone has not
+   been marked yet. "Nothing recorded" is not a queue: it is the whole of
+   Current projects minus these three. */
+function xMsHere(p){ return msAt(p); }
+/* Scoped to this firm's own jobs. pool() narrows by council, never by
+   contractor, so xCurrent() hands back every live job in the country \u2014
+   fine for a list you are only looking at, wrong for a queue of things
+   you are supposed to press. A firm cannot send another firm's milestone
+   and should not be told it is waiting. */
+function xMsMine(){
+  return xCurrent().filter(function(p){ return canDoWork(p); });
+}
+function xReadyToSend(){
+  return xMsMine().filter(function(p){
+    var i = xMsHere(p);
+    return msState(p, i) === 'working' && !msProofGap(p, i); });
+}
+function xWithCouncil(){
+  return xMsMine().filter(function(p){
+    return msState(p, xMsHere(p)) === 'submitted'; });
+}
+function xSentBack(){
+  return xMsMine().filter(function(p){
+    return msState(p, xMsHere(p)) === 'rejected'; });
+}
 /* Started and not finished. No such state exists in the record yet;
    bs4-bids.js is what gives this list contents. */
 function xStopped(){ return []; }
@@ -23672,6 +23700,11 @@ var XTREE = [
   ] },
   { k:'fix', n:'Fix', kids:[
     { k:'cur',    n:'Current projects',   of:xCurrent },
+    /* The three milestone queues sit under Current, because every job in
+       them is one: they say which of the three things it is waiting on. */
+    { k:'msready', n:'Ready to send',     of:xReadyToSend },
+    { k:'mssent',  n:'With the council',  of:xWithCouncil },
+    { k:'msback',  n:'Rejected',          of:xSentBack },
     { k:'done',   n:'Completed projects', of:xCompleted },
     { k:'stop',   n:'Stopped projects',   of:xStopped }
   ] }
