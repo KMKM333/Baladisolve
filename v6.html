@@ -17408,7 +17408,8 @@ function moneyPane(p){
   if((p.ledger || []).length){
     b3 += '<div class="mny-rule"></div><div class="mny-sub">What has moved so far</div>' +
       '<ul class="tl">' + p.ledger.map(function(l){
-        return '<li><span class="d">' + esc(l.d) + '</span><span><b>' + esc(l.t) +
+        return '<li><span class="d">' + esc(l.d) + '</span><span><b>' +
+        esc(ledgerTitle(p, l.t)) +
         '</b><span class="m">' + esc(l.meta) + '</span></span></li>'; }).join('') + '</ul>';
   }
   b3 += '</div>';
@@ -17774,6 +17775,65 @@ function msAwaiting(p){
    Scoped to job photographs on purpose \u2014 the logos are real organisations'
    real marks and are not touched by this. Nothing is drawn on screen for it
    yet; he places the badge once the images are in. This only records it. */
+/* ---- the money log stops keeping its own milestone names ----
+   HIS CALL, 30 Dec. Fifteen jobs carried milestone rows in the ledger with
+   names of their own: Wadi Faara's log said "excavation & footing" while
+   its template called that same work "Clear, excavate and cart away".
+   Same step, two names, and nothing tying them together.
+
+   So each of those rows now says WHICH template milestone it is, by index,
+   and the name is read from the template at render time. The row keeps its
+   date, its state and its note; only the name comes from one place now. A
+   row added later carries the index from the press that made it, so this
+   table never grows \u2014 it exists to carry the fifteen that predate the rule.
+
+   Two rows are deliberately absent. Halba's "pipe procurement" is buying,
+   not a milestone on tpl-water-1. And Mobile health clinic's "first quarter
+   of service" matches nothing on tpl-ngoinit-6, because that job is on a
+   SOLAR template \u2014 an assignment error, flagged rather than papered over
+   here. Both keep their own wording and stop calling themselves milestones. */
+var LEDGER_MS = {
+  1:  { 'Milestone 1 \u2014 poles installed': 3,
+        'Milestone 2 \u2014 wired & tested': 4 },
+  2:  { 'Milestone 1 \u2014 excavation & footing': 2,
+        'Milestone 2 \u2014 wall pour': 3 },
+  3:  { 'Milestone \u2014 cleanup + bins placed': 1 },
+  6:  { 'Milestone 1 \u2014 materials & scaffolding': 3,
+        'Milestone 2 \u2014 roofwork (first submission)': 4,
+        'Milestone 2 \u2014 remediation': 4,
+        'Milestone 2 \u2014 roofwork': 4 },
+  10: { 'Milestone 2 \u2014 installation': 4 },
+  11: { 'Milestone 1 \u2014 bins & routes live': 2 },
+  12: { 'Milestone 1 \u2014 structural repair': 3 },
+  13: { 'Milestone 1 \u2014 first two cleanup events': 3,
+        'Milestone 2 \u2014 full season': 4 },
+  14: { 'Milestone 1 \u2014 erosion stabilization': 2 },
+  16: { 'Milestone 1 \u2014 planting complete': 3 },
+  18: { 'Milestone 1 \u2014 units installed': 3 },
+  19: { 'Milestone 1 \u2014 well 1 rehabilitated': 4 },
+  21: { 'Milestone 1 \u2014 facility operational': 2 },
+  22: { 'Milestone 1 \u2014 cleanup day': 2 }
+};
+/* The milestone a ledger row is about, or null when it is not about one. */
+function ledgerMsIndex(p, title){
+  var m = p && LEDGER_MS[p.id];
+  var i = m ? m[title] : undefined;
+  return i === undefined ? null : i;
+}
+/* What a ledger row should be called. One name, read from the template. */
+function ledgerTitle(p, title){
+  var i = ledgerMsIndex(p, title);
+  if(i === null){
+    /* Not a milestone after all. Drop the claim rather than leave a row
+       calling itself "Milestone 1" of a list it is not on. */
+    return String(title || '').replace(
+      /^Milestone\s*\d*\s*\u2014\s*/, '').replace(/^./, function(c){
+        return c.toUpperCase(); });
+  }
+  var ms = msOf(p), nm = ms[i];
+  if(!nm) return title;
+  return 'Milestone ' + (i + 1) + ' \u2014 ' + nm;
+}
 function isAiPhoto(src){
   return !!src && String(src).indexOf('images/baladi/') !== 0;
 }
@@ -19024,7 +19084,9 @@ function recActivityHTML(p){
     (p.conf ? num(p.conf) + ' residents confirmed it' : 'filed on Baladi Map')]);
   (p.ledger || []).forEach(function(l){
     if(/^Reported/.test(l.t || '')) return;
-    ev.push([l.state || 'step', l.t, l.d, l.meta && l.meta !== '\u2014' ? l.meta : '']); });
+    /* The name comes from the template, never from the row's own text. */
+    ev.push([l.state || 'step', ledgerTitle(p, l.t), l.d,
+      l.meta && l.meta !== '\u2014' ? l.meta : '']); });
   (p.donations || []).forEach(function(dn){
     ev.push(['money', 'Pledged ' + money(dn.a), dn.d, dn.n]); });
   (p.comments || []).forEach(function(c){
