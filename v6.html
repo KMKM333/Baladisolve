@@ -2535,6 +2535,29 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .wmsp{display:block;margin-top:7px}
 .wmsp img{display:block;width:124px;height:70px;object-fit:cover;border-radius:7px;
   border:1px solid var(--line)}
+/* Three looks, the same three the chain uses. Passed is quiet and ticked,
+   the one in hand is lit, and the ones ahead are plain names with their
+   price \u2014 no state, because nothing has happened to them. */
+.wms .wsg li.ms-past b::before{content:'\2713';color:var(--good,#16a34a)}
+.wms .wsg li.ms-past b{color:var(--dim)}
+.wms .wsg li.ms-future b::before{content:'';width:17px}
+.wms .wsg li.ms-future{opacity:.62}
+.wms .wsg li.ms-future b{font-weight:600;color:var(--faint)}
+.wms .wsg li.ms-here{border-color:var(--navy);box-shadow:0 0 0 3px var(--navy-soft)}
+.wms .wsg li.ms-here b::before{content:'\2192';color:var(--navy)}
+.wms .wsg li.ms-here b{color:var(--navy-hi)}
+/* Two of the four change that frame: with the council, and sent back. */
+.wms .wsg li.ms-submitted{border-color:var(--warn);box-shadow:0 0 0 3px var(--warn-soft,rgba(217,119,6,.12))}
+.wms .wsg li.ms-submitted b::before{content:'\2192';color:var(--warn)}
+.wms .wsg li.ms-rejected{border-color:var(--bad,#dc2626);
+  box-shadow:0 0 0 3px rgba(220,38,38,.1)}
+.wms .wsg li.ms-rejected b::before{content:'\2717';color:var(--bad,#dc2626)}
+.wmst{display:inline-block;font-style:normal;font-family:var(--mono);font-size:10px;
+  font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;
+  border-radius:999px;margin-right:7px;background:var(--navy-soft);color:var(--navy-hi)}
+.wmst-submitted{background:rgba(217,119,6,.13);color:#b45309}
+.wmst-rejected{background:rgba(220,38,38,.11);color:#b91c1c}
+.wmst-verified{background:rgba(22,163,74,.12);color:#15803d}
 .wsg{list-style:none;margin:11px 0 10px;padding:0;display:grid;gap:7px}
 .wsg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;
   border:1px solid var(--line);border-radius:10px;background:var(--card);padding:9px 12px}
@@ -7536,25 +7559,39 @@ function msPhotoHTML(r){
   return '<span class="wmsp"><img src="' + esc(r.photo) + '" alt="" loading="lazy"></span>';
 }
 function msRowHTML(p, i, nm){
-  var r = msRec(p, i), gap = msProofGap(p, i, r), pays = msPaysCash(p, i);
-  var done = !!r && !gap;
-  /* Three states, not two. A milestone nobody has touched is quiet; one
-     recorded without its proof is the loud case, because it is the one
-     holding the job up. */
-  var cls = done ? 'on' : (r ? 'part' : '');
-  var right = pays ? money(pays)
-    : bySponsor(p) ? '\u2014' : 'no payment';
-  var said = done
-    ? (r.by ? esc(r.by) + ' \u00b7 ' + esc(r.d || '') : esc(r.d || ''))
-      + (r.note ? ' \u2014 ' + esc(r.note) : '')
-      + (msIsOk(p, i) ? '' : ' \u00b7 waiting for the council to accept it')
-    : r ? esc(gap)
-    : i === msAt(p) ? 'Next. ' + esc(msProofGap(p, i))
-    : 'Not reached yet.';
-  return '<li class="' + cls + '">' +
+  var where = msWhere(p, i), r = msRec(p, i), st = msState(p, i);
+  var pays = msPaysCash(p, i);
+  /* Past and future say nothing about state. Only the one in hand does. */
+  var tag = where === 'here' && st
+    ? '<i class="wmst wmst-' + st + '">' + esc(MSTATE[st].n) + '</i>' : '';
+  var right = pays ? money(pays) : bySponsor(p) ? '\u2014' : 'no payment';
+  var said;
+  if(where === 'past'){
+    said = r
+      ? (r.by ? esc(r.by) + ' \u00b7 ' : '') + esc(r.d || '') +
+        (r.note ? ' \u2014 ' + esc(r.note) : '')
+      /* A milestone the job walked past before any of this existed. Said
+         plainly rather than dressed up as evidence nobody ever filed. */
+      : 'Passed, with no proof on record.';
+  } else if(where === 'future'){
+    said = '';
+  } else if(!r){
+    said = 'Next. ' + esc(msProofGap(p, i));
+  } else if(st === 'rejected'){
+    said = esc(r.why || 'The council sent this back.') +
+      ' Redo it and send it again.';
+  } else if(st === 'submitted'){
+    said = 'With the council since ' + esc(r.d || 'today') + '.' +
+      (pays ? ' ' + money(pays) + ' moves when they accept it.' : '');
+  } else {
+    var gap = msProofGap(p, i, r);
+    said = gap ? esc(gap) : 'Ready to send to the council.';
+  }
+  return '<li class="ms-' + where + (where === 'here' && st ? ' ms-' + st : '') + '">' +
     '<b>' + esc(nm) + '</b>' +
     '<span class="wsg-n">' + right + '</span>' +
-    '<span class="wsg-w">' + said + msPhotoHTML(r) + '</span></li>';
+    (said || tag ? '<span class="wsg-w">' + tag + said +
+      msPhotoHTML(r) + '</span>' : '') + '</li>';
 }
 function msPanelHTML(p){
   var st = stageOf(p);
@@ -7571,11 +7608,12 @@ function msPanelHTML(p){
     return head + '<ul class="wsg">' + g.idx.map(function(i){
       return msRowHTML(p, i, ms[i]); }).join('') + '</ul>';
   }).join('');
-  var all = at >= ms.length;
-  return '<div class="wms' + (all ? ' ok' : '') + '">' +
+  var all = at >= ms.length, st = all ? null : msState(p, at);
+  return '<div class="wms' + (all ? ' ok' : '') + (st ? ' is-' + st : '') + '">' +
     '<div class="kick">Doing the work</div>' +
     '<h3 class="wr-n">' + (all ? 'Every milestone passed'
-      : 'Milestone ' + num(at + 1) + ' of ' + num(ms.length)) + '</h3>' +
+      : 'Milestone ' + num(at + 1) + ' of ' + num(ms.length) +
+        (st ? ' \u00b7 ' + MSTATE[st].n : '')) + '</h3>' +
     '<p class="wr-l">' + (ext
       ? 'Each milestone needs a photograph before the next one starts, and ' +
         'that is what releases its share of the money.'
@@ -17730,45 +17768,90 @@ function msGroups(p){
    `ok` is the council accepting it. Finishing a step and being paid for it
    are two acts: the crew or the firm marks it done with the proof, the
    council accepts, and only then does the money move. */
+/* ---- the four states, and the three positions ----
+   HIS CALL, 30 Dec. Four states, and they are a ball being passed:
+
+     working    the crew or the firm has it. Not finished, or finished
+                and not sent. (He renamed this off "pending": a job in
+                Fix is being worked on, which is what the word should say.)
+     submitted  the council has it. Photograph in, waiting to be looked at.
+     verified   accepted. The ONLY state where money moves.
+     rejected   the council said no. Back with whoever did the work.
+
+   Remediation was a fifth and he dropped it: a rejected milestone being
+   redone is still rejected until it is sent again, and the record already
+   carries every attempt as its own entry. Baalbek's three rows survive
+   that way \u2014 rejected, redone, resubmitted \u2014 without a state for the
+   middle one.
+
+   AND THE POSITIONS. His point, and the chain already answered it: a
+   milestone nobody has reached needs no state at all. chainFlowHTML says
+   it in its own comment \u2014 "Done, here, and not yet: three looks, not one"
+   \u2014 so milestones do the same. Only the one in hand carries a state;
+   behind it they are passed, ahead of them there is nothing to say. And
+   because nothing may start before the one before it is proved, exactly
+   one milestone is ever in hand. A job shows one state, not six. */
+var MSTATE = {
+  working:   { n:'Working on project', who:'the crew' },
+  submitted: { n:'Submitted',          who:'the council' },
+  verified:  { n:'Verified',           who:null },
+  rejected:  { n:'Rejected',           who:'the crew' }
+};
+var MSTATE_ORDER = ['working', 'submitted', 'verified', 'rejected'];
+
 function msDoneOf(p){ return (p && p.msDone) || []; }
 function msRec(p, i){
   return msDoneOf(p).filter(function(x){ return x.i === i; })[0] || null;
 }
-function msIsDone(p, i){ return !!msRec(p, i); }
-function msIsOk(p, i){ var r = msRec(p, i); return !!(r && r.ok); }
-/* How far it has got: the first step with no record on it. */
+/* The state of one milestone, or null when it has not been reached. */
+function msState(p, i){
+  var r = msRec(p, i);
+  if(!r) return null;
+  return MSTATE[r.st] ? r.st : 'working';
+}
+function msStateName(p, i){
+  var k = msState(p, i);
+  return k ? MSTATE[k].n : '';
+}
+function msIsVerified(p, i){ return msState(p, i) === 'verified'; }
+/* How far it has got: the first milestone not yet accepted. Everything
+   before it is passed; this one is in hand; everything after is untouched. */
 function msAt(p){
   var ms = msOf(p);
-  for(var i = 0; i < ms.length; i++) if(!msIsDone(p, i)) return i;
+  for(var i = 0; i < ms.length; i++) if(!msIsVerified(p, i)) return i;
   return ms.length;
 }
-/* HIS RULE: a photograph on every step, and on a step that pays nothing a
-   note as well. Returns '' when the proof is good, or what is missing. */
+/* past | here | future \u2014 the chain's own three, by the same rule. */
+function msWhere(p, i){
+  var at = msAt(p);
+  return i < at ? 'past' : i === at ? 'here' : 'future';
+}
+/* HIS RULE: a photograph on every milestone, and on one that pays nothing
+   a note as well. Returns '' when the proof is good, or what is missing. */
 function msProofGap(p, i, rec){
   var r = rec || msRec(p, i);
   if(!r) return 'Nothing recorded yet.';
-  if(!r.photo) return 'A photograph is needed before this step counts.';
+  if(!r.photo) return 'A photograph is needed before this milestone counts.';
   if(!msPays(p, i) && !String(r.note || '').trim())
-    return 'This step releases no money, so it needs a note saying what ' +
-      'was done as well as the photograph.';
+    return 'This milestone releases no money, so it needs a note saying ' +
+      'what was done as well as the photograph.';
   return '';
 }
-/* Can the next step start? Only if this one is proved. */
-function msCanStart(p, i){
-  if(i === 0) return true;
-  return !msProofGap(p, i - 1);
+/* Can it be sent to the council? Only with the proof behind it. */
+function msCanSubmit(p, i){
+  var k = msState(p, i);
+  return (k === 'working' || k === 'rejected') && !msProofGap(p, i);
 }
-/* Money earned so far: the tranches on steps the council has accepted. */
+/* Money accepted so far: the tranches on milestones that passed. */
 function msReleased(p){
   if(!bySponsor(p)) return 0;
-  return relOf(p).filter(function(r){ return msIsOk(p, r[1]); })
+  return relOf(p).filter(function(r){ return msIsVerified(p, r[1]); })
     .reduce(function(a, r){ return a + Math.round(fundPrice(p) * r[0] / 100); }, 0);
 }
-/* Money a step has earned but nobody has accepted yet. */
+/* Money sitting with the council, sent in and not yet looked at. */
 function msAwaiting(p){
   if(!bySponsor(p)) return 0;
-  return relOf(p).filter(function(r){
-      return msIsDone(p, r[1]) && !msIsOk(p, r[1]); })
+  return relOf(p).filter(function(r){ return msState(p, r[1]) === 'submitted'; })
     .reduce(function(a, r){ return a + Math.round(fundPrice(p) * r[0] / 100); }, 0);
 }
 /* HIS RULE, 30 Dec: anything not imported from Baladi Map is AI-generated.
