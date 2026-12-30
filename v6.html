@@ -5463,7 +5463,19 @@ button.cn:hover{border-color:var(--accent)}
    at 97 of 104 rows. */
 .seat6 .pill.p-cert{background:#e3f6e9;color:#15803D}
 .seat6 .pill.p-uncert{background:#f2f4f7;color:#6b7686}
-.seat6 .xrgo .ct{flex:0 0 auto;margin-left:6px}
+/* The chip and the tag ran into each other and read as one word. The
+   cause was a fixed 76px column holding chips up to 164px wide: Request
+   Project draws 99px and Taken (another contractor) 164px, so both spilled
+   past the 16px gap into the tag beside them. Measured at his own window
+   width, 1900px, not in the narrow pane.
+
+   Both columns now size to their own content and the row's gap does the
+   separating, so no label can ever collide with the next one however long
+   it gets. They stop aligning down the list in exchange; the right-hand
+   price, buttons and the row's own edges still line up, which is what the
+   eye follows. */
+.seat6 .r.xrow .st{flex:0 0 auto;width:auto}
+.seat6 .r.xrow .ct{flex:0 0 auto;width:auto}
 .seat6 .empty{padding:16px 12px;font-size:12.5px;color:var(--faint);background:#fbfcfd;
   text-align:center}
 .seat6 .sect{display:flex;align-items:baseline;gap:9px;padding:7px 10px;background:#f7f9fb;
