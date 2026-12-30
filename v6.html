@@ -7280,11 +7280,16 @@ var PSTAGES = STAGES;
    false. The route is changeable \u2014 if no usable bid comes in the council
    can fall back to its own crew \u2014 and the record keeps both. */
 var ROUTE = {
+  /* HIS RULE, 30 Dec: a job the council does itself is normally one the
+     council pays for too. It CAN ask sponsors to fund work its own crew is
+     doing \u2014 that stays possible \u2014 but it is the uncommon case, not
+     the ordinary shape of an internal job. */
   crew:  { n:'Own crew', who:'the council\u2019s own works team',
-    line:'The council does the work itself. It may still ask sponsors to fund it, for the ' +
-      'whole job or for one step of it.',
-    watch:'The council is being paid from donor money for its own labour, so every ' +
-      'milestone on this route carries the same evidence and the same sign-off as any other.' },
+    line:'The council does the work itself, and normally pays for it out of its own ' +
+      'budget. It can ask sponsors to fund a job its crew is doing, but rarely needs to.',
+    watch:'The council is being paid from donor money for its own labour \u2014 the ' +
+      'uncommon case on this route. Every milestone carries the same evidence and the ' +
+      'same sign-off as any other.' },
   named: { n:'Named contractor', who:'a contractor the council appointed',
     line:'The council appoints a firm it already works with. No bidding, and the reason is ' +
       'published with the name.',
@@ -18477,6 +18482,12 @@ function extPanelHTML(p, rk){
        is withdrawn rather than greyed, and the row says why. */
     (raised > 0 ? ' Pledges are in, so this is a sponsored job \u2014 the ' +
       'council\u2019s own budget is no longer one of the answers.' : '') +
+    /* HIS RULE, 30 Dec. An internal job funded from outside is allowed and
+       is meant to be rare, so the page says which it is rather than letting
+       it pass as the ordinary shape of council work. */
+    (routeOf(p) === 'crew' && raised > 0 ? ' The council\u2019s own crew is doing ' +
+      'this one, so it would normally come out of the council\u2019s budget. It asked ' +
+      'for help instead, which is allowed and uncommon.' : '') +
     (rk === 'municipality' ? '<span class="paysw">' + PAYERK.filter(function(k){
         return !(raised > 0 && k === 'council'); }).map(function(k){
         return '<button type="button" data-act="payer" data-payp="' + p.id +
