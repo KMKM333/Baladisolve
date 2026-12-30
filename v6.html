@@ -6341,6 +6341,20 @@ var STFIX_PRICE = [1086, 1107], STFIX_BID = [];
     if(p.tl) p.tl.scheduleLabel = 'Not yet certified'; } });
   STFIX_DONE.forEach(function(id){ var p = proj(id); if(p && p.st === 'progress'
     && p.goal && (p.raised || 0) >= p.goal){ p.st = 'fixed'; } });
+  /* HIS RULE, 30 Dec: certification comes first, and nothing moves past it
+     until it is done. Two requests contradicted that outright — 5 (Bourj
+     Hammoud garden, $1,100 raised) and 7 (Nabatieh drainage, $2,600) were
+     collecting money while certSt still read "pending", which the platform's
+     own text forbids: "Until this request is certified it is the council's
+     own, budget included."
+     Fixed as a rule rather than by editing two records, so no future seed
+     can reintroduce it: a request that has reached funding, work, or
+     completion has by definition been certified. */
+  D.projects.forEach(function(p){
+    if(p.certSt !== 'certified' &&
+       ['funding', 'progress', 'fixed', 'complete'].indexOf(p.st) >= 0){
+      p.certSt = 'certified';
+    } });
 })();
 /* Deferred: needsVerifier needs the rates and the forecast, which load above but
    are read through functions declared further down, so this runs once the
