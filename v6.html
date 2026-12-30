@@ -2499,6 +2499,7 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
    .wroute and .wr-opt, which it always should have. What survives is the
    firm shortlist, which has no equivalent on the route card. */
 .cw-no{margin:11px 0 0;font-size:13px;color:var(--warn);max-width:70ch}
+.cw-l{margin:11px 0 0;font-size:12.5px;color:var(--faint);max-width:70ch}
 .wr-opt.on{border-color:var(--accent);background:var(--paper)}
 .wr-pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cw-firms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:11px;
@@ -18119,14 +18120,26 @@ function tradesFor(p){
   typeTradesOf(p).forEach(function(k){ if(out.indexOf(k) < 0) out.push(k); });
   return out;
 }
+/* HIS CALL, 30 Dec: "private firms do travel — they can do projects
+   anywhere". So WHERE a firm sits no longer decides whether a council may
+   pick it. The old test filtered on it and threw away any firm based
+   elsewhere, which is how Greentrack.lb could win in Keserwan and Cedar
+   Environmental in the South while neither council could have chosen them.
+   It also cost the register its 14 contractors with no governorate at all,
+   which under the same call now count as working anywhere. The trade still
+   decides; the map only decides the ORDER. */
+function isLocal(l, p){
+  return !l.g || l.g === p.g || l.g === 'beirut' || servesGov(l, p.g);
+}
 function firmsFor(p){
-  var gs = tradesFor(p), gov = p.g;
+  var gs = tradesFor(p);
   if(!gs.length) return [];
   return (D.leads || []).filter(function(l){
     if(!l.tags || !gs.some(function(g){ return l.tags.indexOf(g) >= 0; })) return false;
-    if(l.tags.every(function(t){ return NOT_A_CONTRACTOR.indexOf(t) >= 0; })) return false;
-    /* beirut holds the national firms, which work everywhere. */
-    return l.g === gov || l.g === 'beirut' || servesGov(l, gov);
+    return !l.tags.every(function(t){ return NOT_A_CONTRACTOR.indexOf(t) >= 0; });
+  }).sort(function(a, b){
+    /* On the ground here first, then everybody else — both pickable. */
+    return (isLocal(b, p) ? 1 : 0) - (isLocal(a, p) ? 1 : 0);
   });
 }
 var CPICK = {};
@@ -18134,13 +18147,17 @@ var CPICK = {};
 function firmListHTML(p){
   var fs = firmsFor(p);
   if(!fs.length) return '<p class="cw-no">No firm on the register is tagged for ' +
-    'this kind of work in ' + esc(govOf(p)) + ' or nationally. Opening it to ' +
-    'bidding is the only route left.</p>';
-  return '<div class="cw-firms">' + fs.map(function(l){
+    'this kind of work. Opening it to bidding is the only route left.</p>';
+  var near = fs.filter(function(l){ return isLocal(l, p); }).length;
+  return (near < fs.length ? '<p class="cw-l">' + num(near) + ' already working in ' +
+      esc(govOf(p)) + ', then ' + num(fs.length - near) +
+      ' from elsewhere — a firm can take work in any governorate.</p>' : '') +
+    '<div class="cw-firms">' + fs.map(function(l){
     return '<button type="button" class="cw-f" data-cfirm="' + p.id + '|' +
       esc(l.n) + '"><b>' + esc(l.n) + '</b>' +
       (l.s ? '<span>' + esc(l.s) + '</span>' : '') +
-      '<i>' + esc(l.g === p.g ? govOf(p) : 'Works nationally') + '</i></button>';
+      '<i>' + esc(isLocal(l, p) ? govOf(p) : 'Travels to ' + govOf(p)) +
+      '</i></button>';
   }).join('') + '</div>';
 }
 /* contractWayHTML lived here. HIS CALL, 30 Dec: it duplicated "Who does
