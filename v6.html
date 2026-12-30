@@ -6515,8 +6515,8 @@ var PUBSTEP = {
     hint:'filed with a photo and a pin' },
   certify: { k:'certify', n:'Certify',   with:'Municipality',
     hint:'is it real, how big is it, and what is it worth' },
-  bid:     { k:'bid',     n:'Bid',       with:'Expert',
-    hint:'experts bid inside the published bracket; the council picks' },
+  bid:     { k:'bid',     n:'Contract',  with:'Expert',
+    hint:'the work goes to an outside firm — by bidding inside the published bracket, or straight to a firm the council already works with' },
   fund:    { k:'fund',    n:'Fund',      with:'Sponsor',
     hint:'sponsors pay in and the money waits in escrow' },
   fix:     { k:'fix',     n:'Fix',       with:'Municipality',
@@ -6560,7 +6560,7 @@ function extIconsHTML(p){
   if(noProjectNeeded(p)) return '';
   var out = '';
   if(byExpert(p)) out += '<span class="exti xp" data-tip="Outside contractor \u2014 somebody outside the ' +
-    'council does the work, so the chain adds a Bid step" aria-label="Outside contractor">' +
+    'council does the work, so the chain adds a Contract step" aria-label="Outside contractor">' +
     '<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">' +
       '<path d="M2.2 11.4h11.6M3.9 11.4V8.1a4.1 4.1 0 0 1 8.2 0v3.3M6.6 4.4V2.6h2.8v1.8" ' +
         'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" ' +
@@ -7172,7 +7172,7 @@ var STAGES = [
   { k:'price',   n:'Price',     simple:true,  bys:['municipality'],
     holder:'municipality', with:'Municipality',
     hint:'sized \u2014 what does it cost? rate card against the size, verifier signs the staged ones' },
-  { k:'bid',     n:'Bid',       simple:false, bys:['expert'],
+  { k:'bid',     n:'Contract',  simple:false, bys:['expert'],
     holder:'expert',       with:'Expert' },
   { k:'fund',    n:'Fund',      simple:true,  bys:['sponsor'],
     holder:'sponsor',      with:'Sponsor' },
@@ -8239,7 +8239,7 @@ window.addEventListener('hashchange', route);
    under way yellow, work done green, verified blue. */
 function statusTag(p){
   var k = mstepOf(p);
-  var n = { certify:'Certify', bid:'Bid', fund:'Fund', fix:'Fix', done:'Completed',
+  var n = { certify:'Certify', bid:'Contract', fund:'Fund', fix:'Fix', done:'Completed',
             off:'No project needed' }[k] || k;
   var tip = { certify:'The council is deciding whether this is real, what the job is, ' +
       'and what it costs', bid:'Out to outside contractors, who put in their price',
@@ -8328,7 +8328,7 @@ function pboardBarHTML(list){
         '" data-pbview="' + v[0] + '">' + esc(v[1]) + '</button>'; }).join('') +
     '</div><span class="bnote">' + (PBVIEW === 'internal'
       ? num(n) + ' the council does itself, with its own crew and its own money. ' +
-        'Bid and Fund are empty because an internal job takes neither.'
+        'Contract and Fund are empty because an internal job takes neither.'
       : PBVIEW === 'external'
         ? num(n) + ' with somebody outside involved — an outside contractor doing ' +
           'the work, a sponsor paying, or both.'
@@ -8517,9 +8517,10 @@ var PUBSTEP_TEXT = {
     'it \u2014 40 metres of road, twelve streetlights, two tonnes a week. <b>Price</b>: the ' +
     'template\u2019s rate card against that size, inside the bracket it allows. The request ' +
     'is certified when the third is answered, and not before.',
-  bid:'Only where the council opened the job to bids. Experts bid inside the published ' +
-    'bracket and the council picks, with a verifier on major works. Its own crew and a ' +
-    'contractor it named skip this.',
+  bid:'Only where an outside firm does the work. Either experts bid inside the ' +
+    'published bracket and the council picks, with a verifier on major works, or the ' +
+    'council goes straight to a firm it already works with and publishes the reason. ' +
+    'Its own crew skips this.',
   fund:'Only where a sponsor is paying. Pledges go into escrow with a partner custodian. ' +
     'BaladiSolve cannot move them.',
   fix:'The work is done \u2014 by the council\u2019s own crew, a contractor it named, or ' +
@@ -8539,7 +8540,7 @@ function flowGraphHTML(){
     meta:function(k){ return PUBSTEP_WHON[k] + ' \u00b7 ' + num(chainCount(k)) + ' now'; },
     body:function(k){ return PUBSTEP_TEXT[k]; },
     note:ext
-      ? 'Dashed = only on some requests. An outside contractor adds Bid, a ' +
+      ? 'Dashed = only on some requests. An outside contractor adds Contract, a ' +
         'sponsor adds Fund; either, both or neither.'
       : 'Four steps, and the council holds three of them.' });
 }
@@ -9365,7 +9366,7 @@ VIEWS.how = function(){
           'steps, and it holds three of them.</div>' +
         '<div><b>External \u2014 ' + num(pool().filter(isExternal).length) + ' of ' +
           num(pool().length) + '.</b> Somebody outside is involved. An outside contractor ' +
-          'doing the work adds a Bid step; a sponsor paying adds a Fund step. Either, or ' +
+          'doing the work adds a Contract step; a sponsor paying adds a Fund step. Either, or ' +
           'both.</div>' +
         '<div><b>The verifier is not a step.</b> On major works one signs the council\u2019s ' +
           'figure before it stands and goes to the site before the last of the money moves. ' +
@@ -9722,9 +9723,10 @@ var STAGE_TEXT = {
   price:'What does it cost? The rate card against the size, inside the bracket the template ' +
     'allows. On work over the invoice limit a verifier signs the figure before it stands. The ' +
     'request is certified at this point, and not before.',
-  bid:'Experts bid inside the bracket, and the council — with a verifier on staged work — ' +
-    'approves the winner. This step exists only where the council opened the job to bids. ' +
-    'Its own crew and a contractor it named skip it.',
+  bid:'The work goes to an outside firm. Either experts bid inside the bracket and the ' +
+    'council — with a verifier on staged work — approves the winner, or the council goes ' +
+    'straight to a firm it already works with and publishes the reason. This step exists ' +
+    'only where somebody outside does the work; its own crew skips it.',
   fund:'Sponsors pay in. The money waits in escrow.',
   fix:'The council sends its own crew, appoints a contractor, or opens it to bids \u2014 ' +
     'whichever suits, declared on the record. Photos and receipts at every step.',
@@ -12510,7 +12512,7 @@ document.addEventListener('mouseover', function(ev){
    drift apart again. */
 var CHAIN_LEG = [
   { k:'certify', n:'Certify',           c:'#D97706' },
-  { k:'bid',     n:'Bid',               c:'#7c3aed' },
+  { k:'bid',     n:'Contract',          c:'#7c3aed' },
   { k:'fund',    n:'Fund',              c:'#0891b2' },
   { k:'fix',     n:'Fix',               c:'#0369A1' },
   { k:'done',    n:'Completed',         c:'#16A34A' },
@@ -12631,7 +12633,7 @@ var WSGROUPS = {
   expert:[
     /* Bidding is where an expert decides, so those three keep their lines.
        Work in hand and work delivered are records: one line. */
-    { h:'Bid', s:'bid', t:['new', 'watch', 'wanted'] },
+    { h:'Contract', s:'bid', t:['new', 'watch', 'wanted'] },
     { h:'Your projects', s:'fix', one:1, t:['mine', 'done'] }
   ],
   sponsor:[
@@ -14202,7 +14204,7 @@ function pubChainHTML(sel){
           '" data-cview="public|' + v[0] + '">' + esc(v[1]) + '</button>'; }).join('') +
       '</span>' +
       '<span>' + (ext
-        ? 'Every stage a request can pass through, and who acts on each. Bid, ' +
+        ? 'Every stage a request can pass through, and who acts on each. Contract, ' +
           'Fund and an independent check are not steps every job has \u2014 they ' +
           'are added when a job needs a contractor, outside money or an ' +
           'independent check. Pick the one you would be doing.'
@@ -14291,7 +14293,7 @@ function chain4HTML(rk, d, tk){
     target:tabFor,
     here:here,
     note:ext
-      ? 'Dashed = only on some requests. Bringing in a contractor adds Bid, ' +
+      ? 'Dashed = only on some requests. Bringing in a contractor adds Contract, ' +
         'outside money adds Fund.'
       : !mine
         ? (rk === 'sponsor'
@@ -14314,7 +14316,7 @@ var CWHO = { approve:'Municipality', scope:'Municipality', price:'Municipality',
 /* The four stages STAGES leaves unexplained, said in a few words so no
    column on the external rail is left bare beside its neighbours. */
 var CHINT = {
-  bid:'only when the council does not do it itself \u2014 experts quote for the job',
+  bid:'only when the council does not do it itself \u2014 an outside firm takes the work on',
   fund:'only when the council cannot pay for it \u2014 sponsors cover the price',
   fix:'the work itself, by the council\u2019s crew or the expert that won it',
   done:'posted in the app, approved by the council, and on the record' };
@@ -14538,7 +14540,7 @@ function boardPageHTML(rk, d){
     : bp === 'bundles'
     ? 'Only work that neighbours another job close enough to share one call-out. ' +
       'Agreeing a bundle turns several visits into one.'
-    : 'Every shape at once, which is why Bid and Verify look thin \u2014 most work never ' +
+    : 'Every shape at once, which is why Contract and Verify look thin \u2014 most work never ' +
       'touches them.';
   /* One row, not two stacked toggles: Internal/External on the left and
      the path as a quiet dropdown on the right. Basic and Staged say which
@@ -15095,7 +15097,7 @@ var NETROWS = [
     cnt:function(){ return [num(BOXCOUNT.municipality) + ' listed',
       num(STATS.councils) + ' with work on the record']; } },
   { grp:'ex', role:'expert', href:'#/who/expert', ico:'wrench',
-    d:'Bids for certified work, then carries it out.',
+    d:'Takes on certified work \u2014 by bidding for it, or by being asked \u2014 and carries it out.',
     cnt:function(){ return [num(BOXCOUNT.fix) + ' listed',
       num(D.experts.length) + ' on the map']; } },
   { grp:'ex', role:'sponsor', href:'#/who/sponsor', ico:'note',
@@ -15834,7 +15836,7 @@ function muniOptions(){
   return Object.keys(seen).sort();
 }
 var SIZEN = { small:'Small', medium:'Medium', large:'Large' };
-var STN = { certify:'Certify', bid:'Bid', fund:'Fund', fix:'Fix', done:'Completed',
+var STN = { certify:'Certify', bid:'Contract', fund:'Fund', fix:'Fix', done:'Completed',
             off:'No project needed' };
 function sel(id, label, opts, cur){
   return '<select id="' + id + '"><option value="all">' + esc(label) + '</option>' +
@@ -15997,8 +15999,8 @@ var PARTY = {
     blurb:'Files requests for its town, confirms residents\u2019 reports, and approves both the ' +
       'winning bid and the finished work.' },
   expert:{ n:'Expert organisation', box:'fix',
-    blurb:'Bids inside a bracket the council published, does the work, and proves each ' +
-      'milestone with photos and receipts.' },
+    blurb:'Takes the work on, by bidding inside a bracket the council published or by being ' +
+      'asked straight out, and proves each milestone with photos and receipts.' },
   sponsor:{ n:'Sponsor', box:'fund',
     blurb:'Pledges against a named request with a published price. The money sits in escrow and ' +
       'moves only when a verifier signs.' },
@@ -16688,7 +16690,8 @@ function chainStripHTML(p){
 var STEPPLAIN = {
   report:  'Someone reported this. Nobody has checked it yet.',
   certify: 'The council is checking it is real and working out what it costs.',
-  bid:     'Contractors are putting in their prices. The council picks one.',
+  bid:     'An outside firm is taking this on \u2014 either contractors are putting in ' +
+           'prices, or the council has gone to a firm it already works with.',
   fund:    'It has a price. It is waiting for someone to pay for it.',
   fix:     'The work is being done. Photographs go on the record as it goes.',
   done:    'Finished, checked against the photographs, and paid out.'
@@ -17822,7 +17825,7 @@ function provenanceHTML(p){
       p.certSt === 'certified'
         ? 'Checked against technical and regulatory standards before it could open for pledges.'
         : 'Awaiting certification \u2014 it cannot be priced or funded until this clears.'],
-    ['Bidding', bid ? expertName(p) : 'No expert assigned yet',
+    ['Contract', bid ? expertName(p) : 'No expert assigned yet',
       bid ? (reached >= 3
               ? 'Matched on ' + tyLabel(p) + ', the expertise this problem needs, and won ' +
                 'inside the published bracket.'
@@ -18567,7 +18570,7 @@ function mtyToggle(t){
    buttons, so a pin's colour means the same thing in both places. */
 var MSTAT = [
   ['certify','Certify',  '#D97706'],
-  ['bid',    'Bid',      '#7c3aed'],
+  ['bid',    'Contract', '#7c3aed'],
   ['fund',   'Fund',     '#0891b2'],
   ['fix',    'Fix',      '#0369A1'],
   ['done',   'Completed','#16a34a'],
@@ -20734,7 +20737,7 @@ function gOf(r){
   return GOF[r.s] || 'off';
 }
 var SNAME = { approve:'Approve', scope:'Scope', price:'Price', certified:'Certified',
-  bid:'Bid', fix:'Fix', verify:'Fix', fund:'Fund', done:'Done',
+  bid:'Contract', fix:'Fix', verify:'Fix', fund:'Fund', done:'Done',
   enf:'Notice', notpl:'No fit' };
 function has(k){ return function(r){ return r.s === k; }; }
 
@@ -20780,7 +20783,7 @@ var TREE = [
  { k:'external', n:'External', g:'external', w:'somebody outside',
    q:'An expert or a sponsor holds it \u2014 you can chase, and that is all',
    kids:[
-    { k:'bid', n:'Bid', num:'3', wth:'Experts', f:has('bid'),
+    { k:'bid', n:'Contract', num:'3', wth:'Experts', f:has('bid'),
       act:'Choose the bidder',
       q:'An organisation has bid against your bracket' },
     /* HIS CALL, 29 Dec: Fund sits above Fix, because the money is settled
@@ -21258,7 +21261,7 @@ var COLDEF = {
   price:{ n:'Price', g:'internal' }, certified:{ n:'Certified', g:'internal' },
   done:{ n:'Completed', g:'completed' },
   off:{ n:'No project needed', g:'off', k:'off' },
-  bid:{ n:'Bid', g:'external' }, fund:{ n:'Fund', g:'external' },
+  bid:{ n:'Contract', g:'external' }, fund:{ n:'Fund', g:'external' },
   fix:{ n:'Fix', g:'external' }, verify:{ n:'Verify', g:'external', over:1 }
 };
 function colRows(key, rs){
