@@ -23778,8 +23778,28 @@ function x7Tags(){ var l = x7Lead(); return (l && l.tags) || []; }
 function x7National(){ var l = x7Lead(); return !!(l && l.nat); }
 function x7Gov(){ var l = x7Lead(); return (l && l.g) || null; }
 
+/* HIS CALL, 30 Dec. This asked the RESIDENT what field a job was in,
+   and a resident is guessing. 7 of the 127 carry a type that is not the
+   group their template sits in, which is usually no error at all —
+   a tree over a pavement is Public Land to whoever reported it and
+   Environment once you see the work — but a contractor's field is
+   about the WORK. Asking the resident showed Laceco, a roads firm, 37
+   jobs of which 2 were not road work: a notice, and a blocked pavement
+   that came in typed as Roads & Traffic.
+
+   So the template answers it, because the template IS what the work is,
+   and its groups are the same eight tags a firm carries. A job with no
+   template yet — a fresh report nobody has scoped — has nothing
+   better than the resident's word, so that is the fallback. The answer
+   group is neither: a notice is not work, and no firm's tag matches it,
+   so those drop out of every field on their own. */
+function fieldTagOf(p){
+  var m = tmetaForProject(p);
+  if(m && m.g) return m.g;
+  return TYPE_TAG[p.ty] || null;
+}
 function inMyField(p){
-  var t = TYPE_TAG[p.ty];
+  var t = fieldTagOf(p);
   return !!t && x7Tags().indexOf(t) >= 0;
 }
 function inMyArea(p){
