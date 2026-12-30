@@ -20426,7 +20426,13 @@ document.addEventListener('change', function(ev){
   want = Math.min(want, price - (fp.raised || 0));
   if(want < floor) want = floor;
   fp.ask = price - want;
-  if(!fp.ask) fp.raised = fp.raised || 0;
+  /* `goal` is the sponsor target that ~70 places already read \u2014 the funding
+     bars, the percentages, "$9,200 of $18,000 pledged". Leaving it behind
+     would recreate the exact fault this box was built to remove: two numbers
+     for one question, disagreeing. The ask IS the target, so they move
+     together, and a job nobody is asking money for carries no target and
+     shows no bar. */
+  fp.goal = fp.ask || 0;
   route();
 });
 
