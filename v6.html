@@ -7545,9 +7545,14 @@ function pathOf(p){ return needsVerifier(p) ? 'complex' : 'simple'; }
    yet \u2014 so the step count grows by one the moment a council opens a job
    to bids, which is the truth of it. */
 function stagesFor(p){
-  var bids = routeOf(p) === 'bids';
+  /* WAS routeOf(p) === 'bids', which gave the seven chosen-contractor jobs
+     a ladder with no Contract rung while chainFor — which uses byExpert —
+     drew one on the very same job. His rule, 30 Dec: anything external has
+     a Contract step, whichever of the two ways got the firm there. One
+     test, used by both. */
+  var ext = byExpert(p);
   return PSTAGES.filter(function(st){
-    if(st.k === 'bid') return bids;
+    if(st.k === 'bid') return ext;
     return st.simple;
   });
 }
