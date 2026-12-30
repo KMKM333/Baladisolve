@@ -4255,6 +4255,14 @@ button.c4st:hover>i{border-color:var(--navy)}
 .extfall{margin:14px 0 0;max-width:72ch;font-size:12.5px;line-height:1.5;
   color:#a35f07;background:#fdf8ef;border:1px solid #f0dfc0;border-radius:9px;
   padding:9px 12px}
+/* The who-pays switch, inside the External support row. Sized off the
+   seat's own small ghost button — measured, not guessed. */
+.paysw{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.paysw button{font:inherit;font-size:11.5px;line-height:1;padding:6px 10px;
+  border:1px solid var(--line);border-radius:999px;background:transparent;
+  color:var(--ink2);cursor:pointer}
+.paysw button:hover{border-color:var(--ink2);color:var(--ink)}
+.paysw button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .extbox{border:1px solid var(--line);border-radius:12px;background:var(--card);
   margin-bottom:14px;overflow:hidden}
 .exth{padding:11px 14px;border-bottom:1px solid var(--line2);display:flex;
@@ -6372,6 +6380,50 @@ function seedRoutes(){
     p.routeWhy = ROUTE_WHY[p.route][w[p.route]++ % 3];
   });
 }
+/* ---- who pays ----
+   HIS RULE, 30 December 2026. Who does the work and who pays for it are two
+   different questions, and the app was answering the second one three
+   different ways: the chain asked "does it have a price", the External
+   support panel asked "has any money come in", and the register donut
+   inherited the first. None of them was a decision anybody made.
+
+   A price is just a price. It can as easily be what the job costs the
+   council to do with its own crew as what a sponsor is being asked for —
+   so having one says nothing about where the money comes from. And a
+   council paying a contractor out of its own budget is not an edge case,
+   it is what procurement normally is; the app could not express it at all.
+
+   So the council records the answer, the way it already records who does
+   the work. `both` means some of each, and classifies as a sponsor job,
+   because that is the money anybody outside the building is watching. */
+var PAYER = {
+  council:{ n:'The council\u2019s own budget', side:'internal',
+    line:'Paid for out of the budget, which is the default on every request.' },
+  sponsor:{ n:'Sponsors', side:'external',
+    line:'Open for pledges against the published figure, held in escrow and ' +
+      'released a milestone at a time.' },
+  both:{ n:'Both', side:'external',
+    line:'Part budget, part pledged. It counts as a sponsored job, because ' +
+      'the money from outside is the part that has to be accounted for.' }
+};
+var PAYERK = ['council', 'sponsor', 'both'];
+function payerOf(p){ return p && PAYER[p.payer] ? p.payer : null; }
+/* Before certification the question has not been asked, and under his rule
+   the answer until then is the council's anyway — so an unanswered request
+   reads as the council's own budget and no Fund step appears.
+
+   Seeded from what the record can actually show, never invented: money
+   already pledged means sponsors, and a priced job with nothing pledged is
+   the council's own. Anything still at Report or Certify is left unset. */
+function seedPayers(){
+  D.projects.forEach(function(p){
+    if(payerOf(p)) return;
+    var k = stageOf(p);
+    if(k === 'report' || k === 'approve' || k === 'scope' || k === 'price') return;
+    var pledged = ((p.donations || []).length > 0) || (p.raised || 0) > 0;
+    p.payer = pledged ? 'sponsor' : 'council';
+  });
+}
 
 /* ---------------- seasonal windows ----------------
    Six templates carry a calendar constraint taken straight from their own
@@ -6457,7 +6509,7 @@ var PUBSTEP = {
 var PUB_OF = { report:'report', approve:'certify', scope:'certify', price:'certify',
   bid:'bid', fund:'fund', fix:'fix', verify:'fix', done:'done' };
 function byExpert(p){ var r = routeOf(p); return r === 'bids' || r === 'named'; }
-function bySponsor(p){ return !!(p.goal && !p.quoted); }
+function bySponsor(p){ var k = payerOf(p); return !!(k && PAYER[k].side === 'external'); }
 function isExternal(p){ return !onSiding(p) && (byExpert(p) || bySponsor(p)); }
 /* The chain a given request is on, and where it has got to.
    Returns { steps, i, ext, step } — i is -1 for a request on a siding,
@@ -18166,16 +18218,23 @@ function extPanelHTML(p, rk){
     outsourced ? '' : (r && !r.out
       ? 'Under the invoice ceiling, so there is nothing to tender.' : '')]);
 
-  /* 2. who pays */
-  var funded = (p.raised || 0) > 0 || p.st === 'funding';
+  /* 2. who pays — the council's own answer, not a guess from the figure.
+     This row used to read "has any money come in", which made it disagree
+     with the chain and the register donut, both of which asked whether the
+     request had a price at all. Now all three read the one stored answer
+     and the council can change it here. */
+  var pk = payerOf(p), funded = bySponsor(p);
+  var raised = p.raised || 0;
   rows.push([funded, 1, 'Ask for money towards it',
-    funded
-      ? 'Open for pledges. ' + money(p.raised || 0) +
-        (p.goal ? ' of ' + money(p.goal) : '') + ' so far, held in escrow and ' +
-        'released a milestone at a time.'
-      : 'Paid from the council budget, which is the default. Open an appeal ' +
-        'and sponsors can pledge against the published figure.',
-    funded ? 'on' : 'available', '']);
+    (pk ? esc(PAYER[pk].line) : 'Nobody has decided yet. Until this request ' +
+      'is certified it is the council\u2019s own, budget included.') +
+    (funded && raised ? ' ' + money(raised) +
+      (p.goal ? ' of ' + money(p.goal) : '') + ' pledged so far.' : '') +
+    (rk === 'municipality' ? '<span class="paysw">' + PAYERK.map(function(k){
+        return '<button type="button" data-act="payer" data-payp="' + p.id +
+          '" data-payv="' + k + '"' + (pk === k ? ' class="on"' : '') + '>' +
+          esc(PAYER[k].n) + '</button>'; }).join('') + '</span>' : ''),
+    pk ? (PAYER[pk].side === 'external' ? 'on' : 'not needed') : 'available', '']);
 
   /* 3. who checks it */
   var needsCheck = !!(r && r.ver);
@@ -19080,6 +19139,16 @@ document.addEventListener('click', function(ev){
   if(wb){ WBOXT = wb; route(); return; }
   var tro = t.getAttribute('data-trole');
   if(tro !== null && tro !== undefined){ TROLE = parseInt(tro, 10) || 0; route(); return; }
+  /* Who pays, set on the request. data-act is already in the delegated
+     selector, so this button cannot go silently dead the way one on a key
+     of its own would. Setting it moves the chain (a council-funded job
+     shows no Fund step), the register donut and the projects filter at
+     once, because all three now read the one answer. */
+  if(act === 'payer'){
+    var pp = proj(+t.dataset.payp), pv = t.dataset.payv;
+    if(pp && PAYER[pv]){ pp.payer = pp.payer === pv ? null : pv; route(); }
+    return;
+  }
   if(act === 'pfreset'){ PF = JSON.parse(PF0); route(); return; }
   if(act === 'svsave'){
     var nm = '';
@@ -22555,6 +22624,7 @@ window.SEAT7 = { render: xGo };
   seedComplexStages();
   seedScoped();
   seedRoutes();
+  seedPayers();
   seedSignoff();
   route();
   paintBubble();
