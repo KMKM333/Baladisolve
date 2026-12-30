@@ -136,6 +136,8 @@ Items below use his name, not the figure.
 
 | 6.8 | ~~**Rats, and stray animals: research, then a template each**~~ **DONE 30 Dec.** Both already existed as templates with the right milestones; what they lacked was a rate card and a forecast. Researched and written: #1042 now prices at $480, #1157 at $1,090. Sources in each card's own basis (CDC, Toronto, Frontiers, Paris, Singapore for rats; WOAH Chapter 7.7, the Jaipur cost study, Turkey and Egypt for strays). Both still say they are let to a firm, not done in-house. |
 
+| 6.9 | **One dashboard format, every account type** | **His, 30 Dec — later task, not now.** Cross-reference all five seats, fine-tune each dashboard, then turn them into one format. Raised by the sponsor seat, whose four dashboard boxes (Open for funding, You have given, Still in escrow, Released to the work) repeat the four rail entries behind them with the same numbers; the council and contractor seats each solve the same problem their own way. Decide one shape and apply it everywhere rather than tidying one seat at a time. Overlaps 6.3 (one design format) and 6.6 (the five role pages, visual pass) — do them together. |
+
 ## 7. Parked
 
 | # | Item | Where it stands |
