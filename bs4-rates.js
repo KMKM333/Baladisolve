@@ -1390,6 +1390,32 @@ Object.assign(window.__BS_RATES__, {
     ]
   },
 
+  'tpl-environment-12': {
+    asof: 'December 2026',
+    rows: [
+      ['Class A: inspect and record',    'per tree inspected',  15,  35,   80],
+      ['Class B: cut back what overhangs','per tree pruned',     60, 140,  320],
+      ['Class C: take the tree down',    'per tree felled',    180, 420,  950],
+      ['Class D: clear what has already come down','per call-out',120,300,700],
+      ['Turning up — crew, van, chipper and signs', 'per visit', 180, 330, 600]
+    ],
+    headline: 'Inspecting costs a twentieth of felling. Most of what is reported as a '
+      + 'dangerous tree needs a look and a cut back, not a chainsaw at the base.',
+    basis: [
+      ['Lebanese source', 'None found. No arborist tariff for Lebanon exists that we '
+        + 'could trace, so these bands are built rather than quoted.'],
+      ['Turning up', 'Taken from the council’s own crew and van line on templates 5 '
+        + 'and 6, plus a chipper and road signs. This is the Lebanese part of the card.'],
+      ['Cutting', 'Benchmarked against published contractor guides abroad '
+        + '(about $200 to $2,000 a tree, a crane adding several hundred a day) and '
+        + 'brought down to Lebanese labour. A starting band for a quote, not a price.'],
+      ['Ownership', 'Class A is cheap on purpose. It is the step that decides whether '
+        + 'the council pays at all, and skipping it is how a council ends up paying for '
+        + 'a private owner’s tree.'],
+      ['Season', 'None. Template 6 plants between November and March; a branch about to '
+        + 'fall is dealt with in the week it is reported.']
+    ]
+  },
   'tpl-environment-7': {
     asof: 'November 2026',
     rows: [

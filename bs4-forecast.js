@@ -3,6 +3,12 @@
    be: small, local, one site, one visit unless the work plainly needs more.
    Nobody has been to look. The page says "forecast" and shows the whole band. */
 window.__BS_FORECAST__ = {
+ "tpl-environment-12": {
+  "low": 210,
+  "mid": 475,
+  "high": 1030,
+  "note": "one street tree inspected and cut back off the road, one visit"
+ },
  "tpl-roads-1": {
   "low": 277,
   "mid": 498,
