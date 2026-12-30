@@ -5462,7 +5462,6 @@ button.cn:hover{border-color:var(--accent)}
    the second stays in the row's own greys rather than shouting a warning
    at 97 of 104 rows. */
 .seat6 .pill.p-cert{background:#e3f6e9;color:#15803D}
-.seat6 .pill.p-uncert{background:#f2f4f7;color:#6b7686}
 /* The chip and the tag ran into each other and read as one word. The
    cause was a fixed 76px column holding chips up to 164px wide: Request
    Project draws 99px and Taken (another contractor) 164px, so both spilled
@@ -23989,9 +23988,13 @@ function xRowHTML(p){
          certified a job and then left it, neither opened to bids nor
          handed to anyone — and until now those 7 looked identical to the
          97. His words, and the register's: Certified, Uncertified. */
-      '<span class="ct"><span class="pill ' +
-        (isCertified(p) ? 'p-cert">Certified' : 'p-uncert">Uncertified') +
-        '</span></span>' +
+      /* HIS CALL, 30 Dec, after seeing it drawn: mark the certified ones
+         and leave the rest bare. Uncertified is the ordinary state — 97 of
+         the 104 rows a firm can ask for — so printing it on all of them
+         said nothing and buried the 7 that are different. */
+      (isCertified(p)
+        ? '<span class="ct"><span class="pill p-cert">Certified</span></span>'
+        : '') +
       '<span class="v">' + (pr.v ? money(pr.v) : '\u2014') + '</span>' +
       '<span class="go">Open</span>' +
     '</button>' +
