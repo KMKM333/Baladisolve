@@ -18134,7 +18134,18 @@ function tradesFor(p){
    which under the same call now count as working anywhere. The trade still
    decides; the map only decides the ORDER. */
 function isLocal(l, p){
-  return !l.g || l.g === p.g || l.g === 'beirut' || servesGov(l, p.g);
+  return !l.g || l.nat || l.g === p.g || l.g === 'beirut' || servesGov(l, p.g);
+}
+/* What the card says under a firm's name. "Local" covers four different
+   things and they must not all print the town: a firm based here, an
+   establishment whose area covers here, and a firm that works everywhere
+   are each true for a different reason. Saying "Beqaa" under RAMCO, which
+   is a Beirut company, was simply false. */
+function firmPlace(l, p){
+  if(l.g === p.g) return govOf(p);
+  if(servesGov(l, p.g)) return 'Covers ' + govOf(p);
+  if(!l.g || l.nat || l.g === 'beirut') return 'Works nationally';
+  return 'Travels to ' + govOf(p);
 }
 function firmsFor(p){
   var gs = tradesFor(p);
@@ -18161,8 +18172,7 @@ function firmListHTML(p){
     return '<button type="button" class="cw-f" data-cfirm="' + p.id + '|' +
       esc(l.n) + '"><b>' + esc(l.n) + '</b>' +
       (l.s ? '<span>' + esc(l.s) + '</span>' : '') +
-      '<i>' + esc(isLocal(l, p) ? govOf(p) : 'Travels to ' + govOf(p)) +
-      '</i></button>';
+      '<i>' + esc(firmPlace(l, p)) + '</i></button>';
   }).join('') + '</div>';
 }
 /* contractWayHTML lived here. HIS CALL, 30 Dec: it duplicated "Who does
