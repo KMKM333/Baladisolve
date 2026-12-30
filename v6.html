@@ -6353,8 +6353,14 @@ function seedComplexStages(){
       && p.certSt !== 'certified'; })
     .sort(function(a, b){ return projPrice(b).v - projPrice(a).v; });
   byMoney.forEach(function(p, i){
-    p.certSt = 'certified';
     p.pst = i === 0 ? 'bid' : 'price';
+    /* HIS RULE, 30 Dec: approved + scoped + priced = certified. This seed
+       used to mark BOTH jobs certified and then park one of them on Price,
+       which says the price question is still open on a job whose price
+       question is answered. The one at Price is waiting on a verifier to
+       sign the council's figure — so it is not certified yet, and saying
+       so is the whole point of it standing there. */
+    if(p.pst !== 'price') p.certSt = 'certified';
     /* A staged request sitting at Price belongs to whoever has not acted.
        Give one of them the council's own figure \u2014 the middle of its
        template bracket \u2014 so the verifier's queue has a number to sign
@@ -7593,6 +7599,23 @@ function councilStep(p){
 }
 function cstage(p){
   var c = councilStep(p);
+  /* HIS RULE, 30 Dec: approved + scoped + priced = certified, and a
+     certified job is past Certify. It stops standing on Price — a
+     question already answered — and stands on the next one its route
+     gives it: Contract if a firm is doing it, Fix if the council is.
+
+     THIS IS NOT A NEW RULE, it is the same one chainFor has applied to
+     the public chain all along ("Certified means the council's three
+     answers are in... it waits at the next step the job takes"). The
+     detailed ladder never learned it, so the chain said Contract while
+     the rail and the counter still said Price on the same job.
+
+     A certified job with no route yet lands on Fix, which is where
+     chainFor has always put it and matches his earlier ruling that
+     Certified is the front of Fix. The "who does the work" card is on
+     that page, so the internal-or-external answer is asked exactly
+     where the job now stands. */
+  if(c >= 2 && p.certSt === 'certified') return byExpert(p) ? 'bid' : 'fix';
   return c >= 2 ? 'price' : c === 1 ? 'scope' : 'approve';
 }
 /* The council's own figure on a staged request. Until it is set the request
