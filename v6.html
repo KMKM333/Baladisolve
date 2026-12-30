@@ -10459,6 +10459,10 @@ function isNotice(p){
    contractor's seat (to-do 4.1d): it counted expReqOf(p), a hash of the
    request id, not anybody asking. HIS CALL, 30 Dec — delete it until
    there is something real behind it. */
+/* Counting words, so a heading can say how many there are without the
+   figure being typed a second time and drifting. */
+var NUMWORD = ['no','one','two','three','four','five','six','seven','eight'];
+
 /* Is this request actually open for a firm to bid on? One definition,
    read by the chip here and by the contractor seat's Open to bidding
    list, so the two cannot drift. It sits at the top level rather than in
@@ -23990,12 +23994,16 @@ function xStepOf(p){
   return 'Not open';
 }
 function xStepsHTML(){
-  return xBoxHTML('Your five steps',
+  /* Four, because EXPCOLS holds four. The heading said five and counted
+     four since the strip was built. Read from the list rather than typed
+     again, so adding a step cannot leave the two disagreeing. */
+  return xBoxHTML('Your ' + NUMWORD[EXPCOLS.length] + ' steps',
     '<div class="x7steps">' + EXPCOLS.map(function(c){
       return '<div class="x7st"><b>' + num(pool().filter(c.of).length) + '</b>' +
         '<span>' + esc(c.n) + '</span><i>' + esc(c.hint) + '</i></div>';
     }).join('') + '</div>',
-    'Where every job in the register stands with you today. These are five ' +
+    'Where every job in the register stands with you today. These are ' +
+      NUMWORD[EXPCOLS.length] + ' ' +
     'separate piles, not one job moving along \u2014 so they are counted, never ' +
     'compared.');
 }
