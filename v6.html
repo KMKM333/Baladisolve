@@ -7269,16 +7269,17 @@ var ROUTE = {
       'verifier approve the winner.',
     watch:'The slowest route, and the only one where the price is tested by somebody with ' +
       'an interest in winning.' },
-  /* His, 29 Dec: a job is not always one or the other. A council crew digs
-     the trench and a contractor lays the cable; the council does the
-     clearing and an expert signs the structure. Uncommon, and real. */
-  both:  { n:'Crew and a contractor', who:'the council\u2019s team alongside an outside firm',
-    line:'The council does part of the work itself and appoints somebody outside for the ' +
-      'rest. Both are named, and the split is published.',
-    watch:'Two payers on one job. The record has to say which money bought which part, ' +
-      'or the council\u2019s own labour disappears inside the contractor\u2019s invoice.' }
+  /* HIS CALL, 30 Dec: "Crew and a contractor" is gone. It was his own
+     28 Dec addition, and his rule since has settled the question it
+     straddled: if a contractor is on the job at all, the job is external
+     and it has a Contract step. A fourth answer that is half one and half
+     the other gave the chain nowhere to put it — byExpert excluded it, so
+     a split job quietly skipped Contract. Three answers, and each one maps
+     to exactly one chain.
+     NOTE: PAYERK's 'both' is a different thing (council money AND sponsor
+     money) and is untouched. */
 };
-var ROUTEK = ['crew', 'named', 'bids', 'both'];
+var ROUTEK = ['crew', 'named', 'bids'];
 /* Fix is Internal, External, or both, and the route is what says which \u2014
    not the step. Before this, GOF tagged every job at Fix 'external', so a
    council clearing its own drain was filed under "somebody outside holds
@@ -7286,7 +7287,7 @@ var ROUTEK = ['crew', 'named', 'bids', 'both'];
    under External, because that is who you are waiting on; the row carries
    a marker saying your own crew is on it too. */
 function routeSide(k){
-  return k === 'crew' ? 'internal' : k === 'both' ? 'both' : 'external';
+  return k === 'crew' ? 'internal' : 'external';
 }
 /* On a crew job the council itself is the organisation doing the work, so
    that is what the record should say. Whichever arm of the council is
@@ -10220,7 +10221,7 @@ var DASH = {
           'is still somebody you are waiting on.',
         act:'Chase it', list:function(){ return oldestFirst(pool().filter(
           function(p){ var r = routeOf(p);
-            return (r === 'named' || r === 'bids' || r === 'both') &&
+            return (r === 'named' || r === 'bids') &&
               stageOf(p) === 'fix'; })); } },
       { k:'signed', n:'Signed off', note:'Closed. An officer ticked it, and on work ' +
           'over the invoice limit a verifier went to the site as well. The photographs ' +
@@ -20900,8 +20901,7 @@ function gOf(r){
   if(r.s === 'fix'){
     var side = routeSide(r.rt);
     if(side === 'internal') return 'internal';
-    if(side === 'both') return 'external';
-    return r.rt ? 'external' : 'external';
+    return 'external';
   }
   return GOF[r.s] || 'off';
 }
@@ -21209,13 +21209,10 @@ function seasonFlagHTML(r){
     (r.sst === 'missed' ? 'window closed' : 'out of season') +
     ' · ' + esc(r.slb) + '</span>';
 }
-/* His call, 29 Dec: a split job is not a place on the rail, it is a fact
-   about a row at Fix. The wording is the node's own, unchanged. */
-function bothFlagHTML(r){
-  if(r.rt !== 'both') return '';
-  return '<span class="bfl" title="The council does part of it and a firm ' +
-    'does the rest">With your own crew too</span>';
-}
+/* Was the "With your own crew too" tag for a split job. The 'both' route
+   is gone (HIS CALL, 30 Dec), so nothing can carry the flag. Kept as a
+   no-op because the row builders call it in several places. */
+function bothFlagHTML(r){ return ''; }
 /* The seat builds its own rows, so dashRow's actWord never reaches them.
    Same rule, read off the row's own flags. */
 /* The request approved by the last press, so the list can offer to take it
