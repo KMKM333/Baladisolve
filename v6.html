@@ -10078,9 +10078,11 @@ function isNotice(p){
   var m = tmetaForProject(p);
   return !!m && m.id === 'tpl-answer-1';
 }
+/* The "Asked" column is GONE, for the reason "Asked to bid" went from the
+   contractor's seat (to-do 4.1d): it counted expReqOf(p), a hash of the
+   request id, not anybody asking. HIS CALL, 30 Dec — delete it until
+   there is something real behind it. */
 var EXPCOLS = [
-  { n:'Asked',     hint:'you have asked the council to let you bid, and are waiting',
-    of:function(p){ return expReqOf(p) > 0 && p.st === 'proposed'; } },
   /* Only the bidding route has a bid. A job the council gave to its own
      crew or to a named contractor never opens, however much it is worth. */
   { n:'Can bid',   hint:'opened to bids by the council, priced — put a number in',
@@ -10307,7 +10309,7 @@ var DASH = {
   },
   expert:{
     title:'Expert dashboard', sub:'What you can bid on, and what you are building.',
-    /* Not the council's six steps: an expert's own five. See EXPCOLS. */
+    /* Not the council's six steps: an expert's own four. See EXPCOLS. */
     cols:EXPCOLS,
     /* A council doing the work with its own crew never hires an expert, so
        those jobs are not this seat's business at any stage. */
@@ -10323,10 +10325,6 @@ var DASH = {
       { k:'mine', n:'My projects', note:'Won and under way. Evidence each milestone.',
         act:'Submit a milestone', list:function(){ return byStatus('progress')
           .concat(byStatus('fixed')); } },
-      { k:'watch', n:'Project requests', note:'Work you have asked the council for, before it ' +
-          'has chosen how to do it. Asking early is how you argue for it being opened to ' +
-          'bids at all — it neither approves you nor wins you the job.',
-        act:'Withdraw the request', list:expReqAll },
       { k:'wanted', n:'Most wanted by experts', note:'Ten or more organisations have asked ' +
           'to work on each of these, and no council has certified any of them yet. It is ' +
           'the clearest signal the field gives about what it is ready to build.',
@@ -10338,7 +10336,6 @@ var DASH = {
     stats:function(){ return [
       [num(byStatus('funding').filter(function(p){ return routeOf(p) === 'bids'; }).length),
         'Open for bids', 'new', 'priced and opened to bids'],
-      [num(expReqAll().length), 'Asked for', 'watch', 'no council answer yet'],
       [num(byStatus('progress').length + byStatus('fixed').length), 'Under way', 'mine',
         'won and being built'],
       [money(pool().filter(function(p){ return p.st === 'complete'; })
@@ -11993,7 +11990,7 @@ function chCouncil(){
 function chExpert(){
   var d = DASH.expert;
   var funnel = chCardHTML('Your pipeline',
-    'The five steps an expert works through. A funnel shows where the loss is; the bar ' +
+    'The four steps an expert works through. A funnel shows where the loss is; the bar ' +
     'chart this replaces could not.',
     rFunnel(EXPCOLS.map(function(c){
       return [c.n, dboardList(d).filter(c.of).length]; })));
@@ -12019,11 +12016,9 @@ function chExpert(){
     'often says another — and the second is what decides where a crew is worth building.',
     rTree(rows));
 
-  var asked = dboardList(d).filter(EXPCOLS[0].of);
-  var urgent = chCardHTML('You have asked, and are waiting',
-    'These are the ones where you have put your hand up and had no answer. ' + CHDATES,
-    chAgeHTML(asked, 'expert', 'watch'));
-  return [funnel, reach, money, urgent].join('');
+  /* The fourth card, "You have asked, and are waiting", is gone with the
+     hashed Asked column it was built on, and with the tab it linked to. */
+  return [funnel, reach, money].join('');
 }
 function chSponsor(){
   var pledged = pool().reduce(function(a, p){ return a + (p.raised || 0); }, 0);
@@ -12705,9 +12700,10 @@ var WSGROUPS = {
     { h:'Independent verifier',  one:1, t:['check'] }
   ],
   expert:[
-    /* Bidding is where an expert decides, so those three keep their lines.
-       Work in hand and work delivered are records: one line. */
-    { h:'Contract', s:'bid', t:['new', 'watch', 'wanted'] },
+    /* Bidding is where an expert decides, so those keep their lines. Work in
+       hand and work delivered are records: one line. 'watch' is gone with the
+       Project requests tab, which was built on a hashed number. */
+    { h:'Contract', s:'bid', t:['new', 'wanted'] },
     { h:'Your projects', s:'fix', one:1, t:['mine', 'done'] }
   ],
   sponsor:[
@@ -17227,19 +17223,11 @@ function mineHash(p){
   }
   return p.__mh;
 }
-function expReqOf(p){
-  if(p.__req == null){
-    var h = 0, id = String(p.id);
-    for(var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) & 0xffff;
-    /* Most requests have nobody asking yet; a minority have a few. A flat
-       1-in-7 made it look like every job was contested. */
-    var v = h % 23; p.__req = v < 5 ? v : 0;
-  }
-  return p.__req;
-}
-function expReqAll(){ return D.projects.filter(function(p){
-  return expReqOf(p) > 0 && expertCanWork(p) &&
-    (p.st === 'proposed' || p.st === 'funding'); }); }
+/* expReqOf and expReqAll are GONE with the three surfaces that read them.
+   They invented "N organisations have asked to work on this" by hashing the
+   request id — h % 23, kept when it landed under 5. Nothing was asked.
+   Most wanted by experts is NOT this: it reads p.interest, a real field, and
+   it stays. */
 function affectedOf(p){
   if(p.__aff == null) p.__aff = p.conf || (p.ben ? Math.max(1, Math.round(p.ben / 30)) : 0);
   return p.__aff;
