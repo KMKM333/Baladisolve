@@ -18185,6 +18185,19 @@ function routeCardHTML(p){
         (crewOf(p) ? ', through its ' + partyA('crew', crewOf(p)) : '') + '</p>'
       : '') +
     '<p class="wr-l">' + esc(r.line) + '</p>' +
+    /* HIS CALL, 30 Dec: bidding ends with a winner, so the card has to stop
+       saying "open to bids" once one has won. The winning firm is already on
+       the request; nothing read it here. */
+    (k === 'bids'
+      ? (p.expert
+          ? '<p class="wr-y"><b>Won by</b> ' + partyA('expert', p.expert.n) + '</p>'
+          : '<p class="wr-y">Bidding is open' +
+            (firmsFor(p).length ? ' \u2014 ' + num(firmsFor(p).length) +
+              ' firms can bid inside the bracket' : '') + '.</p>')
+      : '') +
+    (k === 'named' && p.expert
+      ? '<p class="wr-y"><b>The firm:</b> ' + partyA('expert', p.expert.n) + '</p>'
+      : '') +
     (p.routeWhy ? '<p class="wr-y"><b>The council\u2019s reason:</b> ' +
       esc(p.routeWhy) + '</p>' : '') +
     (p.routeWas ? '<p class="wr-c"><b>Changed.</b> This was ' +
