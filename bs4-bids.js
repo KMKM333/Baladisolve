@@ -97,20 +97,20 @@ window.__BS_BIDS__ = {
   "closes": "14 Sep",
   "bids": [
    {
-    "org": "Khatib & Alami",
+    "org": "Council for Development and Reconstruction (CDR)",
+    "usd": 4180,
+    "when": "13 Sep"
+   },
+   {
+    "org": "South Lebanon Water Establishment",
     "usd": 4810,
     "when": "6 Sep"
    },
    {
     "org": "Libanconsult AGM",
     "usd": 5200,
-    "when": "7 Sep",
+    "when": "4 Sep",
     "won": true
-   },
-   {
-    "org": "Council for Development and Reconstruction (CDR)",
-    "usd": 6250,
-    "when": "4 Sep"
    }
   ],
   "won": "Libanconsult AGM",

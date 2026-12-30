@@ -143,6 +143,10 @@ function liftObject(name){
   throw new Error('STOP: ' + name + ' never closes.');
 }
 const TY_OLD = liftObject('TY_OLD'), TY_FIX = liftObject('TY_FIX');
+/* The four regional water establishments each serve more than the one
+   governorate they are based in. Lifted, not copied, like the maps above. */
+const SERVES = liftObject('SERVES');
+const servesGov = (l, gov) => (SERVES[l.n] || []).includes(gov);
 function typesOf(p){
   if(p.real) return p.ty ? [p.ty] : [];
   return TY_FIX[p.id] || TY_OLD[p.ty] || (p.ty ? [p.ty] : []);
@@ -154,7 +158,8 @@ function bidderPool(group, gov, exclude, p){
     if(!l.tags || !gs.some(g => l.tags.includes(g))) return false;
     if(l.tags.every(t => NOT_A_CONTRACTOR.includes(t))) return false;
     if(l.n === exclude) return false;
-    return l.g === gov || l.g === 'beirut';   /* beirut = the national firms */
+    /* beirut = the national firms */
+    return l.g === gov || l.g === 'beirut' || servesGov(l, gov);
   });
 }
 
