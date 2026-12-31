@@ -15559,7 +15559,7 @@ function chain4HTML(rk, d, tk, pickOf, countOf){
          many its page holds, that is the number: Choueifat's Certify read
          4 over a page of 5, because a job at Price waiting on a verifier
          is in none of the dashboard's lists. */
-      var own = isMine(k) && countOf ? countOf(k) : null;
+      var own = isMine(k) && countOf ? countOf(k, ext) : null;
       return (isMine(k) ? 'You' : PUBSTEP_WHON[k]) + ' \u00b7 ' +
         num(own != null ? own
           : isMine(k) && c ? mineCount(c) : chainCount(k)); },
@@ -24596,25 +24596,23 @@ function railLine(n, cls){
     '<span class="n' + (n.v ? '' : ' z') + '">' + n.v + '</span></button>';
 }
 var FOLD = {};
-/* Which sidebar page a step on the dashboard's chain opens. Fix has two
-   pages, one per side: it opens the side that holds the jobs, and when both
-   do, the side the chain's Internal / External switch is on. Completed is
-   the sidebar's Completed group, both of its lines on one page. */
+/* Which sidebar page a step on the dashboard's chain opens. Completed is
+   the sidebar's Completed group, both of its lines on one page.
+   HIS CALL, 31 Dec: Fix follows the chain's Internal / External switch,
+   page and number both. Internal is the council's own crew, External is a
+   contractor, the same split the sidebar makes. It counted every job at
+   Fix on both chains, so across the country it read 9 over a page of 7
+   (or of 2). */
 function stepPage(k, ext){
   if(k === 'certify') return 'certify';
   if(k === 'done') return 'completed';
-  if(k === 'fix'){
-    var a = cnt('fixcrew'), b = cnt('fix');
-    if(a && !b) return 'fixcrew';
-    if(b && !a) return 'fix';
-    return ext ? 'fix' : 'fixcrew';
-  }
+  if(k === 'fix') return ext ? 'fix' : 'fixcrew';
   return null;
 }
-/* Certify and Completed each open one page, so they show that page's
-   count. Fix opens one of two pages and keeps counting every job at Fix. */
-function stepPageCount(k){
-  return k === 'certify' ? cnt('certify') : k === 'done' ? cnt('completed') : null;
+/* Every step shows the count of the page it opens. */
+function stepPageCount(k, ext){
+  var pg = stepPage(k, ext);
+  return pg ? cnt(pg) : null;
 }
 function groupOpen(k){
   if(FOLD[k] != null) return FOLD[k];
