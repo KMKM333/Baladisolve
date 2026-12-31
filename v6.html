@@ -1572,6 +1572,38 @@ a.qthumb:hover{outline:2px solid var(--accent);outline-offset:1px}
 /* Said before the diagram, because the diagram shows every step a request
    can have and most requests do not have them all. */
 .pathnote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.pathnote.one{grid-template-columns:1fr}
+.howsplit{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+@media(max-width:980px){.howsplit{grid-template-columns:1fr;gap:18px}}
+/* How it works: three facts, the seven cases, and the fold under them. */
+.howtrio{margin-top:20px}
+.howtrio .trioc p.one{margin-bottom:0}
+.howfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.howfacts div{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:14px 16px}
+.howfacts b{display:block;font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.howfacts span{color:var(--dim);font-size:13px}
+.howinfo{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;margin-top:18px}
+.howgrp{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dim);padding:14px 18px 6px;border-top:1px solid var(--line)}
+.howinfo>.howgrp:first-child{border-top:0}
+.howrow{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;gap:16px;
+  align-items:baseline;padding:8px 18px}
+.howrow:last-child{padding-bottom:14px}
+.howrow b{font-weight:700}
+.howrow span{color:var(--dim);font-size:14px}
+.howrow span a{color:var(--accent);font-weight:600}
+.howrow i{font-style:normal;font-family:var(--mono);font-size:12px;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+details.howmore{border-top:1px solid var(--line);margin-top:8px}
+details.howmore>summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.howmore>summary::-webkit-details-marker{display:none}
+details.howmore>summary::after{content:'+';font-family:var(--mono);font-size:18px;color:var(--dim)}
+details.howmore[open]>summary::after{content:'\2212'}
+details.howmore>summary:hover{background:var(--paper)}
+details.howmore>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:760px){.howfacts{grid-template-columns:1fr}
+  .howrow{grid-template-columns:1fr;gap:2px}}
 .pathnote div{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:11px;
   background:var(--paper);padding:12px 14px;font-size:13.5px;line-height:1.5;color:var(--dim)}
 .pathnote div:last-child{border-left-color:var(--line2)}
@@ -9471,22 +9503,6 @@ var PUBSTEP_TEXT = {
     'it, and the money is released. Major works add a verifier on site before the last of ' +
     'it moves.'
 };
-function flowGraphHTML(){
-  var ext = (CVIEW.how || 'internal') === 'external';
-  /* Same layout as the homepage, one addition: this page exists to explain,
-     so each step carries its paragraph under the mono line. The structure
-     is identical — only the detail is deeper, which is the difference
-     between the two pages. */
-  return chainFlowHTML({
-    keys:chainKeys(ext), label:'One request, start to finish', toggle:'how',
-    meta:function(k){ return PUBSTEP_WHON[k] + ' \u00b7 ' + num(chainCount(k)) + ' now'; },
-    body:function(k){ return PUBSTEP_TEXT[k]; },
-    note:ext
-      ? 'Dashed = only on some requests. An outside contractor adds Contract, a ' +
-        'sponsor adds Fund; either, both or neither.'
-      : 'Four steps, and the council holds three of them.' });
-}
-
 /* All five panes are rendered into one grid cell and switched by class, so
    the box is always as tall as the tallest role and the page never jumps. */
 function whoPaneHTML(rk, on){
@@ -9619,7 +9635,9 @@ var BMARK_HTML =
 function chainFlowHTML(cfg){
   var at = cfg.at == null ? -1 : cfg.at, seats = {};
   var items = cfg.keys.map(function(k, i){
-    var st = PUBSTEP[k], hold = PUBSTEP_WHO[k] || 'municipality';
+    /* cfg.who: one chain may name a different holder. On the internal chain
+       Fix is the council's own crew, not an expert. */
+    var st = PUBSTEP[k], hold = (cfg.who && cfg.who(k)) || PUBSTEP_WHO[k] || 'municipality';
     var col = SEATCOL[hold] || '#0369A1';
     seats[hold] = col;
     /* Dashed only where the step is genuinely conditional, which it is not
@@ -10304,95 +10322,209 @@ function buildHomeMap(){
   else HOMEMAP.setView([33.87, 35.78], 9);
 }
 /* ---------------- how it works ---------------- */
+/* ---------------- How it works, HIS ORDER of 31 Dec 2026 ----------------
+   1 partners, each one's goal · 2 BaladiSolve's goal · 3 internal chain ·
+   4 external chain · 5 five accounts · 6 project info, with the other
+   features folded inside it · 7 join.
+   The page used to say things the platform no longer does (TODO 5.14): a
+   verifier on "the nine staged jobs", money waiting on residents' say-so,
+   "nobody marking their own homework". Those are gone, not reworded. Every
+   number here is read off the register; nothing is typed. */
+var HOW_BS_ONE = 'One place for a council to certify, fix and close what residents report.';
+/* The step paragraphs are PUBSTEP_TEXT's own. Only where the two chains
+   genuinely differ does one get its own sentence: who does the work, and
+   whether any money is released at the end. */
+var HOWSTEP = {
+  internal:{
+    fix:'The work is done by the council\u2019s own crew. Photographs and receipts at ' +
+      'every milestone.',
+    done:'The council signs it off against the photographs and the residents who ' +
+      'reported it, and the job is closed.' },
+  external:{
+    fix:'The work is done by a contractor the council named, or whoever won the bid. ' +
+      'Photographs and receipts at every milestone.' }
+};
+function howPool(ext){
+  return pool().filter(function(p){ return !onSiding(p) && isExternal(p) === ext; });
+}
+function howChainHTML(ext){
+  var P = howPool(ext), side = ext ? 'external' : 'internal';
+  return chainFlowHTML({
+    keys:chainKeys(ext), label:'One request, start to finish', toggle:null,
+    meta:function(k){
+      var n = k === 'report' ? P.length
+        : P.filter(function(p){ return chainFor(p).step.k === k; }).length;
+      return (!ext && k === 'fix' ? 'Council' : PUBSTEP_WHON[k]) + ' \u00b7 ' + num(n) + ' now'; },
+    who:function(k){ return !ext && k === 'fix' ? 'municipality' : null; },
+    body:function(k){ return HOWSTEP[side][k] || PUBSTEP_TEXT[k]; },
+    note:ext
+      ? 'Dashed = only on some requests. An outside contractor adds Contract, a ' +
+        'sponsor adds Fund; either, both or neither.'
+      : 'Four steps, and the council holds three of them.' });
+}
+function howTrioHTML(){
+  return '<div class="trio howtrio">' + TRIO.map(function(o){
+    return '<div class="trioc t-' + o.k + '"><span class="ttag">' + esc(o.tag) + '</span>' +
+      '<h3>' + esc(o.n) + '</h3><div class="turl">' + esc(o.url) + '</div>' +
+      '<p class="one">' + esc(o.k === 'bs' ? HOW_BS_ONE : o.one) + '</p></div>';
+  }).join('') + '</div>';
+}
+/* His seven cases (TODO 5.5-5.11), in his four groups. Each count is the
+   register's own test for that case, the same one the sidebar uses. */
+function howCasesHTML(){
+  var P = pool();
+  function n(f){ return P.filter(f).length; }
+  var G = [
+    ['Money', [
+      ['Major works', 'Over the invoice limit: quotations, not an invoice, and a verifier signs.',
+        n(needsVerifier)],
+      ['Under the invoice limit', 'The council buys it on an invoice and closes it itself.',
+        n(function(p){ return !needsVerifier(p); })]]],
+    ['Shape', [
+      ['Basic', 'One pass, one payment.', n(function(p){ return !isStaged(p); })],
+      ['Staged', 'Delivered in phases, with the money released a phase at a time.',
+        n(isStaged)]]],
+    ['Grouping', [
+      ['Bundled', 'Neighbouring jobs one crew clears in one trip.',
+        n(function(p){ return !!bundleFor(p); })],
+      ['Seasonal', 'A calendar window the work has to land inside.',
+        n(function(p){ return !!seasonOf(p); })]]],
+    ['On its own', [
+      ['No project needed', 'Two templates: Notices, and Not the council\u2019s to fix. ' +
+        'The council answers and closes it; the directory holds the numbers for the second.',
+        n(noProjectNeeded)]]]
+  ];
+  return G.map(function(g){
+    return '<div class="howgrp">' + esc(g[0]) + '</div>' + g[1].map(howRowHTML).join('');
+  }).join('');
+}
+function howRowHTML(r){
+  return '<div class="howrow"><b>' + esc(r[0]) + '</b><span>' + r[1] + '</span>' +
+    '<i>' + (r[2] == null ? '' : num(r[2]) + ' of ' + num(pool().length)) + '</i></div>';
+}
+/* "Other features worth knowing", his words, folded shut until asked for.
+   Sentences are the platform's own wherever one existed. */
+function howMoreHTML(){
+  var P = pool();
+  function n(f){ return P.filter(f).length; }
+  var routes = ROUTEK.map(function(k){
+    return esc(ROUTE[k].n) + ' ' + num(n(function(p){ return routeOf(p) === k; })); }).join(' \u00b7 ');
+  var G = [
+    ['Price', [
+      ['Template', 'A written checklist per recurring problem, with its own rate card. ' +
+        num(TMETA.length) + ' of them.', null],
+      ['Template price', 'The figure comes from the template\u2019s own rates for a typical ' +
+        'job of its kind. Nobody has measured this one.', n(onTemplatePrice)],
+      ['Could cross the limit', 'Under it today, but the range reaches above.', n(verifierMaybe)],
+      ['Price changes', 'The council asks, a verifier answers. Approving re-settles the ' +
+        'split, so sponsors are never asked for more than half of the new total.', null],
+      ['Winning bid', 'The job\u2019s price becomes the winning bid.', null]]],
+    ['Work', [
+      ['One press', 'A one-pass template under the invoice limit already carries the scope ' +
+        'and the figure, so approving it answers all three questions at once and the job ' +
+        'goes straight to the council\u2019s own crew.', null],
+      ['Who does the work', 'The council chooses, and says why. ' + routes + '.', null],
+      ['Project requests', 'A firm asks to do the work. The council books a meeting, the ' +
+        'meeting happens in person, and afterwards the council says how it went.', null],
+      ['Milestones and photographs', 'Photographs and receipts at every milestone.', null],
+      ['Sign-off', 'The work is posted, then the council ticks it: signed off, paid, closed.',
+        null]]],
+    ['Money', [
+      ['Who pays', 'Sponsors are never asked for more than half of a job, and the work can ' +
+        'start when it is fully funded.', null],
+      ['Held in escrow', 'A partner custodian holds every pledge. BaladiSolve cannot move it.',
+        null],
+      ['20% held back', '20% of every job is held back to the final check. Nothing is ' +
+        'released on a milestone until somebody has signed for it.', null],
+      ['Verification fee', 'Fixed: $350 to price it, $150 each sign-off, whatever the job is ' +
+        'worth. Major works only.', null]]],
+    ['Who can act', [
+      ['Residents confirming', 'Other residents confirm a report, which decides what the ' +
+        'council sees first \u2014 confirming is not approving.', null],
+      ['Own town', 'A council acts on its own town\u2019s jobs only.', null],
+      ['Own field', 'A firm acts only inside its own field.', null],
+      ['Hometown', 'A sponsor names a hometown at the start, up to four.', null],
+      ['Who checks the verifier', 'Four answers are on the table and they are not ' +
+        'alternatives. <a href="#/trust">See the four answers \u2192</a>', null]]]
+  ];
+  return '<details class="howmore"' + (window.__howmore ? ' open' : '') +
+    ' ontoggle="window.__howmore=this.open"><summary>Other features worth knowing</summary>' +
+    G.map(function(g){
+      return '<div class="howgrp">' + esc(g[0]) + '</div>' + g[1].map(howRowHTML).join('');
+    }).join('') + '</details>';
+}
 VIEWS.how = function(){
-  return '<section class="sec"><div class="wrap">' +
-      '<div class="kick">How it works</div>' +
-      '<h1 class="h1">One request, one stage at a time, nobody marking their own homework.</h1>' +
-      '<p class="lede">Every request sits at exactly one stage, and exactly one party holds it. ' +
-        'It cannot skip a stage, and whoever is holding it cannot be the only one who signs it ' +
-        'off.</p>' +
-    '</div></section>' +
-    '<section class="sec tight"><div class="wrap">' +
-      '<div class="kick">The project process</div>' +
-      '<h2 class="h2" style="margin-bottom:10px">The council decides. The record proves it.</h2>' +
-      '<p class="sub" style="max-width:74ch;margin:0 0 16px">All 127 of these requests are ' +
-        'approved, sized and priced by the council that owns them \u2014 nobody else sets the ' +
-        'figure. Every step is published with a date and a name as it is taken, and the money ' +
-        'stays in escrow until the work is photographed, signed, and confirmed by the residents ' +
-        'who reported it.</p>' +
-      /* The single most common misreading of this page was that every job is
-         bid for and inspected. Most are neither, and the cost of the platform
-         turns on that, so it is said before the diagram rather than after. */
-      '<div class="pathnote">' +
-        '<div><b>Internal \u2014 ' + num(pool().filter(function(p){
-            return !onSiding(p) && !isExternal(p); }).length) + ' of ' + num(pool().length) +
-          '.</b> The council does the work with its own crew and pays for it itself. Four ' +
-          'steps, and it holds three of them.</div>' +
-        '<div><b>External \u2014 ' + num(pool().filter(isExternal).length) + ' of ' +
-          num(pool().length) + '.</b> Somebody outside is involved. An outside contractor ' +
-          'doing the work adds a Contract step; a sponsor paying adds a Fund step. Either, or ' +
-          'both.</div>' +
-        '<div><b>The verifier is not a step.</b> On major works one signs the council\u2019s ' +
-          'figure before it stands and goes to the site before the last of the money moves. ' +
-          'It is a check inside Certify and Completed, not a stage of its own.</div>' +
-      '</div>' +
-      flowGraphHTML() + '</div></section>' +
-    /* Moved off the homepage 2026-12-02: the chain is the homepage's job, and
-       how a council gets the work done belongs with the rest of the sequence. */
-    '<section class="sec tight"><div class="wrap">' +
-      '<div class="kick">Who does the work</div>' +
-      '<h2 class="h2">The council chooses, and says why</h2>' +
-      '<p class="sub" style="max-width:72ch">A council in Akkar with no works department and ' +
-        'a council in Beirut with one do not solve the same pothole the same way. The choice is ' +
-        'made once the price is set, and it is published with its reason.</p>' +
-      '<div class="routetrio">' + ROUTEK.map(function(k){
-        var r = ROUTE[k], cnt = D.projects.filter(function(x){ return x.route === k; }).length;
-        return '<div class="rtc rt-' + k + '"><div class="kick">' + esc(r.n) + '</div>' +
-          '<p>' + esc(r.line) + '</p>' +
-          '<span class="rtn">' + num(cnt) + ' on this register</span></div>'; }).join('') +
-      '</div>' +
-    '</div></section>' +
-    '<section class="sec tight"><div class="wrap">' +
-      '<a class="openq" href="#/trust">' +
-        '<div><div class="kick">The open question</div>' +
-        '<h2 class="h2">A verifier signs the money out. Who checks the verifier?</h2>' +
-        '<p>Every safeguard on this page ends at one signature. Four answers are on the table and ' +
-        'they are not alternatives \u2014 read what each one catches, what it costs, and which are ' +
-        'already built.</p></div>' +
-        '<span class="btn">See the four answers</span></a>' +
+  var all = pool().filter(function(p){ return !onSiding(p); }).length;
+  return '<section class="sec halfbot"><div class="wrap">' +
+      '<div class="kick">How it works \u00b7 The partnership</div>' +
+      '<h1 class="h1">Three organisations, one problem</h1>' +
+      '<p class="lede">Baladi Map collects what is broken. Project 1062 turns the inventive ' +
+        'ones into startups. BaladiSolve gets the ordinary ones certified, fixed and closed. ' +
+        'Together they cover a problem none of them can close alone.</p>' +
+      howTrioHTML() +
+      '<p style="margin-top:16px"><a class="btn gh" href="#/partnership">' +
+        'See the partnership in full \u2192</a></p>' +
     '</div></section>' +
 
     '<section class="sec tight"><div class="wrap">' +
-      '<div class="kick">The money</div><h2 class="h2">Four rules that do not bend</h2>' +
-      '<div class="grid g4" style="margin-top:18px">' +
-        '<div class="card"><div class="h3">Priced before bidding</div><p class="sub">The council ' +
-          'publishes a bracket from its template\u2019s rate card against the size it measured. ' +
-          'Nobody bids outside it, and on major works a verifier signs the figure ' +
-          'first.</p></div>' +
-        '<div class="card"><div class="h3">Held in escrow</div><p class="sub">A partner custodian holds ' +
-          'every pledge. BaladiSolve cannot move it.</p></div>' +
-        '<div class="card"><div class="h3">Released on evidence</div><p class="sub">Money moves only ' +
-          'when a milestone carries the council\u2019s signature, photographs, and confirmation ' +
-          'from the residents who reported it \u2014 plus a verifier on site for staged work.</p></div>' +
-        '<div class="card"><div class="h3">Fees that cannot grow</div><p class="sub">Verification is ' +
-          'fixed at $350, whatever the job is worth \u2014 and it is charged on the nine staged ' +
-          'jobs, not on the other 118.</p></div>' +
+      '<div class="kick">BaladiSolve</div>' +
+      '<h2 class="h2">The council decides. The record proves it.</h2>' +
+      '<p class="sub" style="max-width:74ch">Reporting works; resolution is the bottleneck. ' +
+        'BaladiSolve is one place for a council to certify what residents report, fix it, ' +
+        'and close it on the record. Where a job needs a contractor or a sponsor, the same ' +
+        'record is how the community comes in.</p>' +
+      '<p class="sub" style="max-width:74ch">Every request is approved, sized and priced by ' +
+        'the council that owns it \u2014 nobody else sets the figure. Every step is published ' +
+        'with a date and a name as it is taken.</p>' +
+      '<div class="howfacts">' +
+        '<div><b>' + num(D.munis.length) + '</b><span>Councils mapped</span></div>' +
+        '<div><b>' + num(pool().length) + '</b><span>Reports filed</span></div>' +
+        '<div><b>' + num(chainCount('certify')) + '</b><span>Waiting to be certified</span></div>' +
       '</div>' +
     '</div></section>' +
+
+    '<section class="sec tight"><div class="wrap howsplit">' +
+      '<div><div class="kick">Internal chain</div>' +
+      '<h2 class="h2">Four steps, and the council holds three of them</h2>' +
+      '<p class="sub"><b>' + num(howPool(false).length) +
+        ' of ' + num(all) + '.</b> The council does the work with its own crew and pays for ' +
+        'it itself.</p></div>' +
+      '<div>' + howChainHTML(false) + '</div>' +
+    '</div></section>' +
+
+    '<section class="sec tight"><div class="wrap howsplit">' +
+      '<div><div class="kick">External chain</div>' +
+      '<h2 class="h2">Somebody outside is involved</h2>' +
+      '<p class="sub"><b>' + num(howPool(true).length) +
+        ' of ' + num(all) + '.</b> This is how the community comes in. An outside contractor ' +
+        'doing the work adds a Contract step; a sponsor paying adds a Fund step. Either, or ' +
+        'both.</p>' +
+      '<div class="pathnote one" style="margin:16px 0 0">' +
+        '<div><b>The verifier is not a step.</b> On major works one signs the council\u2019s ' +
+          'figure before it stands and goes to the site before the last of the money moves. ' +
+          'It is a check inside Certify and Completed, not a stage of its own.</div>' +
+      '</div></div>' +
+      '<div>' + howChainHTML(true) + '</div>' +
+    '</div></section>' +
+
     '<section class="sec tight" id="hownetfive"><div class="wrap">' +
       '<div class="kick">The network</div><h2 class="h2">How each role uses the platform</h2>' +
       '<div style="margin-top:18px">' +
         netViewHTML('hownet', netLadderHTML,
           'Who reaches whom, or what each of them does.') + '</div>' +
     '</div></section>' +
-    trioHTML() +
-    /* The invitation reads last, after the whole sequence, rather than at the
-       foot of the Network page where it had no sequence behind it. */
+
+    '<section class="sec tight" id="howinfo"><div class="wrap">' +
+      '<div class="kick">The projects</div><h2 class="h2">Project info</h2>' +
+      '<div class="howinfo">' + howCasesHTML() + howMoreHTML() + '</div>' +
+    '</div></section>' +
+
     '<section class="sec tight"><div class="wrap">' +
       joinAnyCTA('You do not need to belong to any of these to use BaladiSolve. ' +
         'Anyone living in Lebanon can file a request and follow it to the end.',
         '#/join') +
     '</div></section>';
+
 };
 
 /* ---------------- the three organisations ----------------
