@@ -4112,6 +4112,8 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .wswrap{display:grid;grid-template-columns:252px minmax(0,1fr);gap:0;
   align-items:start;max-width:none;margin:0;padding:0;
   min-height:calc(100vh - var(--toph))}
+.wsseat{align-self:stretch;min-width:0}
+.wswrap.wsicons{grid-template-columns:56px minmax(0,1fr)}
 .wsrail{position:sticky;top:var(--toph);height:calc(100vh - var(--toph));
   border:0;border-right:1px solid var(--line);border-radius:0;
   background:var(--card);padding:0 0 12px;
@@ -19981,6 +19983,21 @@ function recVerbsHTML(p, rk){
   out.push('<a class="btn gh sm" href="#/project/' + p.id + '">Public page</a>');
   return '<div class="recverbs">' + out.join('') + '</div>';
 }
+/* HIS CALL, 31 Dec: "fix sidebar". The job page drew the OLD rail — a
+   second sidebar with its own queues and its own counts, so a firm read
+   "Your projects 12" here and "Current projects 1" in its account. Each
+   seat now hands over its own rail and the job page shows that one, so
+   there is one sidebar per account and one set of numbers.
+
+   Asked for at render time, never at parse time: the seats are declared
+   far below this, and the first route() runs before they exist. On that
+   first pass it answers '' and the old rail stands in for a moment. */
+function seatRailHTML(rk){
+  var S = { municipality:window.SEAT6, expert:window.SEAT7,
+    sponsor:window.SEAT8, verifier:window.SEAT9 }[rk];
+  if(!S || !S.rail) return '';
+  return '<div class="seat6 wsseat">' + S.rail() + '</div>';
+}
 VIEWS.work = function(parts){
   var p = proj(parts[0]);
   if(!p) return notFound('No request with that number.');
@@ -19999,8 +20016,10 @@ VIEWS.work = function(parts){
      page where somebody actually works was the biggest reason the account
      did not read as a CRM \u2014 HubSpot and Salesforce both keep their
      navigation on the record, and so does this now. */
-  return '<section class="sec acctsec"><div class="wswrap">' +
-      wsRailHTML(rk, d, tk) +
+  var ownRail = seatRailHTML(rk);
+  return '<section class="sec acctsec"><div class="wswrap' +
+      (ownRail && rk === 'municipality' && window.SEAT6.icons() ? ' wsicons' : '') + '">' +
+      (ownRail || wsRailHTML(rk, d, tk)) +
       '<div class="wsmain">' +
       '<div class="wshead wsrec">' +
         '<div class="wsrecl">' +
@@ -24112,7 +24131,10 @@ var BCHAIN = 'internal';
 function go(){
   recount();
   var host = document.getElementById('seat6');
-  if(!host) return;
+  /* On a job page the rail is this seat's own, borrowed by VIEWS.work. A
+     fold or a scope pressed there has no seat to redraw, so the job page
+     is drawn again and takes the rail's new state with it. */
+  if(!host){ if(document.querySelector('.wsseat')) route(); return; }
   host.innerHTML =
     '<div class="app' + (RAILCOL ? ' icons' : '') + '">' + topNav() + railHTML() +
     '<div class="main">' + backBarHTML(null) + pageHTML() + '</div></div>';
@@ -24199,6 +24221,9 @@ document.addEventListener('click', function(e){
   }
   if(p){
     PICK = p.getAttribute('data-s6pick'); FOLD = {};
+    /* Pressed from a job page: there is no seat on screen to redraw, so
+       go to it. The pick is already set, so it opens on the right page. */
+    if(!document.getElementById('seat6')){ location.hash = '#/seat'; return; }
     /* His fix: picking off the rail should MOVE you to the page, not
        leave you reading whatever you were already scrolled to. Default
        the board to the chain the page belongs to, then put the page
@@ -24317,7 +24342,11 @@ document.addEventListener('click', function(e){
 
 
 /* The route calls this; nothing runs at parse time. */
-window.SEAT6 = { render: go, rows: function(){ return rows(); } };
+window.SEAT6 = { render: go, rows: function(){ return rows(); },
+  /* The rail as markup, for the job page. recount() first: the counts on
+     it are worked out there and nowhere else. */
+  rail: function(){ recount(); return railHTML(); },
+  icons: function(){ return !!RAILCOL; } };
 
 })();
 
@@ -25339,7 +25368,7 @@ function xPageHTML(){
 
 function xGo(){
   var host = document.getElementById('seat7');
-  if(!host) return;
+  if(!host){ if(document.querySelector('.wsseat')) route(); return; }
   /* .app is what makes it two columns: .seat6 .app is the 252px + 1fr
      grid. Without this wrapper the rail and the main both run full
      width, which is exactly what happened on the first render. */
@@ -25351,7 +25380,7 @@ function xGo(){
 }
 
 document.addEventListener('click', function(e){
-  if(!document.getElementById('seat7')) return;
+  if(!document.getElementById('seat7') && !document.querySelector('.wsseat')) return;
   var f = e.target.closest ? e.target.closest('[data-x7fold]') : null;
   if(f){ var k = f.getAttribute('data-x7fold'); XFOLD[k] = !XFOLD[k]; xGo(); return; }
   var ff = e.target.closest ? e.target.closest('[data-x7f]') : null;
@@ -25371,7 +25400,9 @@ document.addEventListener('click', function(e){
     xGo(); return;
   }
   var b = e.target.closest ? e.target.closest('[data-x7pick]') : null;
-  if(b){ XPICK = b.getAttribute('data-x7pick'); xGo(); return; }
+  if(b){ XPICK = b.getAttribute('data-x7pick');
+    if(!document.getElementById('seat7')){ location.hash = '#/role/expert'; return; }
+    xGo(); return; }
   /* OPENING A JOB. data-x7row was written on every row in this seat and
      read by nothing, in any of the twelve lists, since the seat was
      built \u2014 a key the markup carries and no handler answers, which is
@@ -25399,7 +25430,7 @@ document.addEventListener('change', function(e){
 });
 
 /* The route calls this; nothing runs at parse time. */
-window.SEAT7 = { render: xGo };
+window.SEAT7 = { render: xGo, rail: function(){ return xRailHTML(); } };
 
 })();
 
@@ -25733,19 +25764,21 @@ function sPageHTML(){
 
 function sGo(){
   var host = document.getElementById('seat8');
-  if(!host) return;
+  if(!host){ if(document.querySelector('.wsseat')) route(); return; }
   host.innerHTML = '<div class="app">' + sRailHTML() +
     '<div class="main">' + backBarHTML(null) + sPageHTML() + '</div></div>';  if(document.getElementById('s8map'))
     S8MAP = buildSeatPins('s8map', SPIN, sPinRows(), S8MAP);
 }
 
 document.addEventListener('click', function(e){
-  if(!document.getElementById('seat8')) return;
+  if(!document.getElementById('seat8') && !document.querySelector('.wsseat')) return;
   if(!e.target.closest) return;
   var f = e.target.closest('[data-s8fold]');
   if(f){ var k = f.getAttribute('data-s8fold'); SFOLD[k] = !SFOLD[k]; sGo(); return; }
   var b = e.target.closest('[data-s8pick]');
-  if(b){ SPICK = b.getAttribute('data-s8pick'); SOPEN = null; sGo(); return; }
+  if(b){ SPICK = b.getAttribute('data-s8pick'); SOPEN = null;
+    if(!document.getElementById('seat8')){ location.hash = '#/role/sponsor'; return; }
+    sGo(); return; }
   var g = e.target.closest('[data-s8give]');
   if(g){ var id = g.getAttribute('data-s8give');
     SOPEN = SOPEN === id ? null : id; sGo(); return; }
@@ -25761,7 +25794,7 @@ document.addEventListener('click', function(e){
   }
 });
 
-window.SEAT8 = { render: sGo };
+window.SEAT8 = { render: sGo, rail: function(){ return sRailHTML(); } };
 
 })();
 
@@ -26096,7 +26129,7 @@ function vPageHTML(){
 
 function vGo(){
   var host = document.getElementById('seat9');
-  if(!host) return;
+  if(!host){ if(document.querySelector('.wsseat')) route(); return; }
   host.innerHTML = '<div class="app">' + vRailHTML() +
     '<div class="main">' + backBarHTML(null) + vPageHTML() + '</div></div>';
   /* After the markup, never inside it: Leaflet needs the element to exist. */
@@ -26105,15 +26138,17 @@ function vGo(){
 }
 
 document.addEventListener('click', function(e){
-  if(!document.getElementById('seat9')) return;
+  if(!document.getElementById('seat9') && !document.querySelector('.wsseat')) return;
   if(!e.target.closest) return;
   var f = e.target.closest('[data-v9fold]');
   if(f){ var k = f.getAttribute('data-v9fold'); VFOLD[k] = !VFOLD[k]; vGo(); return; }
   var b = e.target.closest('[data-v9pick]');
-  if(b){ VPICK = b.getAttribute('data-v9pick'); vGo(); return; }
+  if(b){ VPICK = b.getAttribute('data-v9pick');
+    if(!document.getElementById('seat9')){ location.hash = '#/role/verifier'; return; }
+    vGo(); return; }
 });
 
-window.SEAT9 = { render: vGo };
+window.SEAT9 = { render: vGo, rail: function(){ return vRailHTML(); } };
 
 })();
 
