@@ -6801,6 +6801,9 @@ function canJudgePrice(p){ return myRole() === 'verifier' && !!priceChange(p); }
    than half the new one. Same clamp the funding box applies, in the same
    order, so the two cannot drift apart. */
 function applyPrice(p, v){
+  /* Before the figure moves: whatever has been paid is paid at the old
+     price, and is written down as that. */
+  msFreezePaid(p);
   p.price = v;
   var want = Math.max(fundFloor(p), councilShare(p));
   want = Math.min(want, v);
@@ -18237,8 +18240,52 @@ function msPays(p, i){
   return relOf(p).filter(function(r){ return r[1] === i; })
     .reduce(function(a, r){ return a + (r[0] || 0); }, 0);
 }
-function msPaysCash(p, i){
+/* HIS CALL, 31 Dec: FIX LOGIC. A payment is a fact, and it used to be a
+   sum. Every figure here was share x today's price, so when a price change
+   was approved mid-job the stages already paid were quietly re-priced with
+   it: $4,800 paid on a $24,000 job read as $6,000 the moment the job became
+   $30,000. Nobody had paid $6,000.
+
+   Two rules now. What was paid is stamped on the milestone the moment it
+   passes and never moves again. What is still to pay is whatever is left
+   of the price, shared between the unpaid stages in their own proportions
+   \u2014 so the stages always add up to the price, whatever it becomes, and
+   a rise or a cut lands only on work that has not been paid for yet. */
+function msPaidAt(p, i){
+  var r = msRec(p, i);
+  if(r && typeof r.paid === 'number') return r.paid;
+  /* History from before the stamp existed. applyPrice freezes these the
+     moment before a price moves, which is the only time it matters. */
   return Math.round(fundPrice(p) * msPays(p, i) / 100);
+}
+function msFreezePaid(p){
+  msOf(p).forEach(function(_, i){
+    var r = msRec(p, i);
+    if(r && r.st === 'verified' && typeof r.paid !== 'number')
+      r.paid = msPaidAt(p, i);
+  });
+}
+function msPlan(p){
+  var plan = {}, paid = 0, open = [], openShare = 0;
+  msOf(p).forEach(function(_, i){
+    var sh = msPays(p, i);
+    if(!sh) return;
+    if(msIsVerified(p, i)){ plan[i] = msPaidAt(p, i); paid += plan[i]; }
+    else { open.push([i, sh]); openShare += sh; }
+  });
+  var left = Math.max(0, fundPrice(p) - paid), given = 0;
+  open.forEach(function(x, n){
+    /* The last unpaid stage takes the remainder, so rounding can never
+       leave the stages a dollar off the price. */
+    var c = n === open.length - 1 ? left - given
+          : Math.round(left * x[1] / openShare);
+    plan[x[0]] = c; given += c;
+  });
+  return plan;
+}
+function msPaysCash(p, i){
+  if(!msPays(p, i)) return 0;
+  return msPlan(p)[i] || 0;
 }
 /* The grouping, as data. A staged template's phases name their own steps in
    `w`, joined with " \u00b7 ". Split it and match each name back to its index.
@@ -18368,14 +18415,16 @@ function msReleasedPct(p){
 /* Money accepted so far: the tranches on milestones that passed. */
 function msReleased(p){
   if(!isExternal(p)) return 0;
-  return relOf(p).filter(function(r){ return msIsVerified(p, r[1]); })
-    .reduce(function(a, r){ return a + Math.round(fundPrice(p) * r[0] / 100); }, 0);
+  var plan = msPlan(p);
+  return Object.keys(plan).reduce(function(a, i){
+    return a + (msIsVerified(p, +i) ? plan[i] : 0); }, 0);
 }
 /* Money sitting with the council, sent in and not yet looked at. */
 function msAwaiting(p){
   if(!isExternal(p)) return 0;
-  return relOf(p).filter(function(r){ return msState(p, r[1]) === 'submitted'; })
-    .reduce(function(a, r){ return a + Math.round(fundPrice(p) * r[0] / 100); }, 0);
+  var plan = msPlan(p);
+  return Object.keys(plan).reduce(function(a, i){
+    return a + (msState(p, +i) === 'submitted' ? plan[i] : 0); }, 0);
 }
 /* HIS RULE, 30 Dec: anything not imported from Baladi Map is AI-generated.
    Scoped to job photographs on purpose \u2014 the logos are real organisations'
@@ -20776,10 +20825,13 @@ document.addEventListener('click', function(ev){
     var op = mok.split('|'), oj = proj(op[0]), oi = +op[1];
     var orr = oj && msRec(oj, oi);
     if(orr && orr.st === 'submitted' && canPassMilestone(oj, oi)){
+      /* Worked out BEFORE the state changes, then stamped: this is the
+         figure that was released, and no later price can touch it. */
+      var cash = msPaysCash(oj, oi);
       orr.st = 'verified';
+      orr.paid = cash;
       orr.pby = msAcceptor(oj, oi) === 'verifier' ? signingOrg() : 'The council';
       orr.pd = todayLabel();
-      var cash = msPaysCash(oj, oi);
       logAuto(oj, 'Milestone ' + (oi + 1) + ' \u2014 ' + (msOf(oj)[oi] || '') +
         ' \u2014 passed by ' + orr.pby + (cash ? ', ' + money(cash) + ' released' : ''));
     }
