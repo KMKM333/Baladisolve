@@ -15457,6 +15457,13 @@ function chain4HTML(rk, d, tk){
         var t = d.tabs.filter(function(x){ return x.k === k; })[0];
         (t ? t.list() : []).forEach(function(p){
           var id = p && p.id != null ? 'j' + p.id : 'r' + n;
+          /* HIS CALL, 31 Dec: the council's step counts jobs that are
+             really AT that step. Certified sits under Fix and holds every
+             certified job wherever it has got to, so Fix read 29 across
+             the country with 9 being fixed: 9 were finished, 9 waiting on
+             sponsors, 2 open to bids. Every other account saw Fix as 9.
+             Certify and Completed already held only their own. */
+          if(rk === 'municipality' && p && CSTEP_OF[stageOf(p)] !== c.k) return;
           if(jobs[id]) return;
           jobs[id] = 1; n++;
         });
