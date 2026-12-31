@@ -7750,7 +7750,11 @@ function msJudgeHTML(p, i, where, st, r){
       (ver ? 'Pass it' : 'Accept it') + '</button>' +
     '<input class="wmsnote" type="text" data-mswhy="' + key + '" ' +
       'placeholder="Why you are sending it back">' +
-    '<button type="button" class="btn sm ghost" data-msno="' + key + '">' +
+    /* btn gh sm, not "ghost": this site has no .ghost rule, so the refusal
+   drew as a solid accent button, pixel for pixel the same as "Pass it"
+   beside it \u2014 two identical blue buttons, one releasing the money and one
+   refusing it. .btn.gh is the site's own quiet button. */
+      '<button type="button" class="btn gh sm" data-msno="' + key + '">' +
       'Send it back</button>' +
     '<i>' + (cash ? money(cash) + ' is released when you pass it. ' : '') +
       (ver ? 'Over the invoice limit, so this one is yours to sign.'
