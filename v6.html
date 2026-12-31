@@ -19660,7 +19660,10 @@ function routeCardHTML(p){
   }
   return '<div class="wroute wr-' + esc(k) + '">' +
     '<div class="kick">Who does the work</div>' +
-    '<h3 class="wr-n">' + esc(r.n) + '</h3>' +
+    /* Same fix on the card: "Open to bids" over a job that has a winner
+       said the opposite of the line beneath it. */
+    '<h3 class="wr-n">' + (k === 'bids' && p.expert
+      ? 'Won by ' + partyA('expert', p.expert.n) : esc(r.n)) + '</h3>' +
     (k === 'crew'
       ? '<p class="wr-y">' + (p.org ? partyA('municipality', p.org) : 'The council') +
         (crewOf(p) ? ', through its ' + partyA('crew', crewOf(p)) : '') + '</p>'
@@ -19671,7 +19674,7 @@ function routeCardHTML(p){
        the request; nothing read it here. */
     (k === 'bids'
       ? (p.expert
-          ? '<p class="wr-y"><b>Won by</b> ' + partyA('expert', p.expert.n) + '</p>'
+          ? '<p class="wr-y"><b>Route:</b> ' + esc(r.n) + '</p>'
           : '<p class="wr-y">Bidding is open' +
             (firmsFor(p).length ? ' \u2014 ' + num(firmsFor(p).length) +
               ' firms can bid inside the bracket' : '') + '.</p>')
@@ -19848,7 +19851,15 @@ function recAboutHTML(p){
     pr && !pr.firm ? 'template price, not a price' : '');
   add('Bracket', pr && pr.est && pr.est.low
     ? money(pr.est.low) + ' \u2013 ' + money(pr.est.high) : '');
-  add('Who does the work', routeOf(p) ? esc(ROUTE[routeOf(p)].n) : 'Not decided');
+  /* HIS CALL, 31 Dec: "fix". A job a firm had won still read "Open to
+     bids" here — the route's name, on a job no longer open to anybody.
+     Once a firm is on it, the firm is the answer and the route is the
+     small print. */
+  var onIt = byExpert(p) && p.expert && p.expert.n;
+  add('Who does the work', onIt ? esc(onIt)
+    : routeOf(p) ? esc(ROUTE[routeOf(p)].n) : 'Not decided',
+    onIt ? (routeOf(p) === 'bids' ? 'won the bid'
+      : routeOf(p) ? ROUTE[routeOf(p)].n.toLowerCase() : '') : '');
   add('Season', sn ? esc(sn.label) : '');
   add('In a run with', b ? num(b.members.length - 1) + ' nearby job' +
     (b.members.length === 2 ? '' : 's') : '');
