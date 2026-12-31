@@ -5289,7 +5289,14 @@ button.cn:hover{border-color:var(--accent)}
   display:flex;flex-direction:column;min-height:0}
 /* Fixed head: it never scrolls away, same as the other seats' rails. */
 .seat6 .railtop{display:flex;gap:9px;align-items:center;padding:13px 13px 11px;
-  flex:none;border-bottom:1px solid var(--line)}
+  flex:none;border-bottom:1px solid var(--line);
+  /* HIS CALL, 31 Dec: the line under this box and the line under the
+     dashboard's tabs are one line across the page. The box was 66px and the
+     tabs' line sat 23px lower. 89.29px is the page title (14 + 8 padding,
+     23px type at 1.18) plus the tab row (8 + 9 padding, 13px type at 1.55,
+     2px marker, 1px rule); the council page measures the real thing when it
+     draws and writes it to --railtop-h, so the two cannot drift apart. */
+  box-sizing:border-box;min-height:var(--railtop-h,89.29px)}
 .seat6 .railtop i{width:28px;height:28px;border-radius:7px;background:#dbe3ec;flex:none;
   display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;
   color:var(--dim)}
@@ -25244,6 +25251,14 @@ function go(){
   /* The map only exists after the page is in the document, and go() runs
      on every rail click, so it is rebuilt here rather than once at load. */
   if(document.getElementById('s6map')) buildS6Map();
+  /* One line across the page: measured off the dashboard's own tab row, and
+     only when nothing sits above the title to push that row down. */
+  var mn = host.querySelector('.main'), tb = host.querySelector('.main > .dtabs');
+  if(mn && tb && mn.firstElementChild && mn.firstElementChild.className === 'ph'){
+    var th = tb.getBoundingClientRect().bottom - mn.getBoundingClientRect().top;
+    if(th > 60 && th < 140)
+      document.documentElement.style.setProperty('--railtop-h', th.toFixed(2) + 'px');
+  }
   if(sumTop() !== rows().length)
     console.error('SEAT TREE DOES NOT CLOSE: ' + sumTop() + ' vs ' + rows().length);
 }
