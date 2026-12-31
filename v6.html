@@ -4382,6 +4382,29 @@ button.c4st:hover>i{border-color:var(--navy)}
 .fundbox .fbin:focus{outline:2px solid var(--navy);outline-offset:1px;
   border-color:var(--navy)}
 .fundbox .lockn{color:var(--warn)}
+/* ---- a price being argued about (HIS 4.3a) ----
+   The box carries .fundbox as well as .pcbox so the row, the input and the
+   badge are the funding box's own, measured once and not restated here.
+   Only what is genuinely new is below. */
+.pcbox .pcnow{display:flex;align-items:baseline;gap:8px;margin:2px 0 9px}
+.pcbox .pcnow b{font-size:15px;font-weight:600;color:var(--faint);
+  font-variant-numeric:tabular-nums;text-decoration:line-through}
+.pcbox .pcnow b.pcto{color:var(--ink);text-decoration:none}
+.pcbox .pcar{font-style:normal;color:var(--faint);font-size:13px}
+.pcbox .pcnow em{font-family:var(--mono);font-size:11px;font-style:normal;
+  margin-left:auto;padding:2px 6px;border-radius:3px}
+.pcbox .pcnow em.pcup{color:var(--warn);background:var(--warn-soft)}
+.pcbox .pcnow em.pcdn{color:var(--ok,var(--navy));background:var(--navy-soft)}
+.pcbox .pcdo{display:flex;flex-wrap:wrap;gap:7px;align-items:center;
+  margin:10px 0 8px}
+.pcbox .wmswhy{flex:1 1 150px;font:inherit;font-size:12px;padding:5px 8px;
+  border:1px solid var(--line);border-radius:5px;background:var(--bg);
+  color:var(--ink)}
+.pcbox .wmswhy:focus{outline:2px solid var(--navy);outline-offset:1px;
+  border-color:var(--navy)}
+.pcbox .fbin{width:124px}
+/* A total with a question hanging over it is not locked, it is in motion. */
+.fundbox .fblock.pcwait{color:var(--navy);background:var(--navy-soft)}
 .paysw{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
 .paysw button{font:inherit;font-size:11.5px;line-height:1;padding:6px 10px;
   border:1px solid var(--line);border-radius:999px;background:transparent;
@@ -6721,6 +6744,39 @@ function fullyFunded(p){ return fundAsk(p) <= 0 || stillWanted(p) <= 0; }
 function fundLocked(p){
   var r = routeOf(p);
   return !!((r && r !== 'crew') || (p.raised || 0) > 0 || (p.donations || []).length);
+}
+/* ---------------- A PRICE CHANGE, HIS 4.3a ----------------
+   The lock has been telling councils for weeks that changing the figure
+   needs a verifier to approve, and there was no way to ask and no way to
+   approve. A padlock on a door nobody can open is not a control, it is a
+   caption.
+
+   A pending change lives on the record as `pch`, one at a time: what the
+   figure was, what it would be, why, who asked and when. It is the only
+   thing that can move a locked total, and it moves nothing until somebody
+   signs for it \u2014 which is the same shape as a milestone.
+
+   On a job with nobody else in it there is nothing to protect, so the
+   council just changes the figure. The verifier is for money other people
+   have put in or are owed. */
+function priceChange(p){ return (p && p.pch) || null; }
+function canAskPrice(p){
+  return myRole() === 'municipality' && can('Assign a job to someone') &&
+    !!fundPrice(p) && !priceChange(p);
+}
+function canJudgePrice(p){ return myRole() === 'verifier' && !!priceChange(p); }
+/* Setting the figure, once it is allowed to move. The ask has to come with
+   it: half of a smaller number is a smaller number, and a council that had
+   promised $12,000 of a $24,000 job cannot be left asking sponsors for more
+   than half the new one. Same clamp the funding box applies, in the same
+   order, so the two cannot drift apart. */
+function applyPrice(p, v){
+  p.price = v;
+  var want = Math.max(fundFloor(p), councilShare(p));
+  want = Math.min(want, v);
+  want = Math.max(want, v - Math.floor(v * SPONSOR_CEILING));
+  p.ask = v - want;
+  p.goal = p.ask || 0;
 }
 /* Seeded from what the record already says, so the 18 jobs that read as
    sponsored today read exactly the same afterwards. A job with pledges is
@@ -14632,6 +14688,79 @@ function csvDownload(name, text){
    council to asking outsiders for money. */
 /* The one box. Replaces the two that disagreed. The council types what it
    is putting in; the ask and the percentage follow from the price. */
+/* Which job has its change form open. One at a time, and never on load. */
+var PCOPEN = null;
+/* ---- THE PRICE CHANGE, SEEN FROM BOTH SIDES ----
+   One panel, because it is one conversation. The council asks and can take
+   the question back while it is still a question; the verifier answers it.
+   Everyone else sees that a figure is being argued about, which is true and
+   is the point of putting it on the record rather than in an inbox. */
+function priceChangeHTML(p){
+  var pc = priceChange(p), price = fundPrice(p);
+  if(!price) return '';
+  var mine = myRole();
+  if(!pc && mine !== 'municipality') return '';
+  if(!pc && !canAskPrice(p)) return '';
+
+  if(pc){
+    var up = pc.now > pc.was, diff = Math.abs(pc.now - pc.was);
+    var body = '<div class="pcnow"><b>' + money(pc.was) + '</b>' +
+      '<i class="pcar">\u2192</i><b class="pcto">' + money(pc.now) + '</b>' +
+      '<em class="' + (up ? 'pcup' : 'pcdn') + '">' + (up ? '+' : '\u2212') +
+      money(diff) + '</em></div>' +
+      '<p class="cstnote">' + esc(pc.why || 'No reason given.') + '</p>' +
+      '<p class="cstnote">Asked by ' + esc(pc.by || 'the council') +
+      (pc.d ? ' \u00b7 ' + esc(pc.d) : '') + '.</p>';
+    var act = '';
+    if(canJudgePrice(p))
+      act = '<div class="pcdo">' +
+        '<button type="button" class="btn sm" data-pcok="' + p.id + '">' +
+          'Approve the new figure</button>' +
+        '<input class="wmswhy" type="text" data-pcwhy="' + p.id +
+          '" placeholder="Why you are refusing it">' +
+        '<button type="button" class="btn gh sm" data-pcno="' + p.id + '">' +
+          'Refuse it</button></div>' +
+        '<p class="cstnote">Approving moves the figure and re-settles the ' +
+        'split, so sponsors are never asked for more than half of the new ' +
+        'total.</p>';
+    else if(mine === 'municipality' && can('Assign a job to someone'))
+      act = '<div class="pcdo"><button type="button" class="btn gh sm" ' +
+        'data-pcdrop="' + p.id + '">Take the request back</button></div>';
+    return '<div class="cstbox fundbox pcbox"><div class="kick">Change of price</div>' +
+      body + act +
+      (canJudgePrice(p) ? '' : '<p class="cstnote">Waiting on a verifier. ' +
+        'The figure does not move until one signs for it.</p>') +
+      '</div>';
+  }
+
+  /* No request on it. Only the council sees this, and only the seats that
+     may move money on a job. */
+  var locked = fundLocked(p);
+  if(PCOPEN !== String(p.id))
+    return '<div class="cstbox fundbox pcbox"><div class="kick">Change of price</div>' +
+      '<p class="cstnote">' + (locked
+        ? 'Outsiders are in this one, so the figure is theirs as much as ' +
+          'yours. A change needs a verifier to approve it.'
+        : 'Nobody outside is in this one yet, so the figure is yours to set.') +
+      '</p><button type="button" class="btn gh sm" data-pcopen="' + p.id +
+      '">Change the price</button></div>';
+
+  return '<div class="cstbox fundbox pcbox"><div class="kick">Change of price</div>' +
+    '<div class="fbrow"><span>New total</span>' +
+    '<input class="fbin" type="text" inputmode="numeric" value="' + price +
+      '" data-pcnew="' + p.id + '"></div>' +
+    '<input class="wmswhy" type="text" data-pcwhy="' + p.id +
+      '" placeholder="Why it has to change">' +
+    '<div class="pcdo">' +
+    '<button type="button" class="btn sm" data-pcask="' + p.id + '">' +
+      (locked ? 'Ask the verifier' : 'Set it') + '</button>' +
+    '<button type="button" class="btn gh sm" data-pcopen="">Cancel</button>' +
+    '</div>' +
+    '<p class="cstnote">' + (locked
+      ? 'This goes to a verifier. Nothing moves until one approves it.'
+      : 'This takes effect at once, and the split re-settles with it.') +
+    '</p></div>';
+}
 function fundPanelHTML(p){
   if(myRole() !== 'municipality') return '';
   var price = fundPrice(p);
@@ -14646,8 +14775,10 @@ function fundPanelHTML(p){
   return '<div class="cstbox fundbox">' +
     '<div class="kick">Who pays for this</div>' +
     '<div class="fbrow"><span>Total</span><b>' + money(price) + '</b>' +
-      (lock ? '<em class="fblock" title="Changing this needs a verifier to ' +
-        'approve.">\ud83d\udd12 locked</em>' : '') + '</div>' +
+      (priceChange(p)
+        ? '<em class="fblock pcwait">change asked</em>'
+        : lock ? '<em class="fblock" title="Changing this needs a verifier to ' +
+          'approve.">\ud83d\udd12 locked</em>' : '') + '</div>' +
     '<div class="fbrow"><span>The council pays</span>' +
       (may
         ? '<input class="fbin" type="text" inputmode="numeric" value="' + mine +
@@ -19696,7 +19827,7 @@ VIEWS.work = function(parts){
           '<div class="wrecc">' +
             quickActionsHTML(p, true) +
             extPanelHTML(p, rk) +
-            routeCardHTML(p) + fundPanelHTML(p) +
+            routeCardHTML(p) + fundPanelHTML(p) + priceChangeHTML(p) +
             cstatPanelHTML(p) + mergePanelHTML(p) +
             logPanelHTML(p) + signPanelHTML(p) +
             vcheckHTML(p) + msPanelHTML(p) + phasesHTML(p) +
@@ -20470,6 +20601,7 @@ document.addEventListener('click', function(ev){
     '[data-dseas],[data-dsort],[data-scope],[data-scopex],[data-scopeq],' +
     '[data-scopeopen],' +
     '[data-car],[data-back],[data-mstick],[data-mssend],[data-msok],[data-msno],' +
+    '[data-pcopen],[data-pcask],[data-pcdrop],[data-pcok],[data-pcno],' +
     '[data-sgc],[data-sgv],' +
     '[data-vcopen],' +
     '[data-phase],' +
@@ -20529,6 +20661,69 @@ document.addEventListener('click', function(ev){
      under the invoice limit; the verifier does them on the paying milestones
      of work above it. Same two presses either way, so the record cannot
      disagree with itself about what happened. */
+  /* ---- the price change, both sides of it ---- */
+  var pco = t.getAttribute('data-pcopen');
+  if(pco !== null){ PCOPEN = pco || null; route(); return; }
+  var pca = t.getAttribute('data-pcask');
+  if(pca){
+    var aj = proj(pca);
+    if(aj && canAskPrice(aj)){
+      var ai = document.querySelector('[data-pcnew="' + pca + '"]');
+      var av = ai ? Math.max(0, Math.round(+String(ai.value).replace(/[^0-9.]/g, '') || 0)) : 0;
+      var aw = document.querySelector('[data-pcwhy="' + pca + '"]');
+      var awhy = aw && String(aw.value || '').trim();
+      var was = fundPrice(aj);
+      if(av && av !== was){
+        if(fundLocked(aj)){
+          /* Outsiders are in it, so this is a request and nothing else. */
+          aj.pch = { was:was, now:av, why:awhy || 'No reason given.',
+            by:myOrg() || 'The council', d:todayLabel() };
+          logAuto(aj, 'Price change asked \u2014 ' + money(was) + ' to ' +
+            money(av) + (awhy ? ': ' + awhy : ''));
+        } else {
+          applyPrice(aj, av);
+          logAuto(aj, 'Price set \u2014 ' + money(was) + ' to ' + money(av) +
+            (awhy ? ': ' + awhy : ''));
+        }
+      }
+      PCOPEN = null;
+    }
+    route(); return;
+  }
+  var pcd = t.getAttribute('data-pcdrop');
+  if(pcd){
+    var dj = proj(pcd);
+    if(dj && priceChange(dj) && myRole() === 'municipality' &&
+       can('Assign a job to someone')){
+      logAuto(dj, 'Price change withdrawn by ' + (myOrg() || 'the council'));
+      delete dj.pch;
+    }
+    route(); return;
+  }
+  var pck = t.getAttribute('data-pcok');
+  if(pck){
+    var kj = proj(pck), kc = kj && priceChange(kj);
+    if(kc && canJudgePrice(kj)){
+      applyPrice(kj, kc.now);
+      logAuto(kj, 'Price change approved by ' + signingOrg() + ' \u2014 ' +
+        money(kc.was) + ' to ' + money(kc.now));
+      delete kj.pch;
+    }
+    route(); return;
+  }
+  var pcn = t.getAttribute('data-pcno');
+  if(pcn){
+    var rj = proj(pcn), rc = rj && priceChange(rj);
+    if(rc && canJudgePrice(rj)){
+      var rw = document.querySelector('[data-pcwhy="' + pcn + '"]');
+      var rwhy = (rw && String(rw.value || '').trim()) ||
+        'Refused with no reason given.';
+      logAuto(rj, 'Price change refused by ' + signingOrg() + ' \u2014 ' +
+        money(rc.was) + ' stands. ' + rwhy);
+      delete rj.pch;
+    }
+    route(); return;
+  }
   var mok = t.getAttribute('data-msok');
   if(mok){
     var op = mok.split('|'), oj = proj(op[0]), oi = +op[1];
@@ -25099,11 +25294,10 @@ var VORG = (typeof SEATWHO !== 'undefined' && SEATWHO.verifier && SEATWHO.verifi
 function vRegister(){ return D.projects.filter(needsVerifier); }
 /* A council has put its figure up and it needs signing before it stands. */
 function vPrices(){ return stagedToPrice(); }
-/* HIS 4.3a, and it is honest that it is empty: the council's funding box
-   locks the moment outsiders are in, and fundLocked says a change needs this
-   desk to approve it \u2014 but nothing anywhere files the request. The page says
-   so rather than showing a queue that cannot fill. */
-function vChanges(){ return []; }
+/* HIS 4.3a, built 31 Dec. The lock had been telling councils for weeks that
+   a change needs a verifier, with no way to ask and no way to answer. Now a
+   council files one and it lands here. */
+function vChanges(){ return D.projects.filter(priceChange); }
 /* The milestones that are this desk's to pass: submitted, on work over the
    limit, and releasing money. Pairs, not projects, so the row can name
    which milestone and what it pays. */
@@ -25159,9 +25353,9 @@ var VTREE = [
 var VWHY = {
   price:  'No council is waiting on a price signature. A job appears here ' +
     'once a council has put its own figure on work over the invoice limit.',
-  change: 'Nothing files a price change for approval yet. The council\u2019s ' +
-    'funding box locks as soon as a firm or a sponsor is in, and changing a ' +
-    'locked figure is meant to come here \u2014 the request itself is not built.',
+  change: 'No council is asking to move a figure. One arrives here when a ' +
+    'council wants to change the price of a job that a firm or a sponsor is ' +
+    'already in \u2014 its own jobs it changes itself.',
   ms:     'No milestone is waiting. One arrives when a firm sends a ' +
     'milestone that releases money, on work over the invoice limit.',
   check:  'No finished job is waiting on your signature. Cheaper work ' +
