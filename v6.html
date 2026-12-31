@@ -20450,8 +20450,12 @@ function seatRailHTML(rk){
 VIEWS.work = function(parts){
   var p = proj(parts[0]);
   if(!p) return notFound('No request with that number.');
-  if(OPENP.id !== p.id){ OPENP.id = p.id; OPENP.tab = 'who'; OPENP.phase = 0; OPENP.img = 0; }
-  if(OPENP.tab !== 'who' && OPENP.tab !== 'talk') OPENP.tab = 'who';
+  /* HIS YES, 31 Dec: folded shut. Who's involved stood open on every visit
+     and was the tallest block on the page, about half a screen, under a
+     page that is read for its action box. Neither tab is open until one is
+     pressed; pressing the open one shuts it again. */
+  if(OPENP.id !== p.id){ OPENP.id = p.id; OPENP.tab = ''; OPENP.phase = 0; OPENP.img = 0; }
+  if(OPENP.tab !== 'who' && OPENP.tab !== 'talk') OPENP.tab = '';
   var tab = OPENP.tab, rk = myRole() || 'resident';
   var title = p.t || '(untitled report)';
   var d = DASH[rk], back = WBACK[rk] || 'home';
@@ -20517,7 +20521,8 @@ VIEWS.work = function(parts){
                 '" data-ptab="' + t[0] + '">' + esc(t[1]) +
                 (n ? '<em>' + num(n) + '</em>' : '') + '</button>'; }).join('') +
             '</div>' +
-            '<div class="pane" id="ppane">' + paneFor(p, tab) + '</div>' +
+            '<div class="pane" id="ppane"' + (tab ? '' : ' hidden') + '>' +
+              (tab ? paneFor(p, tab) : '') + '</div>' +
           '</div>' +
           '<div class="wrecr">' + actBoxHTML(p) + workPriceHTML(p) + '</div>' +
         '</div>' +
@@ -20532,6 +20537,8 @@ VIEWS.project = function(parts){
   var p = proj(parts[0]);
   if(!p) return notFound('No request with that number.');
   if(OPENP.id !== p.id){ OPENP.id = p.id; OPENP.tab = 'desc'; OPENP.phase = 0; OPENP.img = 0; }
+  /* The staff page can leave no tab open; this page always shows one. */
+  if(!OPENP.tab) OPENP.tab = 'desc';
   var tab = OPENP.tab;
   var body = paneFor(p, tab);
   var title = p.t || '(untitled report)';
@@ -22032,10 +22039,29 @@ document.addEventListener('click', function(ev){
   }
   var ptab = t.getAttribute('data-ptab');
   if(ptab){
+    /* On the staff page the tabs fold: the open one, pressed, shuts. */
+    if(t.closest('.wrecc') && OPENP.tab === ptab){
+      OPENP.tab = '';
+      t.classList.remove('on');
+      el('ppane').innerHTML = ''; el('ppane').hidden = true;
+      return;
+    }
     OPENP.tab = ptab;
-    qa('.tabs button').forEach(function(b){ b.classList.toggle('on', b === t); });
+    /* By name, not by which button was pressed: "Add a note" in the page
+       head opens Discussion too, and it is not one of the tabs, so matching
+       on the button left no tab lit. */
+    qa('.tabs button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-ptab') === ptab); });
     var p = proj(OPENP.id);
+    el('ppane').hidden = false;
     el('ppane').innerHTML = paneFor(p, ptab);
+    /* Opened from the page head, the pane is a screen or two below with
+       nothing to say it opened. Bring it up. */
+    if(!t.closest('.tabs')){
+      var py = el('ppane').getBoundingClientRect().top + window.pageYOffset - 160;
+      try { window.scrollTo({ top:py, behavior:'instant' }); }
+      catch(e){ window.scrollTo(0, py); }
+    }
     if(ptab === 'desc') buildMini(p);
     return;
   }
