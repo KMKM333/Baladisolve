@@ -1,8 +1,8 @@
 # To do
 
-Regrouped 31 December 2026, on his word, into his four groups plus two more.
+Regrouped 31 December 2026, on his word, into his four groups plus three more.
 **Old numbers are kept**, so every earlier note still points at the right item.
-New items are numbered 8.x. Finished work is at the bottom under Done.
+New items are numbered 8.x and 9.x. Finished work is at the bottom under Done.
 
 Vocabulary note: he wrote "16k rule" from habit. He named it himself —
 **"major works"** in public, **"over the invoice limit"** in the app.
@@ -107,6 +107,21 @@ Push and pull, Nahnoo, diaspora money. Thinking, not building.
 | 5.14m | Push and pull · **HIS POSITIONING: the middle ground** | **His decision, 29 Dec.** We sit between Nahnoo and the council, and we **strengthen the case rather than side with the council**. Not a council tool campaigners may also use — **neutral infrastructure that produces facts**. What we already have does the work: a **price** turns a demand into a proposal; **money already pledged kills “there is no budget”**, the refusal every campaign gets; a **backing count** is a fact not an opinion; the **chain in public** is Municipalities under the Spotlight built in by default; the **verifier** that proves work was done equally proves it was not. **The design rule: neutral mechanics, never advocacy language.** The moment a page says “the council is failing” the middle ground is gone. `NAHNOO.md` §7.
 | 5.14n | Positioning · **How we fund it: follow Nahnoo** | **HIS DECISION, 29 Dec: model 2 — grants and foundations, the way Nahnoo is funded, if we partner with them for the vision.** That buys independence from the councils, which is the condition the middle ground (5.14m) depends on. **Nahnoo's own funders, confirmed:** the **Ford Foundation** (the craftsmanship campaign) and the **United Nations** (implementation services; UNOPS' logo is on their homepage), plus a 2021 Fondation Ghazal / Fondation de France prize, a donate button and volunteers. Public crowdfunding is negligible — a 2024 appeal raised **$1,626 of $40,000**, so it is not a funding route. **The two costs of this model, eyes open:** it is project by project, so independence from councils is traded for dependence on donor priorities; and **we would be competing for the same pot as the organisations we want to partner with** — which is an argument for applying WITH Nahnoo rather than beside them. `NAHNOO.md` §7b.
 | 5.14o | Positioning · **What it costs us, and one thing it breaks** | **Some councils will refuse to join.** A council that sees “waiting on this council, 94 days” published knows what that is. Accept it before it happens. **And `waitDays` has to become real:** days-at-this-step is currently a hash of the request id, not a measured date — indefensible the moment it is part of a case. Real dates are in `tl.start`. Note we may already have crossed this line: the council record pages publish *Beirut: 29 requests, 0 certified*.
+
+## G. Going live
+
+Added 31 Dec, on his word. What stands between the demo and real use. Items
+9.1 to 9.5 are his five production steps of 19 Sep 2026, in his order.
+
+| # | Item | What it means |
+|---|---|---|
+| 9.1 | **Database** | Built and live since 19 Sep. One part open: the daily Baladi Map import still writes to a file, not to the database. He adds the key himself. |
+| 9.2 | **Accounts** | Real sign-in, and a screen where he approves each council, contractor and verifier. Today every account is a demo switch. |
+| 9.3 | **The rules, enforced** | Who may press what, and in what order, checked by the database and not only by the page. The B items feed this. |
+| 9.4 | **Real verifiers** | One governorate, one accrediting body, five verifiers. His conversations to have; slowest step. |
+| 9.5 | **Real money** | We never hold funds. A bank or licensed custodian holds them and releases on a passed milestone. Pilot kept small. |
+| 9.6 | **Arabic and French** | English is written first; the other two are topped up afterwards and are behind. |
+| 9.7 | **v6 replaces the old site** | The live address still shows the old site. v6 is local only. Goes live only on his word. |
 
 ## F. Not sorted yet
 
