@@ -7655,8 +7655,8 @@ var ROUTE = {
     watch:'No competition on this one, so the reason given is the only thing standing ' +
       'between an appointment and a favour. It is public.' },
   bids:  { n:'Open to bids', who:'whichever expert wins the bid',
-    line:'Experts bid inside the published bracket. The council and, on staged work, a ' +
-      'verifier approve the winner.',
+    line:'Experts bid inside the published bracket. The council and, on work over the ' +
+      'invoice limit, a verifier approve the winner.',
     watch:'The slowest route, and the only one where the price is tested by somebody with ' +
       'an interest in winning.' },
   /* HIS CALL, 30 Dec: "Crew and a contractor" is gone. It was his own
@@ -7882,8 +7882,14 @@ function msRowHTML(p, i, nm){
     said = esc(r.why || 'The council sent this back.') +
       ' Redo it and send it again.';
   } else if(st === 'submitted'){
-    said = 'With the council since ' + esc(r.d || 'today') + '.' +
-      (pays ? ' ' + money(pays) + ' moves when they accept it.' : '');
+    /* Over the invoice limit a release point is the verifier's to pass, and
+       this still told the firm it was "with the council" and that the money
+       moved "when they accept it". */
+    var byV = msVerifierSigns(p, i);
+    said = 'With ' + (byV ? 'a verifier' : 'the council') + ' since ' +
+      esc(r.d || 'today') + '.' +
+      (pays ? ' ' + money(pays) + ' moves when they ' + (byV ? 'pass' : 'accept') +
+        ' it.' : '');
   } else {
     var gap = msProofGap(p, i, r);
     said = gap ? esc(gap) : 'Ready to send to the council.';
@@ -8058,8 +8064,8 @@ function signPanelHTML(p){
       '<ul class="wsg">' + rows(signQuality(p)) + '</ul></div>' +
     signPressHTML(p) +
     (signNeedsVerifier(p) ? '' :
-      '<p class="wr-w">No verifier is sent to this one. It is under the invoice limit or it is not ' +
-      'staged work, and a $350 visit against a job this size would cost more than it ' +
+      '<p class="wr-w">No verifier is sent to this one. It is under the invoice limit, ' +
+      'and a $350 visit against a job this size would cost more than it ' +
       'protects. Evidenced and auditable, not independently inspected \u2014 the record ' +
       'says which.</p>') +
   '</div>';
@@ -10493,7 +10499,7 @@ var STAGE_TEXT = {
     'allows. On work over the invoice limit a verifier signs the figure before it stands. The ' +
     'request is certified at this point, and not before.',
   bid:'The work goes to an outside firm. Either experts bid inside the bracket and the ' +
-    'council — with a verifier on staged work — approves the winner, or the council goes ' +
+    'council — with a verifier on work over the invoice limit — approves the winner, or the council goes ' +
     'straight to a firm it already works with and publishes the reason. This step exists ' +
     'only where somebody outside does the work; its own crew skips it.',
   fund:'Sponsors pay in. The money waits in escrow.',
@@ -17693,7 +17699,7 @@ function docsHTML(p){
         : '<li><span class="dc-off">' + body + '</span></li>'; }).join('') +
     '</ul>' +
     '<p class="dc-note">Supplied by the council and the expert. None of it has been ' +
-      'independently checked yet \u2014 a verifier has to price the job before any of these ' +
+      'independently checked yet \u2014 a verifier has to sign the price before any of these ' +
       'figures count on this platform.</p>' +
   '</details>';
 }
@@ -19339,22 +19345,25 @@ function provenanceHTML(p){
     ['Certified & signed off', p.cert || 'No certifying body yet',
       p.certSt === 'certified'
         ? 'Checked against technical and regulatory standards before it could open for pledges.'
-        : 'Awaiting certification \u2014 it cannot be priced or funded until this clears.'],
+        : 'Awaiting certification \u2014 it cannot be funded until this clears.'],
     ['Contract', bid ? expertName(p) : 'No expert assigned yet',
       bid ? (reached >= 3
               ? 'Matched on ' + tyLabel(p) + ', the expertise this problem needs, and won ' +
                 'inside the published bracket.'
               : 'Named on the record, but no bidding has taken place. Experts bid once the ' +
-                'council has certified the scope and a verifier has priced it.')
-          : 'Experts bid once the council has certified the scope and a verifier has priced it.'],
+                'council has certified it.')
+          : 'Experts bid once the council has certified it.'],
     ['Funding',
       p.quoted ? 'Quoted ' + money(p.goal) : p.goal ? money(p.raised) + ' of ' + money(p.goal)
         : 'Not priced yet',
-      p.quoted ? 'The supplier\u2019s own figure. Nothing can be pledged until a verifier has ' +
-          'set the bracket.'
-        : !p.goal ? 'No bracket yet. A verifier has to price it before anything can be pledged.'
+      /* HIS RULE, and these four lines predated it: the COUNCIL prices, and
+         a verifier signs that figure only on work over the invoice limit.
+         "A verifier has to price it" stood on 104 of the 127 job pages. */
+      p.quoted ? 'The supplier\u2019s own figure. Nothing can be pledged until the council ' +
+          'has put up a figure and a verifier has signed it.'
+        : !p.goal ? 'No price yet. The council has to price it before anything can be pledged.'
         : pct >= 100 ? 'Fully funded. Released only against verified milestones.'
-          : pct + '% raised so far. Held in escrow until a verifier signs a milestone.']
+          : pct + '% raised so far. Held in escrow until a milestone is passed.']
   ];
   return '<details class="prov"><summary>How this reached funding</summary><ol>' +
     rungs.map(function(r, i){
