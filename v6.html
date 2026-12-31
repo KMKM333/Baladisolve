@@ -7681,8 +7681,23 @@ function canAccept(p){ return myRole() === 'municipality'; }
    paying milestones are where an independent signature earns its fee: 4 or 5
    of them per job rather than 7, which on the smallest major job is the
    difference between the checks costing 13.6% of the work and 7.8%. */
+/* HIS CORRECTION, 31 Dec: over the invoice limit means a verifier. Full
+   stop. This read `msPaysCash(p, i) > 0`, which quietly added a second
+   condition the rule never had \u2014 that somebody be invoiced \u2014 because
+   msPays answers 0 on a job a council does with its own crew. So the two
+   largest jobs on the platform, $339,945 of solar plant and $38,608 of
+   street lighting, sat on the verifier's register and had every one of
+   their milestones accepted by the council alone. The biggest job here was
+   the least checked.
+
+   A release point is a point in the template whether or not an invoice
+   lands on it, so that is what to test. The refinement he approved stands:
+   release points, not every milestone. */
+function msIsRelease(p, i){
+  return relOf(p).some(function(r){ return r[1] === i; });
+}
 function msVerifierSigns(p, i){
-  return needsVerifier(p) && msPaysCash(p, i) > 0;
+  return needsVerifier(p) && msIsRelease(p, i);
 }
 function msAcceptor(p, i){ return msVerifierSigns(p, i) ? 'verifier' : 'municipality'; }
 function canPassMilestone(p, i){ return myRole() === msAcceptor(p, i); }
@@ -7699,7 +7714,12 @@ function msRowHTML(p, i, nm){
   /* Past and future say nothing about state. Only the one in hand does. */
   var tag = where === 'here' && st
     ? '<i class="wmst wmst-' + st + '">' + esc(MSTATE[st].n) + '</i>' : '';
-  var right = pays ? money(pays) : isExternal(p) ? '\u2014' : 'no payment';
+  /* NEW LABEL, for his wording audit: on a council-crew job over the limit
+     a release point carries no invoice but still carries the verifier, and
+     "no payment" was the only thing this column could say about it. */
+  var right = pays ? money(pays)
+    : msIsRelease(p, i) ? 'stage check'
+    : isExternal(p) ? '\u2014' : 'no payment';
   var said;
   if(where === 'past'){
     said = r
@@ -7819,9 +7839,18 @@ function msPanelHTML(p){
     '<h3 class="wr-n">' + (all ? 'Every milestone passed'
       : 'Milestone ' + num(at + 1) + ' of ' + num(ms.length) +
         (st ? ' \u00b7 ' + MSTATE[st].n : '')) + '</h3>' +
+    /* Three cases, not two. A council-crew job over the invoice limit used
+       to be told the same thing as a $900 one \u2014 that nobody is invoiced and
+       a photograph is the check \u2014 which stopped being true the moment the
+       verifier started signing its release points. */
     '<p class="wr-l">' + (ext
       ? 'Each milestone needs a photograph before the next one starts, and ' +
         'that is what releases its share of the money.'
+      : needsVerifier(p)
+      ? 'The council\u2019s own crew is doing this one out of its own budget, ' +
+        'so nobody is invoiced and no money moves on a milestone. It is over ' +
+        'the invoice limit all the same, so a verifier signs the stages \u2014 ' +
+        'the check follows the size of the job, not who is being paid.'
       : 'The council\u2019s own crew is doing this one out of its own budget, ' +
         'so nobody is invoiced and no money moves on a milestone. Each one ' +
         'still needs a photograph and a note before the next starts.') + '</p>' +
@@ -7837,12 +7866,12 @@ function msPanelHTML(p){
 function signPressHTML(p){
   var g = signOf(p), out = '';
   if(myRole() === 'municipality')
-    out += '<button type="button" class="btn sm' + (g.council ? ' ghost' : '') +
+    out += '<button type="button" class="btn sm' + (g.council ? ' gh' : '') +
       '" data-sgc="' + p.id + '">' +
       (g.council ? 'Withdraw the council\u2019s approval' : 'Approve the finished work') +
       '</button>';
   if(myRole() === 'verifier' && signNeedsVerifier(p))
-    out += '<button type="button" class="btn sm' + (g.ver ? ' ghost' : '') +
+    out += '<button type="button" class="btn sm' + (g.ver ? ' gh' : '') +
       '" data-sgv="' + p.id + '">' +
       (g.ver ? 'Withdraw your signature' : 'Sign it off') + '</button>';
   if(!out) return '';
@@ -14661,7 +14690,7 @@ function mergePanelHTML(p){
       return '<li><a href="#/work/' + m.id + '">' + esc(m.t || '(untitled)') + '</a>' +
         '<span>' + num(m.conf || 0) + ' confirmed \u00b7 ' + esc(m.bm || '#' + m.id) +
         '</span>' +
-        (may ? '<button type="button" class="btn sm ghost" data-unmg="' + m.id +
+        (may ? '<button type="button" class="btn sm gh" data-unmg="' + m.id +
           '">Separate again</button>' : '') + '</li>'; }).join('') + '</ul>' +
     '<p class="cstnote">' + num(kids.length + 1) + ' reports, one job. ' +
       'Confirmations went from ' + num(p.conf || 0) + ' to ' + num(confOf(p)) +
