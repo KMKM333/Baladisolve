@@ -15476,9 +15476,33 @@ function chain4HTML(rk, d, tk){
   var mine = keys.filter(isMine).length;
   /* Folded, it still answers the one question worth a glance: how many of
      the six steps are yours, and how many requests sit on them. */
-  var minec = keys.filter(isMine).reduce(function(a, k){
+  /* HIS CALL, 31 Dec: this line is the council's own town, whichever view
+     the sidebar is on. In All Lebanon it read "146 waiting on you" over 127
+     jobs, nearly all of them other towns' jobs the council cannot press.
+     And it counts JOBS, each once. It used to add up the lists, and a
+     certified job sits in Certified and again in Your own crew or Signed
+     off: Baalbek read 9 waiting with 4 jobs, and 14 towns read more
+     waiting than they hold. The steps below still show what each door
+     opens, so those are left as they are. */
+  var minec = 0, mseen = {};
+  keys.filter(isMine).forEach(function(k){
     var c = byStep[k];
-    return a + (c ? mineCount(c) : 0); }, 0);
+    if(!c) return;
+    wsGroups(rk, d).forEach(function(g){
+      if(!g.s || CSTEP_OF[g.s] !== c.k) return;
+      var skip = {};
+      (g.notot || []).forEach(function(x){ skip[x] = 1; });
+      g.t.forEach(function(tk2){
+        if(skip[tk2]) return;
+        var t = d.tabs.filter(function(x){ return x.k === tk2; })[0];
+        (t ? t.list() : []).forEach(function(p){
+          if(!p || mseen[p.id]) return;
+          if(rk === 'municipality' && !ownJob(p)) return;
+          mseen[p.id] = 1; minec++;
+        });
+      });
+    });
+  });
   return '<div class="chain cflow' + (CHFOLD ? ' shut' : '') + '">' +
     '<button type="button" class="chfold" data-chfold="1">' +
       '<span class="cf-l">The whole chain</span>' +
