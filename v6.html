@@ -4382,6 +4382,36 @@ button.c4st:hover>i{border-color:var(--navy)}
 .fundbox .fbin:focus{outline:2px solid var(--navy);outline-offset:1px;
   border-color:var(--navy)}
 .fundbox .lockn{color:var(--warn)}
+/* ---- a firm's own bid, and the field it went up against ---- */
+.xbid{padding:11px 0;border-top:1px solid var(--line2)}
+.xbid:first-child{border-top:0;padding-top:2px}
+.xbidt{display:block;font-size:13.5px;color:var(--ink);text-decoration:none;
+  font-weight:600}
+.xbidt:hover{color:var(--accent)}
+.xbidt b{font-family:var(--mono);font-weight:600;color:var(--faint);
+  margin-right:6px}
+.xbidm{display:flex;align-items:baseline;gap:8px;margin:5px 0 7px}
+.xbidm span{font-size:12px;color:var(--dim)}
+.xbidm b{font-size:14px;font-weight:600;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+.xbidm .xbidw{margin-left:auto;font-family:var(--mono);font-size:11px;
+  color:var(--faint)}
+.xbo{font-style:normal;font-size:10.5px;font-family:var(--mono);
+  padding:2px 6px;border-radius:3px}
+.xbo-won{color:var(--navy);background:var(--navy-soft)}
+.xbo-lost{color:var(--warn);background:var(--warn-soft)}
+.xbo-waiting{color:var(--faint);background:var(--line2)}
+/* The field. A figure on its own says nothing; against the others it is
+   the whole story of why the job went where it went. */
+.xbidf{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);
+  padding-left:10px}
+.xbidf li{display:flex;align-items:baseline;gap:8px;padding:2px 0;
+  font-size:11.5px;color:var(--faint)}
+.xbidf li b{font-variant-numeric:tabular-nums;font-weight:600;
+  margin-left:auto;color:var(--dim)}
+.xbidf li.me span,.xbidf li.me b{color:var(--ink);font-weight:600}
+.xbidf li em{font-style:normal;font-family:var(--mono);font-size:10px;
+  color:var(--navy)}
 /* ---- a price being argued about (HIS 4.3a) ----
    The box carries .fundbox as well as .pcbox so the row, the input and the
    badge are the funding box's own, measured once and not restated here.
@@ -18318,6 +18348,23 @@ function msCanSubmit(p, i){
   var k = msState(p, i);
   return (k === 'working' || k === 'rejected') && !msProofGap(p, i);
 }
+/* HOW MUCH OF A JOB HAS BEEN RELEASED, as a fraction. The sponsor's seat
+   needed this and could not have it: until the verifier's presses were
+   built, nothing in the record said a milestone had been signed off, so
+   release could only be told per whole job \u2014 finished meant gone, anything
+   else meant held. A milestone now carries its own verified state, so the
+   honest answer exists and every seat can read the same one. */
+function msReleasedPct(p){
+  /* A finished job is wholly released, whatever its stages say. signDone
+     is what sets 'complete', so completion IS the last release \u2014 and two
+     of the sponsor's four jobs finished before anything recorded stages at
+     all. Reading only the stages on those told him $0 had gone to work that
+     is built and signed off, which is a worse lie than the per-job rule it
+     replaced. The stages are the detail; completion is the floor. */
+  if(p.st === 'complete') return 100;
+  return relOf(p).filter(function(r){ return msIsVerified(p, r[1]); })
+    .reduce(function(a, r){ return a + (r[0] || 0); }, 0);
+}
 /* Money accepted so far: the tranches on milestones that passed. */
 function msReleased(p){
   if(!isExternal(p)) return 0;
@@ -24142,6 +24189,37 @@ function xOpenToBids(){
        winner recorded is the real test. */
     return xIsOpenToBids(p); });
 }
+/* HIS CALL, 31 Dec: put the firm's own bids somewhere. They were already
+   recorded \u2014 bs4-bids.js carries every bidder on sixteen jobs with the
+   figure and the day it went in \u2014 and two lists read them, but between
+   them they could only show a bid that is waiting and a bid that lost. The
+   one a firm most wants to see, the bid it WON, appeared nowhere as a bid:
+   the job simply turned up under Current projects with no sign of what had
+   been offered for it. A firm's own record of what it bid, and how each
+   one went, is one list and it was missing. */
+function myBid(p){
+  var b = bidsOf(p);
+  if(!b) return null;
+  var row = (b.bids || []).filter(function(x){ return x.org === X7ORG; })[0];
+  if(!row) return null;
+  var w = b.won || null;
+  return { usd:row.usd || 0, when:row.when || '',
+    out: !w ? 'waiting' : (w === X7ORG ? 'won' : 'lost'),
+    beat: w && w !== X7ORG ? w : null };
+}
+function xAllBids(){ return D.projects.filter(myBid); }
+/* What the others offered on the same job, which is the only way a figure
+   means anything. Lowest first, the firm's own marked. */
+function bidFieldHTML(p){
+  var b = bidsOf(p);
+  if(!b || !(b.bids || []).length) return '';
+  var rows = b.bids.slice().sort(function(x, y){ return (x.usd || 0) - (y.usd || 0); });
+  return '<ul class="xbidf">' + rows.map(function(x){
+    var me = x.org === X7ORG;
+    return '<li' + (me ? ' class="me"' : '') + '><span>' + esc(x.org) + '</span>' +
+      '<b>' + money(x.usd || 0) + '</b>' +
+      (x.won ? '<em>won</em>' : '') + '</li>'; }).join('') + '</ul>';
+}
 /* You bid, and are waiting to hear: your name is in the bids and nobody has
    won yet. */
 function xBidsSubmitted(){
@@ -24381,7 +24459,8 @@ var XTREE = [
     { k:'open',   n:'Open to bidding',  of:xOpenToBids },
     { k:'handed', n:'Chosen, not bid',  of:xHanded },
     { k:'sub',    n:'Bids submitted',   of:xBidsSubmitted },
-    { k:'lost',   n:'Bids lost',        of:xBidsLost }
+    { k:'lost',   n:'Bids lost',        of:xBidsLost },
+    { k:'allbids', n:'Every bid you put in', of:xAllBids }
   ] },
   { k:'fix', n:'Fix', kids:[
     { k:'cur',    n:'Current projects',   of:xCurrent },
@@ -24798,7 +24877,10 @@ var XWHY = {
   handed:'No council has chosen you without bidding. These are the ones under the invoice ceiling, where a council may go straight to a firm it already works with and publish the reason.'
 };
 
+/* allbids draws its own page above, so it must NOT resolve here \u2014 a node
+   match would send it to the generic job list and lose the figures. */
 function xNodeOf(k){
+  if(k === 'allbids') return null;
   var hit = null;
   XTREE.forEach(function(g){ g.kids.forEach(function(n){ if(n.k === k) hit = n; }); });
   return hit;
@@ -24806,6 +24888,34 @@ function xNodeOf(k){
 
 function xPageHTML(){
   if(XPICK === 'home') return xDashHTML();
+  /* The bid list answers a different question from every other list in
+     this rail \u2014 not "where is this job" but "what did I offer, and what
+     did it come to". A job row cannot say that, so this page draws its
+     own. */
+  if(XPICK === 'allbids'){
+    var bs = xAllBids();
+    var won = bs.filter(function(p){ return myBid(p).out === 'won'; }).length;
+    return '<div class="ph"><h3>Every bid you put in</h3><em>' + num(bs.length) +
+        (bs.length === 1 ? ' bid' : ' bids') +
+        (bs.length ? ' \u00b7 ' + num(won) + ' won' : '') + '</em></div>' +
+      '<div class="mbody"><section class="dbx">' +
+      (bs.length
+        ? bs.map(function(p){
+            var mb = myBid(p);
+            return '<div class="xbid">' +
+              '<a class="xbidt" href="#/work/' + p.id + '"><b>#' + p.id + '</b> ' +
+                esc((p.t || '').slice(0, 56)) + '</a>' +
+              '<div class="xbidm"><span>You offered</span><b>' + money(mb.usd) +
+                '</b><em class="xbo xbo-' + mb.out + '">' +
+                (mb.out === 'won' ? 'Won it'
+                 : mb.out === 'lost' ? 'Lost to ' + esc(mb.beat)
+                 : 'Waiting to hear') + '</em>' +
+                (mb.when ? '<span class="xbidw">' + esc(mb.when) + '</span>' : '') +
+              '</div>' + bidFieldHTML(p) + '</div>'; }).join('')
+        : '<div class="empty">You have not bid on anything. Open to bidding ' +
+          'is where the jobs you can bid on are.</div>') +
+      '</section></div>';
+  }
   var n = xNodeOf(XPICK);
   if(n){
     var rs = n.of();
@@ -25007,27 +25117,41 @@ var SORG = DEMO_SPONSOR;
 /* ---- the lists behind the rail ---- */
 function sOpen(){ return fundableList(); }
 function sBacked(){ return myPledges(SORG); }
-/* HIS yes, 30 Dec: a line for what has actually gone to the work.
-   The honest limit, and it is worth knowing: NOTHING in the record says a
-   milestone was signed off. The ledger carries events and states, the
-   phases carry their shares, and no row anywhere says "this share was
-   released". So release can only be told per whole job \u2014 a finished job's
-   money has gone, everything else is still held. Per-milestone release
-   needs a field that does not exist yet.
-   This is also why there is no separate "Finished" line: it would be the
-   same jobs as Released, named twice. */
+/* HIS yes, 30 Dec, and HIS CORRECTION 31 Dec: stage by stage, not job by
+   job. The old note here said per-milestone release "needs a field that
+   does not exist yet", and it was true when it was written \u2014 nothing in
+   the record said a milestone had been signed off, so a finished job's
+   money had gone and every other penny was held. The verifier's presses
+   built that field. A milestone carries its own verified state now, so a
+   job half-signed is half-released, which is what escrow has always meant
+   and what the page was unable to say.
+
+   A sponsor's money moves with the job's: if the stages passed so far come
+   to 40% of the work, 40% of what they gave has gone to it. Their pledge
+   buys a share of the whole job, not of one tranche. */
+function sPaidOut(p){
+  return Math.round(sGave(p) * msReleasedPct(p) / 100);
+}
+function sStillHeld(p){ return sGave(p) - sPaidOut(p); }
+/* A job is in one list or both: it is held until every stage has passed,
+   and it has paid out from the first one that does. */
 function sWaiting(){
-  return sBacked().filter(function(p){ return p.st !== 'complete'; });
+  return sBacked().filter(function(p){ return sStillHeld(p) > 0; });
 }
 function sReleased(){
-  return sBacked().filter(function(p){ return p.st === 'complete'; });
+  return sBacked().filter(function(p){ return sPaidOut(p) > 0; });
 }
-/* What this account gave to one list of jobs. */
+/* What this account gave to one job, and to a list of them. */
+function sGave(p){
+  return pledgesOf(p).filter(function(d){ return d.n === SORG; })
+    .reduce(function(b, d){ return b + (d.a || 0); }, 0);
+}
 function sSum(list){
-  return list.reduce(function(a, p){
-    return a + pledgesOf(p).filter(function(d){ return d.n === SORG; })
-      .reduce(function(b, d){ return b + (d.a || 0); }, 0); }, 0);
+  return list.reduce(function(a, p){ return a + sGave(p); }, 0);
 }
+/* The two money lines, now that a job can be in both lists at once. */
+function sHeldTotal(){ return sBacked().reduce(function(a, p){ return a + sStillHeld(p); }, 0); }
+function sOutTotal(){ return sBacked().reduce(function(a, p){ return a + sPaidOut(p); }, 0); }
 
 var STREE = [
   { k:'give', n:'Giving', kids:[
@@ -25194,13 +25318,16 @@ function sDashHTML(){
             ? 'Across ' + num(backed.length) +
               (backed.length === 1 ? ' job.' : ' jobs.')
             : 'Nothing yet. Open for funding is where to start.')) +
-        sCell('1/3/2/4', sNum('Still in escrow', money(sSum(sWaiting())), '',
-          'Yours, held until the work it paid for is finished and signed ' +
-          'off. Nobody can draw on it before then.')) +
-        sCell('1/4/2/5', sNum('Released to the work', money(sSum(sReleased())),
-          '', 'Gone out, against finished work. Release is told per job, ' +
-          'not per milestone \u2014 nothing in the record signs a milestone off ' +
-          'on its own yet.')) +
+        /* sHeldTotal/sOutTotal, not sSum of each list: a job half-signed
+           is in both lists now, and summing whole pledges across the two
+           would count that money twice. */
+        sCell('1/3/2/4', sNum('Still in escrow', money(sHeldTotal()), '',
+          'Yours, held against stages that have not been signed off yet. ' +
+          'Nobody can draw on it before they are.')) +
+        sCell('1/4/2/5', sNum('Released to the work', money(sOutTotal()),
+          '', 'Gone out, stage by stage, as each one was signed off. Your ' +
+          'money moves with the job\u2019s: stages worth 40% of the work ' +
+          'passed means 40% of what you gave has gone to it.')) +
         sCell('2/1/4/5', sBox('Closest to done',
           sListHTML(open.slice().sort(function(a, b){
             return stillWanted(a) - stillWanted(b); }).slice(0, 5), SWHY.open),
