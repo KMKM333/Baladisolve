@@ -9633,6 +9633,10 @@ function chainFlowHTML(cfg){
       (at === i || cfg.here === k ? 'here ' : '') +
       (at >= 0 && i > at && cfg.here !== k ? 'future ' : '') + (mine ? 'mine ' : '');
     var tgt = cfg.target ? cfg.target(k) : null;
+    /* HIS CALL, 31 Dec: on the council's dashboard a step opens its page
+       from the sidebar. It carried data-dtab, which that dashboard does not
+       read, so Certify, Fix and Completed were buttons that did nothing. */
+    var go6 = cfg.pick ? cfg.pick(k) : null;
     var body = cfg.body ? cfg.body(k) : '';
     /* HIS CALL, 29 Dec: 1, 2, 3 — not 01, 02, 03. One line, and every
        numbered chain on the platform follows, because chainFlowHTML is
@@ -9651,7 +9655,10 @@ function chainFlowHTML(cfg){
       '<span class="wtx"><b>' + esc(st.n) + '</b>' +
       '<i>' + esc(cfg.meta ? cfg.meta(k) : PUBSTEP_WHON[k]) + '</i>' +
       (body ? '<em class="wbody">' + body + '</em>' : '') + '</span>';
-    return tgt
+    return go6
+      ? '<li style="--ac:' + col + '" class="' + cls + 'pick"><button type="button" ' +
+          'data-s6go="' + esc(go6) + '">' + inner + '</button></li>'
+      : tgt
       ? '<li style="--ac:' + col + '" class="' + cls + 'pick"><button type="button" ' +
           'data-dtab="' + esc(tgt) + '">' + inner + '</button></li>'
       : '<li style="--ac:' + col + '" class="' + cls.replace(/\s+$/, '') + '">' +
@@ -15427,7 +15434,7 @@ function pubStepCount(c){
   var ks = c.covers || [c.k];
   return pool().filter(function(p){ return ks.indexOf(stageOf(p)) >= 0; }).length;
 }
-function chain4HTML(rk, d, tk){
+function chain4HTML(rk, d, tk, pickOf, countOf){
   /* Which of the four the open page sits inside, read off the group the tab
      belongs to, so the ring and the rail cannot disagree. */
   var here = null;
@@ -15548,9 +15555,16 @@ function chain4HTML(rk, d, tk){
     mine:isMine,
     meta:function(k){
       var c = byStep[k];
+      /* A step's number is what its door opens. Where the seat says how
+         many its page holds, that is the number: Choueifat's Certify read
+         4 over a page of 5, because a job at Price waiting on a verifier
+         is in none of the dashboard's lists. */
+      var own = isMine(k) && countOf ? countOf(k) : null;
       return (isMine(k) ? 'You' : PUBSTEP_WHON[k]) + ' \u00b7 ' +
-        num(isMine(k) && c ? mineCount(c) : chainCount(k)); },
+        num(own != null ? own
+          : isMine(k) && c ? mineCount(c) : chainCount(k)); },
     target:tabFor,
+    pick:pickOf ? function(k){ return isMine(k) ? pickOf(k, ext) : null; } : null,
     here:here,
     note:ext
       ? 'Dashed = only on some requests. Bringing in a contractor adds Contract, ' +
@@ -24582,6 +24596,26 @@ function railLine(n, cls){
     '<span class="n' + (n.v ? '' : ' z') + '">' + n.v + '</span></button>';
 }
 var FOLD = {};
+/* Which sidebar page a step on the dashboard's chain opens. Fix has two
+   pages, one per side: it opens the side that holds the jobs, and when both
+   do, the side the chain's Internal / External switch is on. Completed is
+   the sidebar's Completed group, both of its lines on one page. */
+function stepPage(k, ext){
+  if(k === 'certify') return 'certify';
+  if(k === 'done') return 'completed';
+  if(k === 'fix'){
+    var a = cnt('fixcrew'), b = cnt('fix');
+    if(a && !b) return 'fixcrew';
+    if(b && !a) return 'fix';
+    return ext ? 'fix' : 'fixcrew';
+  }
+  return null;
+}
+/* Certify and Completed each open one page, so they show that page's
+   count. Fix opens one of two pages and keeps counting every job at Fix. */
+function stepPageCount(k){
+  return k === 'certify' ? cnt('certify') : k === 'done' ? cnt('completed') : null;
+}
 function groupOpen(k){
   if(FOLD[k] != null) return FOLD[k];
   var c = NODES[PICK];
@@ -25002,7 +25036,7 @@ function dashDataHTML(){
      and the caret all fold it. CHFOLD is remembered in localStorage and
      the click is already wired at [data-chfold]. Drawing a fifth chain
      here is what the one-vocabulary rule exists to stop. */
-  return chain4HTML('municipality', DASH.municipality, null) +
+  return chain4HTML('municipality', DASH.municipality, null, stepPage, stepPageCount) +
     '<div class="dgrid">' +
       cell('1/1/2/3', '<div class="dcolh"><b>Lists</b></div>') +
       cell('1/3/2/5', '<div class="dcolh"><b>Stats</b></div>') +
@@ -25400,6 +25434,9 @@ document.addEventListener('click', function(e){
     e.preventDefault(); e.stopPropagation(); go(); return;
   }
   var p = e.target.closest('[data-s6pick]');
+  /* A step on the dashboard's chain: always opens the page, never folds. */
+  var sg = e.target.closest('[data-s6go]');
+  if(sg) p = null;
   /* HIS CALL, 29 Dec: on a line that has sub-items, the WORD opens the
      page and the rest of the bar folds it in and out. A leaf has nothing
      to fold, so there the whole bar still opens its page. The caret is
@@ -25411,8 +25448,9 @@ document.addEventListener('click', function(e){
       e.preventDefault(); go(); return;
     }
   }
-  if(p){
-    PICK = p.getAttribute('data-s6pick'); FOLD = {};
+  if(p || sg){
+    PICK = sg ? sg.getAttribute('data-s6go') : p.getAttribute('data-s6pick');
+    FOLD = {};
     /* Pressed from a job page: there is no seat on screen to redraw, so
        go to it. The pick is already set, so it opens on the right page. */
     if(!document.getElementById('seat6')){ location.hash = '#/seat'; return; }
