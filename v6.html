@@ -10921,7 +10921,7 @@ var EXPCOLS = [
      tested first and a looser test here would have swallowed work that
      is finished. */
   { n:'Can bid',   hint:'opened to bids by the council, priced — put a number in',
-    of:function(p){ return xIsOpenToBids(p); } },
+    of:function(p){ return xIsOpenToBids(p) && firmFits(p, DEMO_FIRM); } },
   { n:'Won',       hint:'funded and yours to build',
     of:function(p){ return p.st === 'progress'; } },
   { n:'Delivered', hint:'your proof is in, waiting on the council and a verifier',
@@ -19742,6 +19742,29 @@ function firmsFor(p){
     return (isLocal(b, p) ? 1 : 0) - (isLocal(a, p) ? 1 : 0);
   });
 }
+/* HIS RULE, 31 Dec: a job is in a firm's own field, or it is another
+   contractor's. One test, and it is the council's own list: the box that
+   says "17 firms can bid" and the button that lets a firm bid now ask the
+   same question. Before this a roads firm was handed a bid button on an
+   electricity job the council's list did not name it for, and the seat
+   counted that job as one of the firm's own. */
+/* Said from the directory, in the words the All projects page already
+   uses for it: what the firm is listed for, and what this job is. */
+function notMyFieldWhy(p){
+  var l = (D.leads || []).filter(function(x){ return x.n === myOrg(); })[0];
+  var box = BOXES.filter(function(b){ return b.k === 'fix'; })[0];
+  var ts = (box && box.types) || [];
+  function names(tags){
+    return ts.filter(function(t){ return tags.indexOf(t.k) >= 0; })
+      .map(function(t){ return t.n; }).join(', ');
+  }
+  return esc(myOrg() || 'Your firm') + ' is listed for ' +
+    esc(names((l && l.tags) || []) || 'no work type') + '. This one is ' +
+    esc(names(tradesFor(p)) || p.ty || 'another kind of work') + '.';
+}
+function firmFits(p, org){
+  return !!org && firmsFor(p).some(function(l){ return l.n === org; });
+}
 var CPICK = {};
 /* The firm list, opened by "Choose a contractor". */
 function firmListHTML(p){
@@ -20466,7 +20489,7 @@ function actFor(p){
       o.h = 'Choose the winner';
       o.why = num(nb3) + (nb3 === 1 ? ' bid in.' : ' bids in.') + ' Lowest first.';
       o.b.push(actGo('Choose the winner', '.bidbox'));
-    } else if(rk === 'expert' && open){
+    } else if(rk === 'expert' && open && firmFits(p, myOrg())){
       var mine = bidOf(p, myOrg());
       if(mine){
         o.h = 'Waiting on a decision';
@@ -20485,7 +20508,8 @@ function actFor(p){
       o.h = council ? 'Waiting on bids' : 'Not with you right now';
       o.why = 'Bidding is open' + (nfirms ? ' \u2014 ' + num(nfirms) +
         ' firms can bid inside the bracket' : '') + '. ' + num(nb2.length) +
-        (nb2.length === 1 ? ' bid in.' : ' bids in.');
+        (nb2.length === 1 ? ' bid in.' : ' bids in.') +
+        (rk === 'expert' ? ' ' + notMyFieldWhy(p) : '');
     } else if(firm){
       o.why = esc(firm) + ' is on this one.';
     }
@@ -20553,6 +20577,11 @@ function actFor(p){
     } else {
       o.why = st === 'scope' ? 'How big is it?' : 'What does it cost?';
     }
+    return o;
+  }
+  if(rk === 'expert' && !nb && !firm && !firmFits(p, myOrg()) && !askBy(p, myOrg())){
+    o.h = 'Not with you right now';
+    o.why = notMyFieldWhy(p);
     return o;
   }
   if(rk === 'expert' && !nb && !firm){
@@ -21850,7 +21879,7 @@ document.addEventListener('click', function(ev){
     var bj = proj(bdo), bin = document.querySelector('[data-bidusd="' + bdo + '"]');
     var bv = bin ? Math.round(+String(bin.value).replace(/[^0-9.]/g, '') || 0) : 0;
     if(bj && myRole() === 'expert' && xIsOpenToBids(bj) && !bidPick(bj) &&
-       !bidOf(bj, myOrg())){
+       firmFits(bj, myOrg()) && !bidOf(bj, myOrg())){
       var be = (projPrice(bj) || {}).est;
       if(!bv){ ACTERR[bdo] = 'Put a figure in first.'; }
       else if(be && be.low && (bv < be.low || bv > be.high)){
@@ -21888,6 +21917,7 @@ document.addEventListener('click', function(ev){
   }
   if(act === 'ask'){
     var ap = proj(t.getAttribute('data-pid')), org = myOrg();
+    if(ap && org && !firmFits(ap, org)) return;
     if(ap && org && !askBy(ap, org)){
       (ap.asks || (ap.asks = [])).push({ org:org, d:todayLabel(),
         why:'Asked from this demo account \u2014 a firm writes its own reason here, ' +
@@ -25447,7 +25477,7 @@ function xOpenToBids(){
        genuinely open \u2014 #8 Byblos, standing AT the Contract step with
        bidding under way but no money asked for yet. Certified with no
        winner recorded is the real test. */
-    return xIsOpenToBids(p); });
+    return xIsOpenToBids(p) && firmFits(p, X7ORG); });
 }
 /* HIS CALL, 31 Dec: put the firm's own bids somewhere. They were already
    recorded \u2014 bs4-bids.js carries every bidder on sixteen jobs with the
@@ -25595,7 +25625,7 @@ var XSORT = 'id', XDIR = 1;
    then have delivered, then have been paid for. Taken last, because it is
    somebody else's. */
 var XSTEP_ORDER = ['Request Project', 'Requested', 'Can bid', 'Won',
-  'Delivered', 'Paid', 'Taken (another contractor)'];
+  'Delivered', 'Paid', 'Taken (another contractor)', 'Not in my field'];
 
 /* 18 jobs carry no price, and 15 of them are the enforcement siding —
    Notices, and Not the council's to fix — where the council answers with
@@ -25936,7 +25966,10 @@ function xStepOf(p){
   if(xHeldByMe(p)) return 'Yours';
   /* Nobody holds it and the council has not opened it. This is the one a
      firm can ask for, and the word moves when the ask is written. */
-  return askBy(p, X7ORG) ? 'Requested' : 'Request Project';
+  if(askBy(p, X7ORG)) return 'Requested';
+  /* HIS RULE, 31 Dec: in the firm's own field, or another contractor's.
+     Only seen with "In my field" switched off; the word is that switch's. */
+  return firmFits(p, X7ORG) ? 'Request Project' : 'Not in my field';
 }
 /* "YOUR FOUR STEPS" IS GONE. HIS YES, 31 Dec. The strip counted the whole
    register — Can bid 1, Won 3, Delivered 2, Paid 7 — on a seat whose own
@@ -25988,7 +26021,7 @@ function xDashHTML(){
     'to bids near the one you are on is the margin: a journey not made twice.');
 
   var openbox = xBoxHTML('Open to bids',
-    xListHTML(open, 5, 'No council has opened a job to bids right now.'),
+    xListHTML(open, 5, XWHY.open),
     'The price shown is the council\u2019s own, off the template. Bid against ' +
     'it, not blind.');
 
@@ -26082,7 +26115,8 @@ var X7PIN = {
      are the background the firm's own work sits on. */
   'Request Project':            { c:'#7C3AED', r:5, n:'Request Project' },
   'Requested':                  { c:'#DB2777', r:6, n:'Requested' },
-  'Taken (another contractor)': { c:'#8792A2', r:4, n:'Taken (another contractor)' }
+  'Taken (another contractor)': { c:'#8792A2', r:4, n:'Taken (another contractor)' },
+  'Not in my field':            { c:'#C3CBD6', r:3, n:'Not in my field' }
 };
 /* Every job in the firm's field and area, the same two switches the All
    projects page has and the same state, plus anything that is the firm's
@@ -26205,7 +26239,7 @@ var XWHY = {
         'you put in has it either way.',
   lost: 'Nothing yet \u2014 a bid has to be placed before one can be lost.',
   stop: 'Nothing stopped. No job in the register carries a stopped state yet.',
-  open: 'No council has opened a job to bids right now.',
+  open: 'No council has opened a job in your field to bids right now.',
   cur:  'Nothing under way.',
   done: 'Nothing finished yet.',
   handed:'No council has chosen you without bidding. These are the ones under the invoice ceiling, where a council may go straight to a firm it already works with and publish the reason.'
