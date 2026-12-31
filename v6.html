@@ -24156,6 +24156,85 @@ window.SEAT6 = { render: go, rows: function(){ return rows(); } };
    That is deliberate and agreed: "thin and honest for now, focus is
    logic and page layouts for now even if empty".
    ============================================================== */
+/* ---- A SEAT'S OWN MAP. HIS CALL, 31 Dec: FIX. ----
+   The sponsor's and the verifier's map pages each drew a sentence saying
+   the map was not wired to that seat, which was true and had been since
+   both seats were built. The contractor's map is not reusable as it
+   stands \u2014 its colours, its steps and its office marker are all that
+   firm's \u2014 but its shape is right, so this is that shape with the seat's
+   own jobs and its own legend handed in.
+
+   What a pin means has to be what the SEAT is for, not where the job is in
+   the chain: a sponsor looks at a map to see where its money stands, a
+   verifier to see what is waiting on its signature. Same engine, different
+   question. Neither gets a home marker: this sponsor is an association in
+   Lagos and the register holds no coordinate for a verifier, and an
+   invented pin on a map is a lie you can point at. */
+function seatPinKeyHTML(pins){
+  return Object.keys(pins).map(function(k){
+    return '<span><i style="background:' + pins[k].c + '"></i>' +
+      esc(pins[k].n) + '</span>'; }).join('') +
+    '<span><i style="background:#c3cbd6"></i>Municipality</span>';
+}
+function seatPinMapHTML(id, pins, h){
+  /* min-height as well as height, for the same reason the contractor's
+     map sets both: a global .map rule puts min-height:700px on it. */
+  return '<div class="mapwrap"><div class="map" id="' + esc(id) + '"' +
+    (h ? ' style="height:' + h + 'px;min-height:' + h + 'px"' : '') + '></div>' +
+    '<div class="mapkey">' + seatPinKeyHTML(pins) + '</div></div>';
+}
+/* rows: [{p, k, note}] \u2014 a job, which pin it takes, and what to say under
+   its title. Returns the map so the seat holds its own handle and tears it
+   down on the next render. */
+function buildSeatPins(id, pins, rows, old){
+  var host = document.getElementById(id);
+  if(!host) return null;
+  if(!window.L){
+    host.innerHTML = '<p class="mapoff">The map library did not load, so ' +
+      'the pins cannot be drawn. The lists carry the same work.</p>';
+    return null;
+  }
+  if(old){ try { old.remove(); } catch(e){} }
+  var map = L.map(id, { scrollWheelZoom:false }).setView(LB, 8);
+  L.tileLayer(TILE_URL, TILE_OPTS).addTo(map);
+  var bounds = [];
+  (D.munis || []).forEach(function(m){
+    if(m.lat == null || m.lon == null) return;
+    L.circleMarker([m.lat, m.lon], { radius:2.5, stroke:false,
+      fillColor:'#c3cbd6', fillOpacity:.75 })
+      .bindPopup('<div class="pop"><b>' + esc(m.n) + '</b></div>')
+      .addTo(map);
+  });
+  /* projLatLon needs a job's index in the WHOLE pool, never in a filtered
+     list \u2014 hand it a filtered one and every pin moves. */
+  var all = pool(), at = {};
+  all.forEach(function(p, i){ at[p.id] = i; });
+  rows.forEach(function(r){
+    var i = at[r.p.id]; if(i == null) return;
+    var ll = projLatLon(all[i], i); if(!ll) return;
+    var st = pins[r.k]; if(!st) return;
+    bounds.push(ll);
+    var pr = projPrice(r.p);
+    L.circleMarker(ll, { radius:st.r, color:'#fff', weight:2,
+      fillColor:st.c, fillOpacity:.95 })
+      .bindPopup('<div class="pop">' + thumbHTML(r.p, 320) +
+        '<a class="popt" href="#/work/' + r.p.id + '">' +
+        esc(r.p.t || '(untitled report)') + '</a>' +
+        '<span>' + esc(r.p.loc || '') + ' \u00b7 ' + esc(st.n) + '<br>' +
+        esc(r.note || (pr && pr.v ? money(pr.v)
+                       : 'No template fits \u2014 not priced')) +
+        '</span><a class="btn" href="#/work/' + r.p.id +
+        '">Open the file</a></div>')
+      .addTo(map);
+  });
+  if(bounds.length){
+    try { map.fitBounds(L.latLngBounds(bounds).pad(.2), { maxZoom:12 }); }
+    catch(e){ map.setView(bounds[0], 11); }
+  }
+  setTimeout(function(){ try { map.invalidateSize(); } catch(e){} }, 60);
+  return map;
+}
+
 (function(){
 
 /* ---- the lists, each one his ---- */
@@ -24867,8 +24946,12 @@ var XWHY = {
   reqd: 'You have not asked for any job yet. On a request the council has not ' +
     'opened, Request this job puts you in front of it before it decides how the ' +
     'work is bought.',
-  sub:  'Nothing yet \u2014 the record does not say who bid on what. ' +
-        'This fills once the bidding data is in.',
+  /* The bidding data IS in now. This list is empty because it asks a
+     narrower question: a bid still waiting to be judged. Every bid in the
+     record has been settled, and the one this firm put in it won. */
+  sub:  'Nothing waiting. A bid sits here while the council is still ' +
+        'deciding \u2014 once it has, the bid is won or lost, and Every bid ' +
+        'you put in has it either way.',
   lost: 'Nothing yet \u2014 a bid has to be placed before one can be lost.',
   stop: 'Nothing stopped. No job in the register carries a stopped state yet.',
   open: 'No council has opened a job to bids right now.',
@@ -25153,6 +25236,35 @@ function sSum(list){
 function sHeldTotal(){ return sBacked().reduce(function(a, p){ return a + sStillHeld(p); }, 0); }
 function sOutTotal(){ return sBacked().reduce(function(a, p){ return a + sPaidOut(p); }, 0); }
 
+/* ---- the map's pins: where this account's money stands ---- */
+var SPIN = {
+  open:   { c:'#B45309', r:7, n:'Open for you to back' },
+  short:  { c:'#0369A1', r:6, n:'Yours, still collecting' },
+  escrow: { c:'#6366F1', r:6, n:'Yours, held in escrow' },
+  out:    { c:'#16A34A', r:5, n:'Yours, released to the work' }
+};
+var S8MAP = null;
+/* A job can be open AND backed by this account, so the backed reading wins:
+   once your money is in, where it has got to is what you came to see. */
+function sPinRows(){
+  var rows = [], seen = {};
+  sBacked().forEach(function(p){
+    var out = sPaidOut(p), held = sStillHeld(p);
+    var k = out > 0 && held <= 0 ? 'out'
+          : stillWanted(p) > 0 ? 'short' : 'escrow';
+    var note = k === 'out' ? money(out) + ' of yours has gone to the work'
+      : k === 'short' ? 'You gave ' + money(sGave(p)) + ' \u00b7 ' +
+          money(stillWanted(p)) + ' still wanted'
+      : 'You gave ' + money(sGave(p)) + ' \u00b7 ' + money(held) + ' still held';
+    rows.push({ p:p, k:k, note:note }); seen[p.id] = 1;
+  });
+  sOpen().forEach(function(p){
+    if(seen[p.id]) return;
+    rows.push({ p:p, k:'open', note:money(stillWanted(p)) + ' still wanted' });
+  });
+  return rows;
+}
+
 var STREE = [
   { k:'give', n:'Giving', kids:[
     { k:'open',   n:'Open for funding',  of:sOpen },
@@ -25348,10 +25460,13 @@ function sPageHTML(){
   if(SPICK === 'team') return membersPageHTML();
   if(SPICK === 'roles') return rolesPageHTML();
   if(SPICK === 'map'){
-    return '<div class="ph"><h3>Map</h3><em>' + num(sOpen().length) +
-        ' open for funding</em></div>' +
-      '<div class="mbody"><div class="empty">The map is not wired to this ' +
-      'seat yet.</div></div>';
+    var sr = sPinRows();
+    return '<div class="ph"><h3>Map</h3><em>' + num(sr.length) +
+        ' jobs, and ' + num((D.munis || []).length) + ' councils</em></div>' +
+      '<div class="mbody">' + seatPinMapHTML('s8map', SPIN, 560) +
+      '<p class="dbxw" style="margin-top:9px">Open for funding is the loud ' +
+      'colour on purpose: it is the only one you can still act on. The rest ' +
+      'is your own money, coloured by where it has got to.</p></div>';
   }
   return '<div class="ph"><h3>' + esc(SPICK) + '</h3></div>' +
     '<div class="mbody"><div class="empty">Not rebuilt yet.</div></div>';
@@ -25361,7 +25476,8 @@ function sGo(){
   var host = document.getElementById('seat8');
   if(!host) return;
   host.innerHTML = '<div class="app">' + sRailHTML() +
-    '<div class="main">' + backBarHTML(null) + sPageHTML() + '</div></div>';
+    '<div class="main">' + backBarHTML(null) + sPageHTML() + '</div></div>';  if(document.getElementById('s8map'))
+    S8MAP = buildSeatPins('s8map', SPIN, sPinRows(), S8MAP);
 }
 
 document.addEventListener('click', function(e){
@@ -25462,6 +25578,44 @@ function vSigned(){
   return D.projects.filter(function(p){
     return needsVerifier(p) && signOf(p).ver;
   });
+}
+
+/* ---- the map's pins: what is waiting on this signature ---- */
+var VPIN = {
+  price:  { c:'#B45309', r:7, n:'Price to sign' },
+  change: { c:'#BE123C', r:7, n:'Price change to judge' },
+  stage:  { c:'#0369A1', r:6, n:'Stage to pass' },
+  signed: { c:'#16A34A', r:5, n:'Signed off by you' },
+  reg:    { c:'#94A3B8', r:4, n:'On your register' }
+};
+var V9MAP = null;
+/* Loudest first: a change, a price, a stage. Everything else on the
+   register takes the quiet pin \u2014 it IS this seat's work even when
+   nothing is due, which is the point of giving it a map at all. */
+function vPinRows(){
+  var rows = [], seen = {};
+  function add(list, k, note){
+    list.forEach(function(p){
+      if(seen[p.id]) return;
+      seen[p.id] = 1; rows.push({ p:p, k:k, note:note(p) }); });
+  }
+  add(vChanges(), 'change', function(p){
+    var c = priceChange(p);
+    return money(c.was) + ' to ' + money(c.now) + ', asked by ' + c.by; });
+  add(vPrices(), 'price', function(p){
+    var pr = projPrice(p);
+    return pr && pr.v ? money(pr.v) + ' to sign' : 'waiting on a price'; });
+  var ms = {};
+  vMilestones().forEach(function(r){ ms[r.p.id] = (ms[r.p.id] || 0) + 1; });
+  add(D.projects.filter(function(p){ return ms[p.id]; }), 'stage', function(p){
+    return ms[p.id] === 1 ? 'one stage waiting on you'
+      : num(ms[p.id]) + ' stages waiting on you'; });
+  add(vSigned(), 'signed', function(){ return 'you have signed this off'; });
+  add(vRegister(), 'reg', function(p){
+    var pr = projPrice(p);
+    return pr && pr.v ? money(pr.v) + ' \u00b7 nothing due from you'
+      : 'nothing due from you'; });
+  return rows;
 }
 
 var VTREE = [
@@ -25651,11 +25805,17 @@ function vPageHTML(){
   }
   if(VPICK === 'team') return membersPageHTML();
   if(VPICK === 'roles') return rolesPageHTML();
-  if(VPICK === 'map')
-    return '<div class="ph"><h3>Map</h3><em>' + num(vRegister().length) +
-        ' on your register</em></div>' +
-      '<div class="mbody"><div class="empty">The map is not wired to this ' +
-      'seat yet.</div></div>';
+  if(VPICK === 'map'){
+    var vr = vPinRows();
+    return '<div class="ph"><h3>Map</h3><em>' + num(vr.length) +
+        ' on your register, and ' + num((D.munis || []).length) +
+        ' councils</em></div>' +
+      '<div class="mbody">' + seatPinMapHTML('v9map', VPIN, 560) +
+      '<p class="dbxw" style="margin-top:9px">Every job over the invoice ' +
+      'limit is on this map. The loud colours are waiting on your ' +
+      'signature; the quiet one is on your register with nothing due.' +
+      '</p></div>';
+  }
   return '<div class="ph"><h3>' + esc(VPICK) + '</h3></div>' +
     '<div class="mbody"><div class="empty">Not rebuilt yet.</div></div>';
 }
@@ -25665,6 +25825,9 @@ function vGo(){
   if(!host) return;
   host.innerHTML = '<div class="app">' + vRailHTML() +
     '<div class="main">' + backBarHTML(null) + vPageHTML() + '</div></div>';
+  /* After the markup, never inside it: Leaflet needs the element to exist. */
+  if(document.getElementById('v9map'))
+    V9MAP = buildSeatPins('v9map', VPIN, vPinRows(), V9MAP);
 }
 
 document.addEventListener('click', function(e){
