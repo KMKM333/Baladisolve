@@ -8727,7 +8727,15 @@ function lensCouncil(){
      68 on the next for what is plainly the same queue. `proj()` and
      `buildBundles()` read D.projects directly, so narrowing the pool here
      cannot hide the request being looked at or the run it belongs to. */
-  return /^#\/(role|work)\b/.test(location.hash || '') ? myCouncil() : null;
+  /* #/seat is the same account under its older address, and it is where a
+     sidebar press on a job page lands. Left out of this test, its dashboard
+     counted the whole country \u2014 "Residents 127, 146 waiting on you" \u2014
+     beside a sidebar that said Beirut, 30. Found 31 Dec. */
+  /* And it follows the sidebar's own toggle. With "All Lebanon" pressed the
+     sidebar counts the country, so everything beside it does too; before,
+     the two could say 127 and 30 on one screen. */
+  if(window.SEAT6 && window.SEAT6.scopeAll && window.SEAT6.scopeAll()) return null;
+  return /^#\/(role|work|seat)\b/.test(location.hash || '') ? myCouncil() : null;
 }
 function pool(){
   var c = lensCouncil();
@@ -14431,7 +14439,17 @@ function seatRows(d){
   /* With a seat descriptor, the seat's own board. Without one, the whole
      register — which is what draft-rows.js held, so the two can be
      compared row for row. */
-  var all = d ? dboardList(d) : pool();
+  /* THE WHOLE register means the whole one. This read pool(), and pool()
+     narrows to the account's own town on the account's pages \u2014 so on
+     #/role/municipality the seat was handed its own town's rows as "all of
+     them", cached them, and the All Lebanon button changed nothing. On the
+     older #/seat address pool() was not narrowed, so there the button
+     worked and the dashboard's chain counted the country instead. Which of
+     the two you got depended on the address you arrived by. The seat does
+     its own narrowing (rows(), by council), so it is given every live job
+     and nothing is decided here. Found 31 Dec. */
+  var all = d ? dboardList(d)
+    : D.projects.filter(function(p){ return !mergedInto(p); });
   return all.map(function(p){
     var pr = projPrice(p) || {}, m = tmetaForProject(p), sn = seasonOf(p);
     var b = bundleFor(p);
@@ -25494,7 +25512,7 @@ document.addEventListener('click', function(e){
 /* ALL is thrown away on both doors in. A press on a job page (a milestone
    passed, a price set, a scope signed) changes the record under the cached
    rows, and the rail kept counting the job in the queue it had just left. */
-window.SEAT6 = { render: function(){ ALL = null; go(); }, rows: function(){ return rows(); },
+window.SEAT6 = { scopeAll: function(){ return SCOPE === 'all'; }, render: function(){ ALL = null; go(); }, rows: function(){ return rows(); },
   /* The rail as markup, for the job page. recount() first: the counts on
      it are worked out there and nowhere else. */
   rail: function(){ ALL = null; recount(); return railHTML(); },
