@@ -4494,6 +4494,19 @@ button.c4st:hover>i{border-color:var(--navy)}
   font-variant-numeric:tabular-nums}
 .act-in:focus{outline:2px solid var(--accent);outline-offset:1px}
 .act-e{color:var(--bad,#b42318);font-weight:700}
+.bidbox ol{list-style:none;margin:8px 0 10px;padding:0;border-top:1px solid var(--line)}
+.bidbox li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:9px 0;
+  border-bottom:1px solid var(--line);font-size:13px}
+.bidbox .bd-n{flex:1 1 180px;min-width:0;color:var(--ink)}
+.bidbox .bd-n i{font-style:normal;color:var(--faint);font-size:11px;margin-left:8px;
+  font-family:var(--mono)}
+.bidbox li>b{font-weight:600;font-variant-numeric:tabular-nums}
+.bidbox li>em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--faint);min-width:52px}
+.bidbox li.won>em,.bidbox li.pick>em{color:var(--ok)}
+.bidbox .bd-w{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bidbox .bd-w .wmswhy{flex:1 1 220px;min-width:0}
+.bidbox .kick .recbn{margin-left:8px}
 .actlit{animation:actlit 1.6s ease-out 1}
 @keyframes actlit{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
 @media(prefers-reduced-motion:reduce){.actlit{animation:none;outline:2px solid var(--accent)}}
@@ -17506,7 +17519,9 @@ function projPrice(p){
   if(noProjectNeeded(p)) return { v:0, firm:false, est:null, kind:'none' };
   /* A council's own measurement of this request beats everything below it. */
   var sc = scopedPrice(p);
-  if(sc) return sc;
+  /* Unless a firm has won it: then the price is what that firm bid, and the
+     measurement is how the council got to its bracket, not the bill. */
+  if(sc && !p.awarded) return sc;
   /* The published figure for the job itself. It used to live in `goal`,
      which also carries the sponsor target \u2014 harmless while a council asked
      sponsors for the whole price, because then the two were the same number.
@@ -18777,16 +18792,21 @@ function scopeBoxHTML(p){
   var tpl = ASSIGN[p.id];
   if(!tpl || !RATES[tpl]) return '';
   if(p.scope){
-    var pr = projPrice(p);
+    /* The scope's own arithmetic, not the job's price: once a firm has won
+       the job the price is its bid and carries no band, and this box read
+       the band off the price and took the whole page down. */
+    var pr = scopedPrice(p) || projPrice(p), est = pr.est || { low:pr.v, high:pr.v };
     return '<div class="scopebox done"><div class="sb-hd"><b>Scope signed</b>' +
-      '<button type="button" class="btn gh sm" data-scopex="' + p.id + '">Change it</button>' +
+      (p.awarded ? '' : '<button type="button" class="btn gh sm" data-scopex="' + p.id +
+        '">Change it</button>') +
       '</div>' +
       '<p class="sb-l">' + esc(scopeLineHTML(p)) + '</p>' +
       '<p class="sb-m"><b>' + usd(pr.v) + '</b> at the middle rate \u00b7 band ' +
-        usd(pr.est.low) + ' \u2013 ' + usd(pr.est.high) + '</p>' +
+        usd(est.low) + ' \u2013 ' + usd(est.high) + '</p>' +
       scopeFloorHTML(p, pr) +
-      '<p class="sb-n">Measured by the council, not taken from the template. Every figure ' +
-        'on this page now follows these quantities.</p></div>';
+      '<p class="sb-n">Measured by the council, not taken from the template. ' +
+        (p.awarded ? 'The price is now what the winning firm bid.'
+          : 'Every figure on this page now follows these quantities.') + '</p></div>';
   }
   /* The crew has to turn up once even for one pothole, so that row starts
      at one rather than at nothing. */
@@ -20018,6 +20038,111 @@ function bidOf(p, org){
   return (b && (b.bids || []).filter(function(x){ return x.org === org; })[0]) || null;
 }
 var ACTERR = {};
+/* ---------------- CHOOSING THE WINNER. HIS YES, 31 Dec ----------------
+   A firm could bid and nothing could ever answer it. His four rules:
+     1. the council sees every bid, cheapest first, a Choose on each;
+     2. the cheapest is one press;
+     3. any other needs a typed reason, and the reason is published;
+     4. over the invoice limit a verifier signs the choice before it stands.
+   A choice waiting on that signature is `pick` on the job's bid record; a
+   choice that stands is `won`, which is what every list already reads. */
+var BIDWHY = {}, BIDERR = {};
+function bidRec(p){ return (window.__BS_BIDS__ || {})[String(p.id)] || null; }
+function bidsOn(p){
+  var b = bidRec(p);
+  return ((b && b.bids) || []).slice().sort(function(x, y){
+    return (x.usd || 0) - (y.usd || 0); });
+}
+function bidPick(p){ var b = bidRec(p); return (b && !b.won && b.pick) || null; }
+function bidIsLowest(p, org){
+  var bs = bidsOn(p), row = bs.filter(function(x){ return x.org === org; })[0];
+  return !!(row && (row.usd || 0) <= (bs[0].usd || 0));
+}
+function canChooseBid(p){
+  return myRole() === 'municipality' && can('Assign a job to someone') &&
+    xIsOpenToBids(p) && !bidPick(p) && bidsOn(p).length > 0;
+}
+var BIDWHYN = { lowest:'Lowest bid', 'only bid':'Only bid', experience:'Experience' };
+function bidWhyLabel(w){ return BIDWHYN[w] || w || ''; }
+/* The choice standing. The firm goes on the job, the job's price becomes the
+   figure that firm bid \u2014 through applyPrice, the one writer, so the split
+   with sponsors is re-settled the same way a price change settles it \u2014 and
+   the job leaves Contract: to Fund if sponsors still owe part of it, else
+   straight to the work. */
+function bidAward(p, org, why){
+  var b = bidRec(p);
+  var row = b && (b.bids || []).filter(function(x){ return x.org === org; })[0];
+  if(!row) return false;
+  b.won = org; b.why = why; row.won = true; delete b.pick;
+  var lead = (D.leads || []).filter(function(l){ return l.n === org; })[0];
+  p.expert = { n:org, f:(lead && lead.s) || '' };
+  p.awarded = 1;
+  /* The seed parks one job on Contract by an override, and an override
+     outranks the status: without this a won job stood on Contract for ever
+     with its work under way. */
+  if(p.pst === 'bid') delete p.pst;
+  if(row.usd && row.usd !== fundPrice(p)) applyPrice(p, row.usd);
+  p.st = fullyFunded(p) ? 'progress' : 'funding';
+  return true;
+}
+function bidsPanelHTML(p){
+  if(routeOf(p) !== 'bids') return '';
+  var b = bidRec(p), bs = bidsOn(p);
+  if(!b || !bs.length) return '';
+  var rk = myRole(), won = b.won, pick = bidPick(p);
+  /* While it is undecided the field is the council's and the verifier's to
+     read; a firm still bidding does not get to see what the others offered. */
+  if(!won && rk !== 'municipality' && rk !== 'verifier') return '';
+  var choose = canChooseBid(p), low = bs[0].usd || 0;
+  var rows = bs.map(function(x){
+    var cheapest = (x.usd || 0) <= low, typing = choose && BIDWHY[p.id] === x.org;
+    var key = p.id + '|' + esc(x.org);
+    return '<li class="' + (won === x.org ? 'won' : pick && pick.org === x.org ? 'pick' : '') + '">' +
+      '<span class="bd-n">' + esc(x.org) +
+        (x.when ? '<i>' + esc(x.when) + '</i>' : '') + '</span>' +
+      '<b>' + money(x.usd || 0) + '</b>' +
+      '<em>' + (won === x.org ? 'won' : pick && pick.org === x.org ? 'chosen'
+        : cheapest && !won ? 'lowest' : '') + '</em>' +
+      (choose && !typing ? '<button type="button" class="btn sm' + (cheapest ? '' : ' gh') +
+        '" data-bidpick="' + key + '">Choose</button>' : '') +
+      (typing ? '<div class="bd-w">' +
+          '<input class="wmswhy" type="text" data-bidwhy="' + p.id +
+            '" placeholder="Why this firm and not the lowest">' +
+          '<button type="button" class="btn sm" data-bidpick="' + key + '|go">' +
+            'Choose with this reason</button>' +
+          '<button type="button" class="btn gh sm" data-bidpick="' + p.id + '||x">Cancel</button>' +
+          (BIDERR[p.id] ? '<span class="act-e">' + esc(BIDERR[p.id]) + '</span>' : '') +
+        '</div>' : '') +
+      '</li>'; }).join('');
+  var foot = '';
+  if(won){
+    foot = '<p class="cstnote"><b>Why this firm:</b> ' + esc(bidWhyLabel(b.why)) + '</p>';
+  } else if(pick){
+    foot = '<p class="cstnote"><b>Chosen:</b> ' + esc(pick.org) + '. <b>Why:</b> ' +
+        esc(bidWhyLabel(pick.why)) + '. ' + esc(pick.by || 'The council') +
+        (pick.d ? ' \u00b7 ' + esc(pick.d) : '') + '.</p>' +
+      (rk === 'verifier'
+        ? '<div class="pcdo"><button type="button" class="btn sm" data-bidsign="' + p.id +
+            '">Sign the choice</button>' +
+          '<input class="wmswhy" type="text" data-bidnowhy="' + p.id +
+            '" placeholder="Why you are refusing it">' +
+          '<button type="button" class="btn gh sm" data-bidno="' + p.id + '">Refuse it</button></div>'
+        : rk === 'municipality' && can('Assign a job to someone')
+          ? '<div class="pcdo"><button type="button" class="btn gh sm" data-biddrop="' + p.id +
+            '">Take the choice back</button></div>'
+          : '') +
+      (rk === 'verifier' ? '' : '<p class="cstnote">Waiting on a verifier. The choice does ' +
+        'not stand until one signs it.</p>');
+  } else if(choose){
+    foot = '<p class="cstnote">Lowest first. Choosing the lowest is one press. Any other ' +
+      'needs a reason, and the reason is published.' +
+      (needsVerifier(p) ? ' Over the invoice limit, so a verifier signs your choice ' +
+        'before it stands.' : '') + '</p>';
+  }
+  return '<div class="cstbox fundbox bidbox"><div class="kick">The bids' +
+    '<span class="recbn">' + num(bs.length) + '</span></div>' +
+    '<ol>' + rows + '</ol>' + foot + '</div>';
+}
 function actMsName(p, i){ return 'Milestone ' + (i + 1) + ' \u2014 ' + (msOf(p)[i] || ''); }
 function actFirm(p){ return (p.expert && p.expert.n) || null; }
 /* The same test the council's One press away list applies to a row. */
@@ -20151,8 +20276,33 @@ function actFor(p){
   if(st === 'bid'){
     var open = routeOf(p) === 'bids' && !firm;
     var nfirms = firmsFor(p).length;
+    var pick = open && bidPick(p);
     if(rk === 'expert' && firm === myOrg()){
       o.h = 'Yours'; o.why = 'Your firm is on this one. ' + withWho;
+    } else if(pick){
+      var pusd = (bidOf(p, pick.org) || {}).usd || 0;
+      if(rk === 'verifier'){
+        o.h = 'A choice to sign';
+        o.why = 'The council chose ' + esc(pick.org) + ' at ' + money(pusd) +
+          '. It needs your signature before it stands.';
+        o.b.push(actBtn('Sign the choice', 'data-bidsign="' + p.id + '"'));
+        o.b.push(actGo('Refuse it', '.bidbox', true));
+      } else if(council){
+        o.h = 'Waiting on a verifier';
+        o.why = 'You chose ' + esc(pick.org) + ' at ' + money(pusd) + '. On work over ' +
+          'the invoice limit a verifier signs the choice before it stands.';
+        if(can('Assign a job to someone'))
+          o.b.push(actBtn('Take the choice back', 'data-biddrop="' + p.id + '"', true));
+      } else {
+        o.h = rk === 'expert' && bidOf(p, myOrg()) ? 'Waiting on a decision'
+          : 'Not with you right now';
+        o.why = 'The council has chosen. A verifier signs the choice before it stands.';
+      }
+    } else if(council && canChooseBid(p)){
+      var nb3 = bidsOn(p).length;
+      o.h = 'Choose the winner';
+      o.why = num(nb3) + (nb3 === 1 ? ' bid in.' : ' bids in.') + ' Lowest first.';
+      o.b.push(actGo('Choose the winner', '.bidbox'));
     } else if(rk === 'expert' && open){
       var mine = bidOf(p, myOrg());
       if(mine){
@@ -20350,7 +20500,7 @@ VIEWS.work = function(parts){
           '<div class="wrecc">' +
             scopeBoxHTML(p) +
             extPanelHTML(p, rk) +
-            routeCardHTML(p) + fundPanelHTML(p) + priceChangeHTML(p) +
+            routeCardHTML(p) + bidsPanelHTML(p) + fundPanelHTML(p) + priceChangeHTML(p) +
             cstatPanelHTML(p) + mergePanelHTML(p) +
             logPanelHTML(p) + signPanelHTML(p) +
             vcheckHTML(p) + msPanelHTML(p) + phasesHTML(p) +
@@ -21130,6 +21280,7 @@ document.addEventListener('click', function(ev){
     '[data-car],[data-back],[data-mstick],[data-mssend],[data-msok],[data-msno],' +
     '[data-pcopen],[data-pcask],[data-pcdrop],[data-pcok],[data-pcno],' +
     '[data-sgc],[data-sgv],[data-actgo],[data-prset],[data-prsign],[data-bidon],' +
+    '[data-bidpick],[data-bidsign],[data-bidno],[data-biddrop],' +
     '[data-vcopen],' +
     '[data-phase],' +
     '[data-msev],[data-sidex],[data-sidem],[data-mug],[data-dtab],[data-pview],[data-pmore],' +
@@ -21379,11 +21530,72 @@ document.addEventListener('click', function(ev){
      the list the firm's own Bids pages and the field of bidders read. One
      bid per firm; inside the bracket where the job has one. Choosing the
      winner is NOT built — that is the council's press and his to rule on. */
+  var bpk = t.getAttribute('data-bidpick');
+  if(bpk){
+    var bq = bpk.split('|'), pj = proj(bq[0]), borg = bq[1];
+    if(bq[2] === 'x'){ delete BIDWHY[bq[0]]; delete BIDERR[bq[0]]; routeHere(); return; }
+    var brow = pj && bidsOn(pj).filter(function(x){ return x.org === borg; })[0];
+    if(pj && brow && canChooseBid(pj)){
+      var bwhy = '';
+      if(bidIsLowest(pj, borg)){
+        bwhy = bidsOn(pj).length === 1 ? 'only bid' : 'lowest';
+      } else if(bq[2] !== 'go'){
+        BIDWHY[pj.id] = borg; delete BIDERR[pj.id]; routeHere(); return;
+      } else {
+        var bwi = document.querySelector('[data-bidwhy="' + pj.id + '"]');
+        bwhy = bwi ? String(bwi.value || '').trim() : '';
+        if(!bwhy){ BIDERR[pj.id] = 'Say why. It is published.'; routeHere(); return; }
+      }
+      delete BIDWHY[pj.id]; delete BIDERR[pj.id];
+      if(needsVerifier(pj)){
+        bidRec(pj).pick = { org:borg, why:bwhy, by:myPerson().name, d:todayLabel() };
+        logAuto(pj, 'Chose ' + borg + ' \u2014 ' + money(brow.usd || 0) + ' \u2014 ' +
+          bidWhyLabel(bwhy) + '. Goes to a verifier to sign');
+      } else {
+        bidAward(pj, borg, bwhy);
+        logAuto(pj, 'Chose ' + borg + ' \u2014 ' + money(brow.usd || 0) + ' \u2014 ' +
+          bidWhyLabel(bwhy));
+      }
+    }
+    route(); return;
+  }
+  var bsg = t.getAttribute('data-bidsign');
+  if(bsg){
+    var sj3 = proj(bsg), sp3 = sj3 && bidPick(sj3);
+    if(sp3 && myRole() === 'verifier'){
+      bidAward(sj3, sp3.org, sp3.why);
+      logAdd([sj3.id], { kind:'system', what:'Choice signed \u2014 ' + sp3.org +
+        ' won', by:signingOrg() });
+    }
+    route(); return;
+  }
+  var bno = t.getAttribute('data-bidno');
+  if(bno){
+    var nj3 = proj(bno), np3 = nj3 && bidPick(nj3);
+    if(np3 && myRole() === 'verifier'){
+      var nw3 = document.querySelector('[data-bidnowhy="' + bno + '"]');
+      var nwhy3 = (nw3 && String(nw3.value || '').trim()) || 'Refused with no reason given.';
+      delete bidRec(nj3).pick;
+      logAdd([nj3.id], { kind:'system', what:'Choice of ' + np3.org + ' refused. ' + nwhy3,
+        by:signingOrg() });
+    }
+    route(); return;
+  }
+  var bdr = t.getAttribute('data-biddrop');
+  if(bdr){
+    var dj3 = proj(bdr), dp3 = dj3 && bidPick(dj3);
+    if(dp3 && myRole() === 'municipality' && can('Assign a job to someone')){
+      delete bidRec(dj3).pick;
+      logAuto(dj3, 'Choice of ' + dp3.org + ' taken back');
+    }
+    route(); return;
+  }
   var bdo = t.getAttribute('data-bidon');
   if(bdo){
     var bj = proj(bdo), bin = document.querySelector('[data-bidusd="' + bdo + '"]');
     var bv = bin ? Math.round(+String(bin.value).replace(/[^0-9.]/g, '') || 0) : 0;
-    if(bj && myRole() === 'expert' && xIsOpenToBids(bj) && !bidOf(bj, myOrg())){
+    if(bj && myRole() === 'expert' && xIsOpenToBids(bj) && !bidPick(bj) &&
+       !bidOf(bj, myOrg())){
       var be = (projPrice(bj) || {}).est;
       if(!bv){ ACTERR[bdo] = 'Put a figure in first.'; }
       else if(be && be.low && (bv < be.low || bv > be.high)){
@@ -26246,6 +26458,7 @@ function vPrices(){ return stagedToPrice(); }
    a change needs a verifier, with no way to ask and no way to answer. Now a
    council files one and it lands here. */
 function vChanges(){ return D.projects.filter(priceChange); }
+function vAwards(){ return D.projects.filter(function(p){ return !!bidPick(p); }); }
 /* The milestones that are this desk's to pass: submitted, on work over the
    limit, and releasing money. Pairs, not projects, so the row can name
    which milestone and what it pays. */
@@ -26326,7 +26539,10 @@ function vPinRows(){
 var VTREE = [
   { k:'sign', n:'To sign', kids:[
     { k:'price',  n:'Prices to sign',  of:vPrices },
-    { k:'change', n:'Price changes',   of:vChanges }
+    { k:'change', n:'Price changes',   of:vChanges },
+    /* A council's choice of winner on work over the limit. Without a line
+       here the signature it waits on had no way to be found. */
+    { k:'award',  n:'Winners to sign', of:vAwards }
   ] },
   { k:'site', n:'On site', kids:[
     { k:'ms',    n:'Milestones to pass', of:vMilestones },
@@ -26342,6 +26558,8 @@ var VWHY = {
   change: 'No council is asking to move a figure. One arrives here when a ' +
     'council wants to change the price of a job that a firm or a sponsor is ' +
     'already in \u2014 its own jobs it changes itself.',
+  award:  'No council is waiting on you to sign a winner. One arrives here ' +
+    'when a council has chosen between bids on work over the invoice limit.',
   ms:     'No milestone is waiting. One arrives when a firm sends a ' +
     'milestone that releases money, on work over the invoice limit.',
   check:  'No finished job is waiting on your signature. Cheaper work ' +
