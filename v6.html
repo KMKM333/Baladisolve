@@ -8512,8 +8512,12 @@ function logDerived(p){
   return out;
 }
 function logFor(p){
-  var typed = (logStore()[p.id] || []).slice();
-  typed.sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
+  /* Newest first, and lines written in the same instant keep that order
+     too. One press can write three \u2014 price approved, money returned, job
+     moved on \u2014 and on the clock alone they tied and read oldest first. */
+  var typed = (logStore()[p.id] || []).map(function(e, i){ return { e:e, i:i }; });
+  typed.sort(function(a, b){ return ((b.e.at || 0) - (a.e.at || 0)) || (b.i - a.i); });
+  typed = typed.map(function(x){ return x.e; });
   return { typed:typed, derived:logDerived(p) };
 }
 
