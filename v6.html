@@ -15439,7 +15439,7 @@ function chain4HTML(rk, d, tk){
      sidings are not certifiable; a node saying 29 beside it is two numbers
      for one job, which is the bug the nine-node strip already had fixed. */
   function mineCount(c){
-    var n = 0, seen = {};
+    var n = 0, seen = {}, jobs = {};
     wsGroups(rk, d).forEach(function(g){
       if(!g.s || CSTEP_OF[g.s] !== c.k) return;
       /* Same exclusion as the rail's door: Off the chain is a tab on the
@@ -15447,8 +15447,20 @@ function chain4HTML(rk, d, tk){
          this the card read 28 a line above a rail that read 21. */
       var skip = {};
       (g.notot || []).forEach(function(k){ skip[k] = 1; });
-      g.t.forEach(function(k){ if(!seen[k] && !skip[k]){ seen[k] = 1;
-        n += tabLen(d, k); } });
+      /* HIS CALL, 31 Dec: a step counts a job once. It added the lists'
+         lengths, and a job certified and then given to the council's own
+         crew sits in Certified and in Your own crew: Fix read 40 across
+         the country with 29 jobs on it. */
+      g.t.forEach(function(k){
+        if(seen[k] || skip[k]) return;
+        seen[k] = 1;
+        var t = d.tabs.filter(function(x){ return x.k === k; })[0];
+        (t ? t.list() : []).forEach(function(p){
+          var id = p && p.id != null ? 'j' + p.id : 'r' + n;
+          if(jobs[id]) return;
+          jobs[id] = 1; n++;
+        });
+      });
     });
     return n;
   }
