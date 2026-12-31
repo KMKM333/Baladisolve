@@ -5338,6 +5338,13 @@ button.cn:hover{border-color:var(--accent)}
 .seat6 .rscope button{flex:1;font:inherit;font-size:11.5px;font-weight:600;
   background:var(--card);color:var(--dim);border:0;cursor:pointer;padding:5px 4px}
 .seat6 .rscope button+button{border-left:1px solid var(--line)}
+.seat6 .rscope button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.seat6 .rcsw{display:block;margin:0 13px 8px}
+.seat6 .rcsw span{display:block;font-family:var(--mono);font-size:9.5px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 4px 2px}
+.seat6 .rcsw select{width:100%;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);
+  background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:pointer}
+.seat6 .rcsw select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .seat6 .rscope button:hover{background:var(--line2);color:var(--ink)}
 .seat6 .rscope button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .seat6 .rscope button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -8581,9 +8588,30 @@ function setCouncil(n){ try { localStorage.setItem(CKEY, n); } catch(e){} }
 /* "Hamra, Beirut" is Beirut's: the council's own lists already count it,
    so the lock reads a place the way they do \u2014 the town itself, or a
    neighbourhood written in front of it. */
-function inCouncil(loc, c){
-  loc = String(loc || ''); c = String(c || '');
-  return !!c && (loc === c || loc.slice(-(c.length + 2)) === ', ' + c);
+/* HIS YES, 31 Dec: the demo council can be switched, so "which council
+   is this job's" has to be answerable for every town, not only Beirut.
+   Eight places in the register are written "A, B". Seven are a town and
+   its district (Halba, Akkar; Britel, Baalbek; Bhamdoun, Aley) and the
+   council is the town. One is a neighbourhood and its town — Hamra,
+   Beirut — and the council is Beirut. Reading the tail as the council,
+   which is all this did while Beirut was the only account, would have
+   handed Baalbek the Britel job and Aley two that are not Aley's. */
+var HOOD_OF = { 'Hamra':'Beirut' };
+function councilOf(loc){
+  var a = String(loc || '').split(',').map(function(x){ return x.trim(); });
+  if(a.length < 2) return a[0] || '';
+  return HOOD_OF[a[0]] === a[a.length - 1] ? a[a.length - 1] : a[0];
+}
+function inCouncil(loc, c){ return !!c && councilOf(loc) === String(c); }
+/* Every council with at least one job, busiest first: what the switcher
+   offers. A council with nothing on its register is an empty account and
+   shows nothing about the product. */
+function councilChoices(){
+  var n = {};
+  D.projects.forEach(function(p){
+    var c = councilOf(p.loc); if(c) n[c] = (n[c] || 0) + 1; });
+  return Object.keys(n).map(function(c){ return { n:c, k:n[c] }; })
+    .sort(function(a, b){ return b.k - a.k || a.n.localeCompare(b.n); });
 }
 function ownJob(p){ return !!p && inCouncil(p.loc, myCouncil()); }
 function lockedOut(p){ return myRole() === 'municipality' && !!p && !ownJob(p); }
@@ -8695,7 +8723,7 @@ function pool(){
      pointing at the survivor. */
   var live = D.projects.filter(function(p){ return !mergedInto(p); });
   if(!c) return live;
-  return live.filter(function(p){ return p.loc === c; });
+  return live.filter(function(p){ return inCouncil(p.loc, c); });
 }
 /* ---- External Support falls back to the whole country ----
    The three External Support queues are the one place where scoping to your
@@ -8728,7 +8756,7 @@ function extNote(fn, one, many){
 }
 function councilRequests(n){
   var c = n || myCouncil();
-  return D.projects.filter(function(p){ return p.loc === c; });
+  return D.projects.filter(function(p){ return inCouncil(p.loc, c); });
 }
 
 /* A council's three seats map onto the same three tiers the organisation page
@@ -13899,7 +13927,10 @@ function seatWho(rk){
      there rather than frozen in the table above. */
   if(rk === 'municipality'){
     var me = myPerson();
-    return { org:myCouncil(), who:me.name, title:me.seat, note:w.note,
+    var held = D.projects.filter(function(p){ return inCouncil(p.loc, myCouncil()); }).length;
+    return { org:myCouncil(), who:me.name, title:me.seat,
+      note:'You hold ' + held + ' of the ' + D.projects.length + ' requests in ' +
+        'this demo \u2014 the municipality is real, the person is not.',
       line:'You are ' + me.name + ', ' +
         (me.tier === 2 ? 'head of ' + myCouncil() + ' municipality'
          : me.seat.toLowerCase() + ' at ' + myCouncil() + ' municipality') + '.' };
@@ -23724,9 +23755,24 @@ document.addEventListener('keydown', function(ev){
 var ALL = null;
 function allRows(){ if(!ALL) ALL = seatRows(); return ALL; }
 var SCOPE = 'beirut';
-function rows(){ var A = allRows(); return SCOPE === 'all' ? A
-  : A.filter(function(r){ return /Beirut/.test(r.l || ''); }); }
-function scopeName(){ return SCOPE === 'all' ? 'All Lebanon' : 'Beirut'; }
+function rows(){ var A = allRows(), c = myCouncil(); return SCOPE === 'all' ? A
+  : A.filter(function(r){ return inCouncil(r.l, c); }); }
+function scopeName(){ return SCOPE === 'all' ? 'All Lebanon' : myCouncil(); }
+function councilInitials(){
+  var w = myCouncil().replace(/[^A-Za-z ]/g, ' ').trim().split(/\s+/);
+  return (w.length > 1 ? w[0].charAt(0) + w[1].charAt(0) : w[0].slice(0, 2)).toUpperCase();
+}
+/* The demo's one way to be another town's council. Without it the own-town
+   rule left "Choose the winner" unreachable: the account was always Beirut
+   and both jobs open to bids are somewhere else. */
+function councilSwitchHTML(){
+  var me = myCouncil();
+  return '<label class="rcsw"><span>Demo council</span>' +
+    '<select data-s6council>' + councilChoices().map(function(c){
+      return '<option value="' + esc(c.n) + '"' + (c.n === me ? ' selected' : '') +
+        '>' + esc(c.n) + ' \u00b7 ' + c.k + '</option>'; }).join('') +
+    '</select></label>';
+}
 
 var GOF = { approve:'internal', scope:'internal', price:'internal',
   certified:'internal', bid:'external', fix:'external', verify:'external',
@@ -24475,11 +24521,12 @@ function railIconsHTML(){
 function railHTML(){
   if(RAILCOL) return railIconsHTML();
   /* Shortcut features is NOT here any more — it is the dashboard's second tab. */
-  var head = '<div class="railtop"><i>' + (SCOPE === 'all' ? 'LB' : 'BE') + '</i>' +
+  var head = '<div class="railtop"><i>' + (SCOPE === 'all' ? 'LB' : councilInitials()) + '</i>' +
       '<div><b>' + esc(scopeName()) + '</b><span>Municipality \u00b7 demo</span>' +
       '</div></div>';
-  var out = '<div class="rscope"><button type="button" data-s6scope="beirut">Beirut</button>' +
-      '<button type="button" data-s6scope="all">All Lebanon</button></div>' +
+  var out = councilSwitchHTML() +
+    '<div class="rscope"><button type="button" data-s6scope="beirut">' + esc(myCouncil()) +
+      '</button><button type="button" data-s6scope="all">All Lebanon</button></div>' +
     '<button type="button" class="ri' + (PICK === 'home' ? ' on' : '') +
       '" data-s6pick="home"><span>Dashboard</span></button>' +
     /* HIS CALL, 31 Dec: every account opens on the same three lines \u2014
@@ -25159,6 +25206,16 @@ var PICK = 'home', VIEW = 'map', DTAB = 'data', RAILCOL = false;
    29 Dec. Not persisted: the dashboard opens on everything. */
 var PIEV = 'all';
 var BCHAIN = 'internal';
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if(!t || !t.getAttribute || t.getAttribute('data-s6council') === null) return;
+  setCouncil(t.value);
+  /* Back to the town's own view: "All Lebanon" on a council just chosen
+     would show the same country as before and look like nothing happened. */
+  SCOPE = 'beirut';
+  if(typeof paintTop === 'function') paintTop();
+  go();
+});
 function go(){
   recount();
   var host = document.getElementById('seat6');
@@ -25222,6 +25279,7 @@ document.addEventListener('mouseover', function(e){
 document.addEventListener('click', function(e){
   var sc = e.target.closest('[data-s6scope]');
   if(sc){ SCOPE = sc.getAttribute('data-s6scope'); go(); return; }
+  if(e.target.closest('.rcsw')) return;
   var fd = e.target.closest('[data-s6fold]');
   if(fd){ var fk = fd.getAttribute('data-s6fold');
     FOLD[fk] = !groupOpen(fk); go(); return; }
