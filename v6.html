@@ -2651,6 +2651,11 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   height:2px;width:auto;background:var(--line2)}
 .oneflow.horiz li{flex:1 1 0;min-width:0;padding:34px 8px 0;text-align:center}
 .oneflow.horiz li .n{left:50%;margin-left:-15px;top:4px}
+.oneflow li .n.bmk img{display:block;height:18px;width:auto;margin:auto}
+.oneflow li .n.bmk{display:flex;align-items:center;justify-content:center}
+.oneflow li .n.bmk .bmk-d{display:none}
+[data-theme="dark"] .oneflow li .n.bmk .bmk-l{display:none}
+[data-theme="dark"] .oneflow li .n.bmk .bmk-d{display:block}
 /* The rail is drawn edge to edge, then masked back to the first and last
    circle. The mask takes the colour of whatever the flow sits on, so each
    caller sets --flowbg. */
@@ -9111,11 +9116,14 @@ function statusTag(p){
    ask the project rather than the list. "Step 3 of 6" on a five-step job is
    the exact mistake this guards against. */
 function stepsHTML(p){
-  var c = chainFor(p), i = c.i + 1, n = c.steps.length, seg = '';
+  /* Report is step 0, so it is not counted: a job at Certify is step 1. */
+  var c = chainFor(p), rep = c.steps[0] && c.steps[0].k === 'report' ? 1 : 0;
+  var i = c.i + 1 - rep, n = c.steps.length - rep, seg = '';
   for(var k = 1; k <= n; k++) seg += '<i class="' + (k <= i ? 'on' : '') + '"></i>';
   return '<span class="steps' + (i === n ? ' done' : '') + '" title="' +
     c.steps.map(function(x){ return x.n; }).join(' \u2192 ') + '">' +
-    '<span class="track">' + seg + '</span>Step ' + i + ' of ' + n + ' \u00b7 ' +
+    '<span class="track">' + seg + '</span>' +
+    (i < 1 ? '' : 'Step ' + i + ' of ' + n + ' \u00b7 ') +
     esc(c.step.n) + '</span>';
 }
 /* A request a council has agreed to do on one trip with its neighbours is
@@ -9522,6 +9530,14 @@ var PUBSTEP_WHON = { report:'Residents', certify:'Council', bid:'Experts',
 var PUBSTEP_BYS = { report:['resident'], certify:['municipality'],
   bid:['expert'], fund:['sponsor'], fix:['municipality', 'expert'],
   done:['municipality'] };
+/* Baladi Map's own mark, off their site, light and dark. Never redrawn.
+   Until the two files are in images/ the step reads 0, which is what the
+   mark stands in for. */
+var BMARK_HTML =
+  '<img class="bmk-l" src="images/baladimap-mark-light.webp" alt="Baladi Map" ' +
+    'onerror="this.parentNode.textContent=0">' +
+  '<img class="bmk-d" src="images/baladimap-mark-dark.webp" alt="" ' +
+    'onerror="this.remove()">';
 function chainFlowHTML(cfg){
   var at = cfg.at == null ? -1 : cfg.at, seats = {};
   var items = cfg.keys.map(function(k, i){
@@ -9545,8 +9561,15 @@ function chainFlowHTML(cfg){
        the only thing that draws one: the dashboard's four and six step
        strips, the public explainer, the request page's rail and the
        template preview all come through here. */
-    var inner = '<span class="n">' + (at >= 0 && i < at ? '\u2713'
-        : (i + 1)) + '</span>' +
+    /* HIS CALL, 31 Dec: Report is step 0 everywhere, and Certify is step 1
+       everywhere. The dashboard's chain said Certify was 2 while the
+       sidebar beside it said 1. Report carries Baladi Map's own mark in
+       place of a figure, because that is where a report comes from; the
+       steps after it count from 1. Still the one place a chain is drawn. */
+    var no = cfg.keys[0] === 'report' ? i : i + 1;
+    var inner = '<span class="n' + (k === 'report' ? ' bmk' : '') + '">' +
+        (k === 'report' ? BMARK_HTML
+          : at >= 0 && i < at ? '\u2713' : no) + '</span>' +
       '<span class="wtx"><b>' + esc(st.n) + '</b>' +
       '<i>' + esc(cfg.meta ? cfg.meta(k) : PUBSTEP_WHON[k]) + '</i>' +
       (body ? '<em class="wbody">' + body + '</em>' : '') + '</span>';
@@ -23685,7 +23708,7 @@ var TREE = [
        The old question and verb here were bidding-only ("An organisation
        has bid against your bracket", "Choose the bidder"), which named
        one method on a step that now carries both. */
-    { k:'bid', n:'Contract', num:'3', wth:'Experts', f:has('bid'),
+    { k:'bid', n:'Contract', num:'2', wth:'Experts', f:has('bid'),
       act:'Open the file',
       q:'An outside firm is being brought in \u2014 picked, or bidding',
       kids:[
@@ -23698,7 +23721,7 @@ var TREE = [
     /* HIS CALL, 29 Dec: Fund sits above Fix, because the money is settled
        before the work starts \u2014 the rail reads in the order the steps
        actually happen. */
-    { k:'fund', n:'Fund', num:'4', wth:'Sponsors', f:has('fund'),
+    { k:'fund', n:'Fund', num:'3', wth:'Sponsors', f:has('fund'),
       act:'Open the file',
       q:'Sponsors are pledging against the target' },
     /* "With your own crew too" was a node under Fix. His call: it is not
@@ -23710,7 +23733,7 @@ var TREE = [
        Contractor" was a fifth word for the same party — the platform's
        own is Experts, which is what CWHO already puts under Bid on the
        chain strip. */
-    { k:'fix', n:'Fix', num:'5', wth:'Experts', act:'Chase it',
+    { k:'fix', n:'Fix', num:'4', wth:'Experts', act:'Chase it',
       q:'A contractor has it \u2014 appointed, or the winner of a bid',
       f:function(r){ return r.s === 'fix' && routeSide(r.rt) !== 'internal'; } },
     ]},
