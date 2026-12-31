@@ -6003,6 +6003,27 @@ window.__BS_REF__  = {"HANDBOOKS":{"government":{"short":"Government","title":"G
 var MODE = "V4";
 var D = window.__BS_DATA__;
 
+/* ---------------- a map that has gone stays quiet ----------------
+   Leaflet 1.9.4 starts a zoom animation with a 250ms timer and never cancels
+   it. Every map here is shut down properly with remove() when its page is
+   left, and if that happens inside the quarter second the timer still fires
+   on a map with nothing in it and throws "reading '_leaflet_pos'". Nothing
+   on the page breaks, but it is an uncaught error on every fast click away
+   from a map, and it hides real ones in any sweep.
+
+   Guarded at the one function that throws, so it covers every map on the
+   site and any added later. A removed map has no map pane; that is the test.
+   If the CDN failed there is no L and nothing to guard. */
+if(window.L && L.Map && L.Map.prototype._onZoomTransitionEnd){
+  (function(){
+    var end = L.Map.prototype._onZoomTransitionEnd;
+    L.Map.prototype._onZoomTransitionEnd = function(){
+      if(!this._mapPane){ this._animatingZoom = false; return; }
+      return end.apply(this, arguments);
+    };
+  })();
+}
+
 /* ---------------- template metadata ----------------
    One entry per template, extracted once from the prose in bs3-templates.js
    and checked by hand: the release schedule as numbers (every one sums to
