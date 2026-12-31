@@ -2360,6 +2360,8 @@ summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .fundbox{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px}
 .fb-raised{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.02em}
 .fb-of{font-size:12.5px;color:var(--faint);margin-top:2px}
+.fb-state{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--faint);margin-top:4px}
 .fb-note{font-size:12px;color:var(--dim);margin:10px 0 0}
 
 /* The pipeline as a rail, the way the first demo draws it. */
@@ -18952,8 +18954,6 @@ function fundSideHTML(p){
       quotedSplitHTML(p) +
       '<p class="fb-warn">Priced by the supplier who wrote the study. ' +
         'Unverified, so nothing can be pledged yet.</p>' +
-      '<button class="btn gh" type="button" disabled style="width:100%;opacity:.6;' +
-        'margin-top:12px">Awaiting an independent price</button>' +
     '</div>';
   /* Not ours at all: the box says who it went to instead of a figure, and
      carries the number, because the whole answer to the resident is that
@@ -18971,12 +18971,21 @@ function fundSideHTML(p){
       '<a class="btn gh" style="width:100%;text-align:center;box-sizing:border-box;' +
         'margin-top:10px" href="#/role/municipality/dir">Open the directory</a>' +
     '</div>';
+  /* `goal` is what sponsors are asked for, not the price. A job the council
+     pays for itself has a price and no goal, and this box read the empty
+     goal as "Not costed yet" \u2014 over job 8, certified at $52,000. */
+  var pr0 = projPrice(p);
+  var own = !p.goal && !noProjectNeeded(p) && pr0 && pr0.firm && pr0.v > 0;
+  if(own) return '<div class="fundbox">' +
+      '<div class="fb-raised">' + money(pr0.v) + '</div>' +
+      '<div class="fb-of">Paid out of the town\u2019s own budget.</div>' +
+    '</div>';
   return '<div class="fundbox">' +
       '<div class="fb-raised">' + (p.goal ? money(p.raised)
         : noProjectNeeded(p) ? 'No cost' : 'Not costed yet') + '</div>' +
       '<div class="fb-of">' + (p.goal ? pct + '% of ' + money(p.goal) + ' goal'
         : noProjectNeeded(p) ? 'A notice, not a job'
-        : 'Awaiting a verifier’s bracket') + '</div>' +
+        : 'The council has not priced it yet') + '</div>' +
       /* Why no template fits this one, in its own words. "No cost" without a
          reason reads like a figure nobody got round to. */
       (noProjectNeeded(p) && enforceWhy(p)
@@ -18991,10 +19000,11 @@ function fundSideHTML(p){
            signed it off. A greyed button and a paragraph under it were the
            same sentence twice more. */
         : p.st === 'proposed' ? ''
-        : '<button class="btn gh" type="button" disabled style="width:100%;opacity:.6">' +
-          /* A request that was never costed never opened, so it cannot have
-             closed. Four Baladi reports were fixed outside the platform. */
-          (!p.goal ? 'Never opened for funding' : 'Funding closed') + '</button>') +
+        /* Said, not drawn as a button: it was a greyed control nobody could
+           press. A request that was never costed never opened, so it cannot
+           have closed. Four Baladi reports were fixed outside the platform. */
+        : '<div class="fb-state">' +
+          (!p.goal ? 'Never opened for funding' : 'Funding closed') + '</div>') +
       fundDeadlineHTML(p) +
     '</div>' +
     '';
@@ -19016,22 +19026,36 @@ function pactRow(label, note, btn, on, act, pid){
   '</div>';
 }
 function actionBoxHTML(p){
-  var rk = myRole(), mv = moveFor(p), ro = rk ? role(rk) : null;
+  var rk = myRole(), ro = rk ? role(rk) : null;
   var seat = ro ? ro.n.toLowerCase() : '';
-  /* The one thing this seat can do to move the request on. It used to sit in
-     a blue strip under the four steps, which put the same button in two
-     places on one screen. The row names the seat, so every account type
-     reads the same row and sees at a glance whether the button is theirs. */
-  var job = mv
-    ? pactRow(mv[0], 'Your move as ' + seat, mv[2], true, mv[3], null)
-    : pactRow(rk ? 'Nothing for you here' : 'Pick an account type',
-        rk ? 'Not the ' + seat + '\u2019s move at this step'
-           : 'Choose who you are and this button becomes yours',
-        rk ? 'Not your move' : 'Who are you?', false, '', null);
+  /* HIS RULE, 31 Dec: real buttons only, here as on the staff page. This row
+     read MOVE, a table keyed on the five old statuses, and pressed
+     data-act="advance" \u2014 which changed the button's words to "Moved on"
+     and nothing on the record. A certified job open to bids told a firm
+     "Not certified yet". It says what the staff page's box says now, from
+     the same function, and where that box has a press this row has one
+     real door to it. The presses themselves stay on the staff page: that
+     is where the forms, the firm list and the bids are. */
+  var job;
+  if(!rk){
+    job = pactRow('Pick an account type', 'Choose who you are and this row becomes yours',
+      'Who are you?', true, 'rolemenu', null);
+  } else {
+    var o = actFor(p), mine = o.b.length > 0;
+    /* A sponsor's press is the pledge button in the box above this row. */
+    var above = rk === 'sponsor' && openForMoney(p);
+    job = '<div class="pactr' + (mine ? '' : ' off') + '">' +
+      '<span class="pa-l"><b>' + esc(o.h) + '</b><em>' +
+        (mine ? 'Your move as ' + esc(seat)
+              : 'Not the ' + esc(seat) + '\u2019s move at this step') + '</em></span>' +
+      (mine && !above ? '<a class="btn sm" href="#/work/' + p.id + '">Open the file</a>' : '') +
+    '</div>';
+  }
   return '<div class="pact">' + fundSideHTML(p) + job +
-    pactRow('I’m affected too', num(affectedOf(p)) + ' so far', 'Add me', true,
+    pactRow('I\u2019m affected too', num(affectedOf(p)) + ' so far', 'Add me', true,
       'affected', p.id) +
-    pactRow('Watch it', 'Accounts are not in this demo', 'Watch', false, '', null) +
+    /* "Watch it" stood here with a greyed button and the note "Accounts are
+       not in this demo". A button nobody can press is not a feature. */
   '</div>';
 }
 /* Quick actions: the single thing the signed-in role can do here, named for
