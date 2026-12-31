@@ -24982,11 +24982,45 @@ function xDashHTML(){
     'The price shown is the council\u2019s own, off the template. Bid against ' +
     'it, not blind.');
 
+  /* HIS YES, 31 Dec. This box had been an empty promise since the seat was
+     built: "Nothing to show yet \u2014 this reads the proof you have sent".
+     It read nothing. Every milestone of this firm's own jobs that still has
+     money on it, in the order the work goes \u2014 not by size, which is what
+     the old caption promised: a firm cannot photograph milestone 5 before
+     milestone 3, so "the most valuable first" was advice nobody could take.
+     The word beside each is the milestone's own state, and the one sent in
+     reads as the box above reads it. */
+  var owed = [];
+  cur.forEach(function(p){
+    msOf(p).forEach(function(nm, i){
+      if(!msPays(p, i) || msIsVerified(p, i)) return;
+      owed.push({ p:p, i:i, n:nm, cash:msPaysCash(p, i), st:msState(p, i) });
+    });
+  });
+  var owedUsd = owed.reduce(function(a, x){ return a + x.cash; }, 0);
   var paidbox = xBoxHTML('To get paid',
-    '<div class="empty">Nothing to show yet \u2014 this reads the proof you ' +
-      'have sent against each piece of work.</div>',
-    'Ordered by the money each piece releases, so the most valuable ' +
-    'photograph is the first one to take.');
+    owed.length
+      ? owed.map(function(x){
+          var word = x.st === 'submitted' ? 'Waiting on a check'
+            : x.st ? MSTATE[x.st].n : '';
+          /* The milestone leads and the job follows: every row here is
+             this firm's own, usually the same job, and the job's name was
+             pushing the one thing that differs off the end of the line. */
+          return '<div class="r xrow"><a class="t" href="#/work/' + x.p.id + '">' +
+              '<b>Milestone ' + num(x.i + 1) + '</b> ' + esc(x.n) +
+              ' \u2014 <i>#' + x.p.id + ' ' + esc(x.p.t || '') + '</i></a>' +
+            '<span class="st">' + (word
+              ? '<span class="pill">' + esc(word) + '</span>' : '') + '</span>' +
+            '<span class="v">' + money(x.cash) + '</span>' +
+            '<a class="go" href="#/work/' + x.p.id + '">Open</a></div>';
+        }).join('')
+      : '<div class="empty">' + (cur.length
+          ? 'Every milestone that pays has been passed.'
+          : 'No job of yours is under way, so nothing is owed yet.') + '</div>',
+    owed.length
+      ? money(owedUsd) + ' still to come, in the order the work goes. Each ' +
+        'one is paid when it is passed.'
+      : '');
 
   var recbox = xBoxHTML('Your record',
     '<p class="dbxn"><em>' + num(done.length) + '</em> completed &nbsp; ' +
