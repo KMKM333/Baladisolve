@@ -25958,12 +25958,16 @@ function vBox(kick, inner, warn){
 function vDashHTML(){
   var reg = vRegister(), ms = vMilestones(), chk = vToCheck(), back = vSentBack();
   var held = ms.reduce(function(a, x){ return a + msPaysCash(x.p, x.i); }, 0);
-  var waiting = ms.length + chk.length + vPrices().length;
+  /* A price change a council has asked for is waiting on this desk as much
+     as a price to sign is, and the count left it out: with one pending the
+     box said nothing was waiting while the rail said Price changes 1. */
+  var waiting = ms.length + chk.length + vPrices().length + vChanges().length;
   return '<div class="ph"><h3>Dashboard</h3><em>' + esc(VORG) + '</em></div>' +
     '<div class="mbody">' +
       '<div class="dgrid">' +
         vCell('1/1/2/2', vNum('Waiting on you', num(waiting), waiting === 1 ? 'thing' : 'things',
-          'Prices to sign, milestones to pass and finished jobs to check.')) +
+          'Prices to sign, price changes, milestones to pass and finished ' +
+          'jobs to check.')) +
         vCell('1/2/2/3', vNum('Held on your signature', money(held), '',
           'Money that moves the moment you pass the milestones in front of ' +
           'you. Nothing is released until somebody signs for it.')) +
