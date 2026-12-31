@@ -1584,7 +1584,10 @@ a.qthumb:hover{outline:2px solid var(--accent);outline-offset:1px}
 .howfacts span{color:var(--dim);font-size:13px}
 .howtpl{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;
   background:var(--card);overflow:hidden;margin-top:18px}
-.howtplhd{display:flex;gap:24px;justify-content:space-between;align-items:flex-start;padding:20px 22px 18px}
+.howtplhd{padding:16px 22px 14px}
+/* The concept, not the demo register: the role rows keep their layout but
+   show no counts on this page. */
+#hownetfive .nrc{visibility:hidden}
 .howtplhd .sub{max-width:78ch}
 .howtplex{flex:0 0 auto;text-align:right;border:1px solid var(--line);border-radius:10px;
   background:var(--paper);padding:10px 14px}
@@ -1626,7 +1629,7 @@ a.qthumb:hover{outline:2px solid var(--accent);outline-offset:1px}
 .howgrp{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;
   text-transform:uppercase;color:var(--dim);padding:14px 18px 6px;border-top:1px solid var(--line)}
 .howinfo>.howgrp:first-child{border-top:0}
-.howrow{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;gap:16px;
+.howrow{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:16px;
   align-items:baseline;padding:8px 18px}
 .howrow:last-child{padding-bottom:14px}
 .howrow b{font-weight:700}
@@ -10384,17 +10387,13 @@ var HOWSTEP = {
     fix:'The work is done by a contractor the council named, or whoever won the bid. ' +
       'Photographs and receipts at every milestone.' }
 };
-function howPool(ext){
-  return pool().filter(function(p){ return !onSiding(p) && isExternal(p) === ext; });
-}
 function howChainHTML(ext){
-  var P = howPool(ext), side = ext ? 'external' : 'internal';
+  var side = ext ? 'external' : 'internal';
+  /* HIS RULE, 31 Dec 2026: this page explains the concept. The register is
+     demo data, so no step carries a count of jobs. */
   return chainFlowHTML({
     keys:chainKeys(ext), label:'One request, start to finish', toggle:null,
-    meta:function(k){
-      var n = k === 'report' ? P.length
-        : P.filter(function(p){ return chainFor(p).step.k === k; }).length;
-      return (!ext && k === 'fix' ? 'Council' : PUBSTEP_WHON[k]) + ' \u00b7 ' + num(n) + ' now'; },
+    meta:function(k){ return !ext && k === 'fix' ? 'Council' : PUBSTEP_WHON[k]; },
     who:function(k){ return !ext && k === 'fix' ? 'municipality' : null; },
     body:function(k){ return HOWSTEP[side][k] || PUBSTEP_TEXT[k]; },
     note:ext
@@ -10412,73 +10411,59 @@ function howTrioHTML(){
 /* His seven cases (TODO 5.5-5.11), in his four groups. Each count is the
    register's own test for that case, the same one the sidebar uses. */
 function howCasesHTML(){
-  var P = pool();
-  function n(f){ return P.filter(f).length; }
   var G = [
     ['Money', [
-      ['Major works', 'Over the invoice limit: quotations, not an invoice, and a verifier signs.',
-        n(needsVerifier)],
-      ['Under the invoice limit', 'The council buys it on an invoice and closes it itself.',
-        n(function(p){ return !needsVerifier(p); })]]],
+      ['Major works', 'Over the invoice limit: quotations, not an invoice, and a verifier signs.'],
+      ['Under the invoice limit', 'The council buys it on an invoice and closes it itself.']]],
     ['Shape', [
-      ['Basic', 'One pass, one payment.', n(function(p){ return !isStaged(p); })],
-      ['Staged', 'Delivered in phases, with the money released a phase at a time.',
-        n(isStaged)]]],
+      ['Basic', 'One pass, one payment.'],
+      ['Staged', 'Delivered in phases, with the money released a phase at a time.']]],
     ['Grouping', [
-      ['Bundled', 'Neighbouring jobs one crew clears in one trip.',
-        n(function(p){ return !!bundleFor(p); })],
-      ['Seasonal', 'A calendar window the work has to land inside.',
-        n(function(p){ return !!seasonOf(p); })]]],
+      ['Bundled', 'Neighbouring jobs one crew clears in one trip.'],
+      ['Seasonal', 'A calendar window the work has to land inside.']]],
     ['On its own', [
       ['No project needed', 'Two templates: Notices, and Not the council\u2019s to fix. ' +
-        'The council answers and closes it; the directory holds the numbers for the second.',
-        n(noProjectNeeded)]]]
+        'The council answers and closes it; the directory holds the numbers for the second.']]]
   ];
   return G.map(function(g){
     return '<div class="howgrp">' + esc(g[0]) + '</div>' + g[1].map(howRowHTML).join('');
   }).join('');
 }
 function howRowHTML(r){
-  return '<div class="howrow"><b>' + esc(r[0]) + '</b><span>' + r[1] + '</span>' +
-    '<i>' + (r[2] == null ? '' : num(r[2]) + ' of ' + num(pool().length)) + '</i></div>';
+  return '<div class="howrow"><b>' + esc(r[0]) + '</b><span>' + r[1] + '</span></div>';
 }
 /* "Other features worth knowing", his words, folded shut until asked for.
    Sentences are the platform's own wherever one existed. */
 function howMoreHTML(){
-  var P = pool();
-  function n(f){ return P.filter(f).length; }
-  var routes = ROUTEK.map(function(k){
-    return esc(ROUTE[k].n) + ' ' + num(n(function(p){ return routeOf(p) === k; })); }).join(' \u00b7 ');
+  var routes = ROUTEK.map(function(k){ return esc(ROUTE[k].n); }).join(' \u00b7 ');
   var G = [
     ['Price', [
-      ['Could cross the limit', 'Under it today, but the range reaches above.', n(verifierMaybe)],
+      ['Could cross the limit', 'Under it today, but the range reaches above.'],
       ['Price changes', 'The council asks, a verifier answers. Approving re-settles the ' +
-        'split, so sponsors are never asked for more than half of the new total.', null],
-      ['Winning bid', 'The job\u2019s price becomes the winning bid.', null]]],
+        'split, so sponsors are never asked for more than half of the new total.'],
+      ['Winning bid', 'The job\u2019s price becomes the winning bid.']]],
     ['Work', [
-      ['Who does the work', 'The council chooses, and says why. ' + routes + '.', null],
+      ['Who does the work', 'The council chooses, and says why. ' + routes + '.'],
       ['Project requests', 'A firm asks to do the work. The council books a meeting, the ' +
-        'meeting happens in person, and afterwards the council says how it went.', null],
-      ['Milestones and photographs', 'Photographs and receipts at every milestone.', null],
-      ['Sign-off', 'The work is posted, then the council ticks it: signed off, paid, closed.',
-        null]]],
+        'meeting happens in person, and afterwards the council says how it went.'],
+      ['Milestones and photographs', 'Photographs and receipts at every milestone.'],
+      ['Sign-off', 'The work is posted, then the council ticks it: signed off, paid, closed.']]],
     ['Money', [
       ['Who pays', 'Sponsors are never asked for more than half of a job, and the work can ' +
-        'start when it is fully funded.', null],
-      ['Held in escrow', 'A partner custodian holds every pledge. BaladiSolve cannot move it.',
-        null],
+        'start when it is fully funded.'],
+      ['Held in escrow', 'A partner custodian holds every pledge. BaladiSolve cannot move it.'],
       ['20% held back', '20% of every job is held back to the final check. Nothing is ' +
-        'released on a milestone until somebody has signed for it.', null],
+        'released on a milestone until somebody has signed for it.'],
       ['Verification fee', 'Fixed: $350 to price it, $150 each sign-off, whatever the job is ' +
-        'worth. Major works only.', null]]],
+        'worth. Major works only.']]],
     ['Who can act', [
       ['Residents confirming', 'Other residents confirm a report, which decides what the ' +
-        'council sees first \u2014 confirming is not approving.', null],
-      ['Own town', 'A council acts on its own town\u2019s jobs only.', null],
-      ['Own field', 'A firm acts only inside its own field.', null],
-      ['Hometown', 'A sponsor names a hometown at the start, up to four.', null],
+        'council sees first \u2014 confirming is not approving.'],
+      ['Own town', 'A council acts on its own town\u2019s jobs only.'],
+      ['Own field', 'A firm acts only inside its own field.'],
+      ['Hometown', 'A sponsor names a hometown at the start, up to four.'],
       ['Who checks the verifier', 'Four answers are on the table and they are not ' +
-        'alternatives. <a href="#/trust">See the four answers \u2192</a>', null]]]
+        'alternatives. <a href="#/trust">See the four answers \u2192</a>']]]
   ];
   return '<details class="howmore"' + (window.__howmore ? ' open' : '') +
     ' ontoggle="window.__howmore=this.open"><summary>Other features worth knowing</summary>' +
@@ -10509,7 +10494,6 @@ function howTplStep(tag, name, line, sp, ms, ex){
 function howTemplateHTML(){
   var t = tmeta(HOWTPL_ID), r = RATES[HOWTPL_ID];
   if(!t) return '';
-  var nMs = TMETA.reduce(function(a, x){ return a + (x.ms || []).length; }, 0);
   var units = '<ul class="hs-list">' + (t.units || []).map(function(u){
     return '<li><b>' + esc(u[0]) + '</b><span>' + esc(u[1]) + '</span></li>'; }).join('') + '</ul>';
   var rates = !r ? '' : '<table class="rt"><thead><tr><th></th><th>Low</th><th>Mid</th>' +
@@ -10528,13 +10512,8 @@ function howTemplateHTML(){
     (t.season ? '<li><b>Time</b><span>' + esc(t.season.label) + '. ' + esc(t.season.why) +
       '</span></li>' : '') + '</ul>';
   return '<div class="howtpl">' +
-    '<div class="howtplhd"><div><div class="kick">Milestone templates</div>' +
-      '<h3 class="h2">Template Project Milestones &amp; Prices</h3>' +
-      '<p class="sub">One template per recurring problem: ' + num(TMETA.length) +
-        ' templates, ' + num(nMs) + ' milestones. A template guides both the spending and ' +
-        'the milestones. It says what the job is, what it costs, what proves each step, and ' +
-        'when each share of the price is released.</p></div>' +
-      '<div class="howtplex"><span>The example</span><b>' + esc(t.t) + '</b></div></div>' +
+    '<div class="howtplhd"><div><div class="kick">The example</div>' +
+      '<h3 class="h3">' + esc(t.t) + '</h3></div></div>' +
     howTplStep('Start', 'Why this one',
       'Why the problem keeps coming back, and why this is the fix.', 0, 0, '') +
     howTplStep('Step 1', 'Classify',
@@ -10552,18 +10531,16 @@ function howTemplateHTML(){
       'The known ways this job fails, so each one is looked for before the sign-off.', 0, 1, '') +
     '<div class="howgrp">On a request</div>' +
     howRowHTML(['Template price', 'The figure comes from the template\u2019s own rates for a ' +
-      'typical job of its kind. Nobody has measured this one.',
-      pool().filter(onTemplatePrice).length]) +
+      'typical job of its kind. Nobody has measured this one.']) +
     howRowHTML(['One press', 'A one-pass template under the invoice limit already carries the ' +
       'scope and the figure, so approving it answers all three questions at once and the job ' +
-      'goes straight to the council\u2019s own crew.', null]) +
-    '<p class="howtplgo"><a class="btn gh" href="#/templates">See all ' + num(TMETA.length) +
-      ' templates \u2192</a> <a class="btn gh" href="#/templates/' + esc(t.g) + '/' + t.r +
+      'goes straight to the council\u2019s own crew.']) +
+    '<p class="howtplgo"><a class="btn gh" href="#/templates">See all the templates ' +
+      '\u2192</a> <a class="btn gh" href="#/templates/' + esc(t.g) + '/' + t.r +
       '">Open the ' + esc(t.t) + ' template \u2192</a></p>' +
   '</div>';
 }
 VIEWS.how = function(){
-  var all = pool().filter(function(p){ return !onSiding(p); }).length;
   return '<section class="sec halfbot"><div class="wrap">' +
       '<div class="kick">How it works \u00b7 The partnership</div>' +
       '<h1 class="h1">Three organisations, one problem</h1>' +
@@ -10588,18 +10565,12 @@ VIEWS.how = function(){
       '<p class="sub" style="max-width:74ch">Every request is approved, sized and priced by ' +
         'the council that owns it \u2014 nobody else sets the figure. Every step is published ' +
         'with a date and a name as it is taken.</p>' +
-      '<div class="howfacts">' +
-        '<div><b>' + num(D.munis.length) + '</b><span>Councils mapped</span></div>' +
-        '<div><b>' + num(pool().length) + '</b><span>Reports filed</span></div>' +
-        '<div><b>' + num(chainCount('certify')) + '</b><span>Waiting to be certified</span></div>' +
-      '</div>' +
     '</div></section>' +
 
     '<section class="sec tight"><div class="wrap howsplit">' +
       '<div><div class="kick">Internal chain</div>' +
       '<h2 class="h2">Four steps, and the council holds three of them</h2>' +
-      '<p class="sub"><b>' + num(howPool(false).length) +
-        ' of ' + num(all) + '.</b> The council does the work with its own crew and pays for ' +
+      '<p class="sub">The council does the work with its own crew and pays for ' +
         'it itself.</p></div>' +
       '<div>' + howChainHTML(false) + '</div>' +
     '</div></section>' +
@@ -10607,8 +10578,7 @@ VIEWS.how = function(){
     '<section class="sec tight"><div class="wrap howsplit">' +
       '<div><div class="kick">External chain</div>' +
       '<h2 class="h2">Somebody outside is involved</h2>' +
-      '<p class="sub"><b>' + num(howPool(true).length) +
-        ' of ' + num(all) + '.</b> This is how the community comes in. An outside contractor ' +
+      '<p class="sub">This is how the community comes in. An outside contractor ' +
         'doing the work adds a Contract step; a sponsor paying adds a Fund step. Either, or ' +
         'both.</p>' +
       '<div class="pathnote one" style="margin:16px 0 0">' +
@@ -10621,14 +10591,22 @@ VIEWS.how = function(){
 
     '<section class="sec tight" id="hownetfive"><div class="wrap">' +
       '<div class="kick">The network</div><h2 class="h2">How each role uses the platform</h2>' +
-      '<div style="margin-top:18px">' +
-        netViewHTML('hownet', netLadderHTML,
-          'Who reaches whom, or what each of them does.') + '</div>' +
+      /* The list only. The graph view prints how many are listed in each
+         box, and those are demo counts; it stays on the Network page. */
+      '<div style="margin-top:18px">' + netLadderHTML() + '</div>' +
+    '</div></section>' +
+
+    '<section class="sec tight" id="howtpl"><div class="wrap">' +
+      '<div class="kick">Milestone templates</div>' +
+      '<h2 class="h2">Template Project Milestones &amp; Prices</h2>' +
+      '<p class="sub" style="max-width:78ch">One template per recurring problem. A template ' +
+        'guides both the spending and the milestones. It says what the job is, what it ' +
+        'costs, what proves each step, and when each share of the price is released.</p>' +
+      howTemplateHTML() +
     '</div></section>' +
 
     '<section class="sec tight" id="howinfo"><div class="wrap">' +
       '<div class="kick">The projects</div><h2 class="h2">Project info</h2>' +
-      howTemplateHTML() +
       '<div class="howinfo">' + howCasesHTML() + howMoreHTML() + '</div>' +
     '</div></section>' +
 
