@@ -5339,12 +5339,18 @@ button.cn:hover{border-color:var(--accent)}
   background:var(--card);color:var(--dim);border:0;cursor:pointer;padding:5px 4px}
 .seat6 .rscope button+button{border-left:1px solid var(--line)}
 .seat6 .rscope button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.seat6 .rcsw{display:block;margin:0 13px 8px}
-.seat6 .rcsw span{display:block;font-family:var(--mono);font-size:9.5px;font-weight:600;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 4px 2px}
-.seat6 .rcsw select{width:100%;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);
-  background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:pointer}
-.seat6 .rcsw select:focus{outline:2px solid var(--accent);outline-offset:1px}
+/* The town's name in the top box IS the picker: the name and a caret are
+   drawn, and the real select lies over them unseen, so the box keeps its
+   look and the list that opens is the browser's own, counts and all. */
+.seat6 .railtop>div{min-width:0;flex:1 1 auto}
+.seat6 .railtop .rcsw{position:relative;display:flex;align-items:center;gap:5px;
+  margin:0;cursor:pointer;border-radius:5px;max-width:100%}
+.seat6 .railtop .rcsw b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat6 .railtop .rcsw svg{flex:none;color:var(--faint)}
+.seat6 .railtop .rcsw:hover svg{color:var(--ink)}
+.seat6 .railtop .rcsw select{position:absolute;inset:0;width:100%;height:100%;
+  opacity:0;cursor:pointer;font:inherit;font-size:13px}
+.seat6 .railtop .rcsw:focus-within{outline:2px solid var(--accent);outline-offset:3px}
 .seat6 .rscope button:hover{background:var(--line2);color:var(--ink)}
 .seat6 .rscope button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .seat6 .rscope button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -23767,8 +23773,12 @@ function councilInitials(){
    and both jobs open to bids are somewhere else. */
 function councilSwitchHTML(){
   var me = myCouncil();
-  return '<label class="rcsw"><span>Demo council</span>' +
-    '<select data-s6council>' + councilChoices().map(function(c){
+  return '<label class="rcsw" title="Switch council (demo)"><b>' + esc(me) + '</b>' +
+    '<svg width="11" height="11" viewBox="0 0 10 10" aria-hidden="true">' +
+      '<path d="M1.5 3 L5 7 L8.5 3" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '<select data-s6council aria-label="Switch council (demo)">' +
+    councilChoices().map(function(c){
       return '<option value="' + esc(c.n) + '"' + (c.n === me ? ' selected' : '') +
         '>' + esc(c.n) + ' \u00b7 ' + c.k + '</option>'; }).join('') +
     '</select></label>';
@@ -24521,11 +24531,14 @@ function railIconsHTML(){
 function railHTML(){
   if(RAILCOL) return railIconsHTML();
   /* Shortcut features is NOT here any more — it is the dashboard's second tab. */
-  var head = '<div class="railtop"><i>' + (SCOPE === 'all' ? 'LB' : councilInitials()) + '</i>' +
-      '<div><b>' + esc(scopeName()) + '</b><span>Municipality \u00b7 demo</span>' +
+  /* HIS CALL, 31 Dec: the picker goes in the top box, not on a row of its
+     own under it. So the box is who you are \u2014 the council \u2014 whichever
+     view is on, and the toggle beneath it is what says Beirut or All
+     Lebanon. It used to rename itself "All Lebanon" with the view. */
+  var head = '<div class="railtop"><i>' + councilInitials() + '</i>' +
+      '<div>' + councilSwitchHTML() + '<span>Municipality \u00b7 demo</span>' +
       '</div></div>';
-  var out = councilSwitchHTML() +
-    '<div class="rscope"><button type="button" data-s6scope="beirut">' + esc(myCouncil()) +
+  var out = '<div class="rscope"><button type="button" data-s6scope="beirut">' + esc(myCouncil()) +
       '</button><button type="button" data-s6scope="all">All Lebanon</button></div>' +
     '<button type="button" class="ri' + (PICK === 'home' ? ' on' : '') +
       '" data-s6pick="home"><span>Dashboard</span></button>' +
