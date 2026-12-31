@@ -59,6 +59,9 @@ The explainer page.
 | 5.12 | **One press away** | The streamlined route — explain it, and say plainly that it **only applies to basic projects**. |
 | 5.13 | **What else belongs on this page** | Open: think of further things worth explaining here. |
 | 6.1 | **What else needs tweaking or explaining** | Open: a sweep of the whole site for things that are built but not explained, or explained but not built. |
+| 5.14 | **The page says things the platform no longer does** | Audit of 31 Dec, each one read on the page and checked against the live data. (a) Verifier fees "charged on the nine staged jobs, not on the other 118" and "a verifier on site for staged work": there are 21 staged jobs and the verifier is on the 5 over the invoice limit. (b) Money waits for "confirmation from the residents who reported it", twice: his ruling of 27 Dec is that it is a quality score, not a gate. (c) The headline "nobody marking their own homework" and "cannot be the only one who signs it off": on 122 of 127 jobs the council signs off alone. (d) "Eighty checklists", twice: the sidebar says 85. (e) "Every safeguard on this page ends at one signature": true on 5 jobs. Nothing changed; his call on each. |
+| 5.15 | **Built but not on the page** | Same audit. Who pays (sponsors half at most, nothing starts with a hole, 20% held to the end); the price follows the winning bid; a price change needs a verifier; the council acts on its own town only; a firm acts in its own field only; sponsor hometowns; a firm asking for a job early; No project needed and the directory. |
+| 5.16 | **The partnership takes a third of the page** | Measured: about 1,500 of 5,067 pixels, and it has a page of its own. Also 5.1 reads as if 1062 were a report number; on the page Project 1062 is an organisation. |
 
 ### The projects explainer — his seven cases, in his three groups
 
