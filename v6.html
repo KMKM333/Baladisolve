@@ -6735,6 +6735,29 @@ function seedComplexStages(){
   });
 }
 
+/* HIS YES, 31 Dec: one roads job in Mount Lebanon is opened to bids.
+   Once a firm could only bid inside its own field, the demo contractor —
+   Laceco, a roads firm in Mount Lebanon — had nothing to bid on: the one
+   open job, #8 Byblos, is electricity. Its Open to bidding list was honest
+   and empty, and the bid press could not be shown at all.
+
+   #1100 is the dearest uncertified roads job in Mount Lebanon: a real
+   Baladi Map report, no traffic lights at Blat - Qartaboun - Mastita. It is
+   specialist work no council crew does, which is the reason given. Nothing
+   about its price is typed in: the bracket is its own template's forecast
+   band, the same figures the page already showed as "Template price", now
+   standing as the council's published bracket. */
+var DEMO_OPEN_BID = 1100;
+function seedOpenBid(){
+  var p = proj(DEMO_OPEN_BID);
+  if(!p || p.real || p.route || p.certSt === 'certified' || p.st !== 'proposed') return;
+  var e = (projPrice(p) || {}).est;
+  if(!e || !e.mid) return;
+  p.est = { low:e.low, mid:e.mid, high:e.high, note:e.note };
+  p.cst = 2; p.certSt = 'certified'; p.pst = 'bid';
+  p.route = 'bids'; p.routeWhy = ROUTE_WHY.bids[2];
+}
+
 /* Nothing in the seed had been approved but not yet scoped, so the Scope
    column stood empty and read as a broken step rather than an empty one.
    Ten real Baladi Map requests are moved into it \u2014 the ten with the most
@@ -27398,6 +27421,7 @@ window.SEAT9 = { render: vGo, rail: function(){ return vRailHTML(); } };
   if(!location.hash) location.hash = '#/';
   seedComplexStages();
   seedScoped();
+  seedOpenBid();
   seedRoutes();
   seedAsk();
   seedSignoff();
