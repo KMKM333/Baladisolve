@@ -18190,6 +18190,16 @@ function givePledge(p, org, ty, amount){
   /* HIS FLOOR RULE finally has something to stamp it. The council's share at
      the moment this pledge landed is what it may never go below afterwards. */
   p.askFloor = councilShare(p);
+  /* HIS YES, 31 Dec. The last dollar used to land and nothing followed:
+     the job left Open for funding and stood at Fund for ever, because no
+     press anywhere moved a funded job on. "Nothing starts with a hole" is
+     the rule that held it back; the hole closing is what lets it go. Every
+     job that reaches Fund already has its firm or its crew — Contract
+     comes before Fund on the chain — so there is nobody left to wait for. */
+  if(p.st === 'funding' && stillWanted(p) <= 0){
+    p.st = 'progress';
+    logAuto(p, 'Fully funded \u2014 the work can start');
+  }
   return take;
 }
 function myOrgSponsor(){ return myRole() === 'sponsor' ? DEMO_SPONSOR : null; }
