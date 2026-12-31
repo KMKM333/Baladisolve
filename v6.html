@@ -19895,37 +19895,6 @@ function recAboutHTML(p){
   '</div>';
 }
 
-/* Everything that has happened to this request, in one list. The demo's own
-   entries carry a day and a month and no year, so they are shown in the
-   order the record holds them rather than re-sorted into a false sequence
-   — and the note says so. */
-function recActivityHTML(p){
-  var ev = [];
-  if(p.tl && p.tl.start) ev.push(['report', 'Reported', p.tl.start,
-    (p.conf ? num(p.conf) + ' residents confirmed it' : 'filed on Baladi Map')]);
-  (p.ledger || []).forEach(function(l){
-    if(/^Reported/.test(l.t || '')) return;
-    /* The name comes from the template, never from the row's own text. */
-    ev.push([l.state || 'step', ledgerTitle(p, l.t), l.d,
-      l.meta && l.meta !== '\u2014' ? l.meta : '']); });
-  (p.donations || []).forEach(function(dn){
-    ev.push(['money', 'Pledged ' + money(dn.a), dn.d, dn.n]); });
-  (p.comments || []).forEach(function(c){
-    ev.push(['said', c.a + ' wrote', c.w, c.t]); });
-  if(!ev.length) return '';
-  return '<div class="recbox recact"><div class="recbh">Everything on the record' +
-      '<span class="recbn">' + num(ev.length) + '</span></div>' +
-    '<ol class="rectl">' + ev.map(function(e){
-      return '<li class="rt-' + esc(e[0]) + '">' +
-        '<span class="rtd">' + esc(e[2] || '\u2014') + '</span>' +
-        '<span class="rtb"><b>' + esc(e[1]) + '</b>' +
-        (e[3] ? '<span>' + esc(e[3]) + '</span>' : '') + '</span></li>'; }).join('') +
-    '</ol>' +
-    '<p class="recfoot">In the order the record carries them. The demo dates ' +
-      'entries by day and month, so they are not re-sorted into a sequence ' +
-      'the data cannot support.</p>' +
-  '</div>';
-}
 
 /* ---- external support, on the record ----
    Three things a council may add to a job, and the whole point is that none
@@ -20387,7 +20356,11 @@ VIEWS.work = function(parts){
             vcheckHTML(p) + msPanelHTML(p) + phasesHTML(p) +
             moneyDrawerHTML(p) + docsHTML(p) +
             provenanceHTML(p) + gal +
-            recActivityHTML(p) +
+            /* "Everything on the record" stood here. HIS WORD, 31 Dec:
+               delete it. Its pledges are under Follow the money and its
+               comments under Discussion; what went with it is the old
+               seeded step notes, eight jobs of which still said tranche
+               and second-line. */
             '<div class="tabs ptabs">' + WTABS.map(function(t){
               var n = t[0] === 'talk' ? (p.comments || []).length : 0;
               return '<button type="button" class="' + (tab === t[0] ? 'on' : '') +
