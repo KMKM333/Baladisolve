@@ -6775,6 +6775,21 @@ function fundLocked(p){
   var r = routeOf(p);
   return !!((r && r !== 'crew') || (p.raised || 0) > 0 || (p.donations || []).length);
 }
+/* HIS YES, 31 Dec, from the logic audit. The lock above protects other
+   people's money, and it left one door open: on its own crew's job a
+   council could take a $38,608 figure down to $16,000 with nobody asked,
+   and the verifier fell off the job \u2014 the party being checked pricing
+   itself out of the check. His rule is that the check follows the size of
+   the job, not who is being paid, so the size cannot be the council's
+   alone to move.
+
+   A job that is over the invoice limit, or ever has been, moves its total
+   only through a request a verifier approves. "Ever has been" matters:
+   without it, one approved cut to just under the line would hand the
+   council the figure back. */
+function priceLocked(p){
+  return fundLocked(p) || needsVerifier(p) || !!(p && p.wasOver);
+}
 /* ---------------- A PRICE CHANGE, HIS 4.3a ----------------
    The lock has been telling councils for weeks that changing the figure
    needs a verifier to approve, and there was no way to ask and no way to
@@ -6804,7 +6819,9 @@ function applyPrice(p, v){
   /* Before the figure moves: whatever has been paid is paid at the old
      price, and is written down as that. */
   msFreezePaid(p);
+  if(needsVerifier(p)) p.wasOver = 1;
   p.price = v;
+  if(needsVerifier(p)) p.wasOver = 1;
   var want = Math.max(fundFloor(p), councilShare(p));
   want = Math.min(want, v);
   want = Math.max(want, v - Math.floor(v * SPONSOR_CEILING));
@@ -14768,7 +14785,7 @@ function priceChangeHTML(p){
 
   /* No request on it. Only the council sees this, and only the seats that
      may move money on a job. */
-  var locked = fundLocked(p);
+  var locked = priceLocked(p);
   if(PCOPEN !== String(p.id))
     return '<div class="cstbox fundbox pcbox"><div class="kick">Change of price</div>' +
       '<p class="cstnote">' + (locked
@@ -14802,7 +14819,7 @@ function fundPanelHTML(p){
     'divide. Price it first.</p></div>';
   var may = can('Assign a job to someone');
   var ask = fundAsk(p), mine = councilShare(p), floor = fundFloor(p),
-      lock = fundLocked(p), pct = Math.round(ask / price * 100);
+      lock = priceLocked(p), pct = Math.round(ask / price * 100);
   var raised = p.raised || 0;
 
   return '<div class="cstbox fundbox">' +
@@ -20780,8 +20797,9 @@ document.addEventListener('click', function(ev){
       var awhy = aw && String(aw.value || '').trim();
       var was = fundPrice(aj);
       if(av && av !== was){
-        if(fundLocked(aj)){
-          /* Outsiders are in it, so this is a request and nothing else. */
+        if(priceLocked(aj)){
+          /* Outsiders are in it, or it is over the invoice limit: either
+             way this is a request and nothing else. */
           aj.pch = { was:was, now:av, why:awhy || 'No reason given.',
             by:myOrg() || 'The council', d:todayLabel() };
           logAuto(aj, 'Price change asked \u2014 ' + money(was) + ' to ' +
