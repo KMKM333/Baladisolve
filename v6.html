@@ -4494,6 +4494,16 @@ button.c4st:hover>i{border-color:var(--navy)}
   font-variant-numeric:tabular-nums}
 .act-in:focus{outline:2px solid var(--accent);outline-offset:1px}
 .act-e{color:var(--bad,#b42318);font-weight:700}
+.act-q{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--faint);margin-bottom:-2px}
+.act-seg{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;
+  background:var(--paper)}
+.act-seg button{flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:7px;
+  padding:7px 4px;font:inherit;font-size:11.5px;line-height:1.25;color:var(--dim);cursor:pointer}
+.act-seg button:hover{color:var(--ink)}
+.act-seg button.on{background:var(--card);color:var(--ink);font-weight:600;
+  box-shadow:0 0 0 1px var(--line)}
+.act-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .bidbox ol{list-style:none;margin:8px 0 10px;padding:0;border-top:1px solid var(--line)}
 .bidbox li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:9px 0;
   border-bottom:1px solid var(--line);font-size:13px}
@@ -20038,6 +20048,21 @@ function bidOf(p, org){
   return (b && (b.bids || []).filter(function(x){ return x.org === org; })[0]) || null;
 }
 var ACTERR = {};
+/* HIS YES, 31 Dec (to-do 6.7). The approve press sent every job to the
+   council's own crew without asking. Own crew stays the default \u2014 his
+   earlier ruling \u2014 but the question is now put at the press, with that
+   answer already ticked: no extra press for the usual case, one for the
+   other two. What the council has ticked for a job, before pressing. */
+var APROUTE = {};
+function apRouteOf(p){ return APROUTE[p.id] || 'crew'; }
+function apRouteHTML(p){
+  var cur = apRouteOf(p);
+  return '<div class="act-q">Who does it</div><div class="act-seg">' +
+    ROUTEK.map(function(k){
+      return '<button type="button" class="' + (k === cur ? 'on' : '') +
+        '" data-aproute="' + p.id + '|' + k + '">' + esc(ROUTE[k].n) + '</button>'; }).join('') +
+    '</div>';
+}
 /* ---------------- CHOOSING THE WINNER. HIS YES, 31 Dec ----------------
    A firm could bid and nothing could ever answer it. His four rules:
      1. the council sees every bid, cheapest first, a Choose on each;
@@ -20342,8 +20367,11 @@ function actFor(p){
       o.b.push(actGo('Pick who does it', '.wroute'));
     } else if(actOnePress(p)){
       o.why = 'A one-pass template under the invoice limit already carries the ' +
-        'scope, the figure and the route \u2014 one press answers all three questions.';
-      o.b.push(actBtn('Approve it', 'data-s6do="approve" data-s6p="' + p.id + '"'));
+        'scope and the figure \u2014 one press answers all three questions. ' +
+        'Own crew unless you say otherwise.';
+      o.b.push(apRouteHTML(p));
+      o.b.push(actBtn('Approve it', 'data-s6do="approve" data-s6p="' + p.id +
+        '" data-s6r="' + apRouteOf(p) + '"'));
     } else if(SCOPEABLE(p)){
       o.why = 'Approved. Now write down exactly what the work is, from the template.';
       o.b.push(actBtn(SCOPEOPEN[p.id] ? 'Hide the scope form' : 'Sign the scope',
@@ -21287,7 +21315,7 @@ document.addEventListener('click', function(ev){
     '[data-car],[data-back],[data-mstick],[data-mssend],[data-msok],[data-msno],' +
     '[data-pcopen],[data-pcask],[data-pcdrop],[data-pcok],[data-pcno],' +
     '[data-sgc],[data-sgv],[data-actgo],[data-prset],[data-prsign],[data-bidon],' +
-    '[data-bidpick],[data-bidsign],[data-bidno],[data-biddrop],' +
+    '[data-bidpick],[data-bidsign],[data-bidno],[data-biddrop],[data-aproute],' +
     '[data-vcopen],' +
     '[data-phase],' +
     '[data-msev],[data-sidex],[data-sidem],[data-mug],[data-dtab],[data-pview],[data-pmore],' +
@@ -21537,6 +21565,12 @@ document.addEventListener('click', function(ev){
      the list the firm's own Bids pages and the field of bidders read. One
      bid per firm; inside the bracket where the job has one. Choosing the
      winner is NOT built — that is the council's press and his to rule on. */
+  var apr = t.getAttribute('data-aproute');
+  if(apr){
+    var aq = apr.split('|');
+    if(ROUTE[aq[1]]) APROUTE[aq[0]] = aq[1];
+    routeHere(); return;
+  }
   var bpk = t.getAttribute('data-bidpick');
   if(bpk){
     var bq = bpk.split('|'), pj = proj(bq[0]), borg = bq[1];
@@ -23775,8 +23809,17 @@ function undoLineHTML(act){
   if(!LASTPRESS) return '';
   var p = proj(LASTPRESS);
   if(!p || !p.undo6) return '';
+  /* From a list row there is nowhere to ask before the press, so the
+     question is put straight after it, beside the undo: own crew is what
+     happened, the other two are one press. */
+  var rt = routeOf(p) || 'crew';
   return '<div class="s6undo"><span>Approved \u2014 <b>' +
-    esc(p.t || 'that request') + '</b> is certified and with your own crew.</span>' +
+    esc(p.t || 'that request') + '</b> is certified and ' +
+    (!routeOf(p) ? 'waiting on you to pick a firm.'
+      : rt === 'bids' ? 'open to bids.' : 'with your own crew.') + '</span>' +
+    ROUTEK.filter(function(k){ return k !== rt; }).map(function(k){
+      return '<button type="button" data-s6route="' + p.id + '|' + k + '">' +
+        esc(ROUTE[k].n) + '</button>'; }).join('') +
     '<button type="button" data-s6undo="' + p.id + '">Undo</button></div>';
 }
 function narListHTML(rs, act, cap){
@@ -24955,10 +24998,23 @@ document.addEventListener('click', function(e){
       var ap = proj(+dochip.getAttribute('data-s6p'));
       if(ap){
         /* Keep what it was, so the undo below is a restore and not a guess. */
-        ap.undo6 = { certSt:ap.certSt, cst:ap.cst, pst:ap.pst, route:ap.route };
+        ap.undo6 = { certSt:ap.certSt, cst:ap.cst, pst:ap.pst, route:ap.route,
+          routeWhy:ap.routeWhy };
         ap.certSt = 'certified';
         ap.cst = 2;
-        ap.route = ap.route || 'crew';
+        /* The answer ticked on the job page, or own crew from a list row.
+           A named contractor needs a firm, so that one certifies the job,
+           leaves the route open and lands on the firm list. */
+        var awant = dochip.getAttribute('data-s6r') || 'crew';
+        if(awant === 'named'){
+          CPICK[ap.id] = 1;
+        } else if(awant === 'bids'){
+          ap.route = 'bids';
+          ap.routeWhy = 'Set from this demo account \u2014 a council writes its own reason here.';
+        } else {
+          ap.route = ap.route || 'crew';
+        }
+        delete APROUTE[ap.id];
         LASTPRESS = ap.id;
         /* allRows() caches, deliberately, because it must not run before the
            init sequence has set the routes. A press changes the record under
@@ -24971,12 +25027,31 @@ document.addEventListener('click', function(e){
     }
     return;
   }
+  var sr6 = e.target.closest('[data-s6route]');
+  if(sr6){
+    var sq = sr6.getAttribute('data-s6route').split('|'), sp6 = proj(+sq[0]);
+    if(sp6 && sp6.undo6){
+      if(sq[1] === 'named'){
+        /* A firm has to be picked, and the list of them is on the job page. */
+        delete sp6.route; delete sp6.routeWhy;
+        CPICK[sp6.id] = 1; ALL = null;
+        location.hash = '#/work/' + sp6.id;
+        return;
+      }
+      sp6.route = sq[1];
+      if(sq[1] === 'bids') sp6.routeWhy = 'Set from this demo account \u2014 a council ' +
+        'writes its own reason here.';
+      else delete sp6.routeWhy;
+    }
+    ALL = null; go(); return;
+  }
   var un = e.target.closest('[data-s6undo]');
   if(un){
     var up = proj(+un.getAttribute('data-s6undo'));
     if(up && up.undo6){
       up.certSt = up.undo6.certSt; up.cst = up.undo6.cst;
       up.pst = up.undo6.pst; up.route = up.undo6.route;
+      up.routeWhy = up.undo6.routeWhy;
       delete up.undo6;
     }
     LASTPRESS = 0; ALL = null; go(); return;
