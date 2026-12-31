@@ -4487,6 +4487,13 @@ button.c4st:hover>i{border-color:var(--navy)}
 .act-w{margin:0;font-size:12.5px;color:var(--dim);line-height:1.5}
 .act-b{display:flex;flex-direction:column;gap:8px;margin-top:13px}
 .act-b .btn{display:block;width:100%;text-align:center;box-sizing:border-box}
+.act-f{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.act-f span{flex:none}
+.act-in{flex:1 1 auto;min-width:0;height:36px;padding:0 10px;border:1px solid var(--line);
+  border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:14px;
+  font-variant-numeric:tabular-nums}
+.act-in:focus{outline:2px solid var(--accent);outline-offset:1px}
+.act-e{color:var(--bad,#b42318);font-weight:700}
 .actlit{animation:actlit 1.6s ease-out 1}
 @keyframes actlit{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
 @media(prefers-reduced-motion:reduce){.actlit{animation:none;outline:2px solid var(--accent)}}
@@ -20029,6 +20036,13 @@ function actBtn(label, attrs, quiet){
 function actGo(label, sel, quiet){
   return actBtn(label, 'data-actgo="' + sel + '"', quiet);
 }
+/* What one firm has bid on a job, or null. Top level, because the box is:
+   the contractor seat's own myBid lives inside its closure. */
+function bidOf(p, org){
+  var b = (window.__BS_BIDS__ || {})[String(p.id)];
+  return (b && (b.bids || []).filter(function(x){ return x.org === org; })[0]) || null;
+}
+var ACTERR = {};
 function actMsName(p, i){ return 'Milestone ' + (i + 1) + ' \u2014 ' + (msOf(p)[i] || ''); }
 function actFirm(p){ return (p.expert && p.expert.n) || null; }
 /* The same test the council's One press away list applies to a row. */
@@ -20165,12 +20179,25 @@ function actFor(p){
     if(rk === 'expert' && firm === myOrg()){
       o.h = 'Yours'; o.why = 'Your firm is on this one. ' + withWho;
     } else if(rk === 'expert' && open){
-      o.h = 'Open for your bid';
-      o.why = 'The council published a bracket and opened this one to bids.';
+      var mine = bidOf(p, myOrg());
+      if(mine){
+        o.h = 'Waiting on a decision';
+        o.why = 'You bid ' + money(mine.usd || 0) + ' on ' + esc(mine.when || 'today') + '.';
+      } else {
+        o.h = 'Open for your bid';
+        o.why = 'The council published a bracket and opened this one to bids.' +
+          (ACTERR[p.id] ? ' <b class="act-e">' + esc(ACTERR[p.id]) + '</b>' : '');
+        o.b.push('<label class="act-f"><span>Your figure, $</span>' +
+          '<input class="act-in" type="text" inputmode="numeric" data-bidusd="' + p.id +
+          '" value="' + (fundPrice(p) || '') + '"></label>');
+        o.b.push(actBtn('Bid on it', 'data-bidon="' + p.id + '"'));
+      }
     } else if(open){
+      var nb2 = ((window.__BS_BIDS__ || {})[String(p.id)] || {}).bids || [];
       o.h = council ? 'Waiting on bids' : 'Not with you right now';
       o.why = 'Bidding is open' + (nfirms ? ' \u2014 ' + num(nfirms) +
-        ' firms can bid inside the bracket' : '') + '.';
+        ' firms can bid inside the bracket' : '') + '. ' + num(nb2.length) +
+        (nb2.length === 1 ? ' bid in.' : ' bids in.');
     } else if(firm){
       o.why = esc(firm) + ' is on this one.';
     }
@@ -20200,6 +20227,12 @@ function actFor(p){
       o.h = 'Waiting on a verifier';
       o.why = 'Your figure is ' + money(councilPrice(p)) + '. On work over the ' +
         'invoice limit a verifier signs your figure before it stands.';
+    } else if(st === 'price' && fundPrice(p)){
+      o.why = 'Scope signed. ' + money(fundPrice(p)) + ' is the figure. ' +
+        (needsVerifier(p)
+          ? 'On work over the invoice limit a verifier signs your figure before it stands.'
+          : 'Setting it is what certifies it.');
+      o.b.push(actBtn('Set the price', 'data-prset="' + p.id + '"'));
     } else {
       o.why = st === 'approve' ? 'Is it real, and is it ours?'
         : st === 'scope' ? 'How big is it?' : 'What does it cost?';
@@ -20221,8 +20254,11 @@ function actFor(p){
   }
   if(rk === 'sponsor'){
     o.h = 'Nothing to fund yet';
-    o.why = 'The council approves it, signs the scope and puts up a figure. ' +
-      'Nobody is asking for money until then.';
+    /* Certified and waiting on the route is past all three questions; the
+       sentence about answering them would be false there. */
+    o.why = st === 'route' ? 'The council has not chosen who does the work.'
+      : 'The council approves it, signs the scope and puts up a figure. ' +
+        'Nobody is asking for money until then.';
     return o;
   }
   if(rk === 'verifier'){
@@ -20230,6 +20266,10 @@ function actFor(p){
       o.h = 'Prices to sign';
       o.why = 'The council\u2019s figure is ' + money(councilPrice(p)) +
         '. It needs your signature before it stands.';
+      o.b.push(actBtn('Sign the price', 'data-prsign="' + p.id + '"'));
+    } else if(st === 'route'){
+      o.h = 'Not with you right now';
+      o.why = 'The council has not chosen who does the work.';
     } else {
       o.h = 'Not yours yet';
       o.why = 'The council approves it, signs the scope and puts up a figure. On ' +
@@ -20273,8 +20313,9 @@ function recVerbsHTML(p, rk){
    there is one sidebar per account and one set of numbers.
 
    Asked for at render time, never at parse time: the seats are declared
-   far below this, and the first route() runs before they exist. On that
-   first pass it answers '' and the old rail stands in for a moment. */
+   far below this. The init sequence that first calls route() sits after
+   all four, so they exist by then; the guard is for a seat that fails to
+   load, where the old rail stands in rather than the page breaking. */
 function seatRailHTML(rk){
   var S = { municipality:window.SEAT6, expert:window.SEAT7,
     sponsor:window.SEAT8, verifier:window.SEAT9 }[rk];
@@ -21109,7 +21150,7 @@ document.addEventListener('click', function(ev){
     '[data-scopeopen],' +
     '[data-car],[data-back],[data-mstick],[data-mssend],[data-msok],[data-msno],' +
     '[data-pcopen],[data-pcask],[data-pcdrop],[data-pcok],[data-pcno],' +
-    '[data-sgc],[data-sgv],[data-actgo],' +
+    '[data-sgc],[data-sgv],[data-actgo],[data-prset],[data-prsign],[data-bidon],' +
     '[data-vcopen],' +
     '[data-phase],' +
     '[data-msev],[data-sidex],[data-sidem],[data-mug],[data-dtab],[data-pview],[data-pmore],' +
@@ -21316,6 +21357,69 @@ document.addEventListener('click', function(ev){
     }
     route(); return;
   }
+  /* ---- THE THREE PRESSES THAT WERE MISSING. HIS CALL, 31 Dec ----
+     Set the price (council), Sign the price (verifier), Bid on it (firm).
+     Each was a word on a list and a count in a rail with nothing behind it.
+
+     SET THE PRICE confirms the figure the page already shows — the rate
+     card against the signed quantities — as the council's own. Under the
+     invoice limit that is the third answer, so the job is certified there
+     and then. Over it, the figure goes to a verifier and is not certified
+     until one signs: STAGE_TEXT.price has always said exactly this. */
+  var prs = t.getAttribute('data-prset');
+  if(prs){
+    var sj2 = proj(prs);
+    if(sj2 && myRole() === 'municipality' && stageOf(sj2) === 'price' &&
+       sj2.certSt !== 'certified' && !councilPrice(sj2) && fundPrice(sj2)){
+      sj2.cpr = fundPrice(sj2);
+      if(needsVerifier(sj2)){
+        logAuto(sj2, 'Price set — ' + money(sj2.cpr) +
+          ' — over the invoice limit, so it goes to a verifier to sign');
+      } else {
+        sj2.certSt = 'certified'; sj2.cst = 2;
+        logAuto(sj2, 'Price set — ' + money(sj2.cpr) + ' — certified');
+      }
+    }
+    route(); return;
+  }
+  var prg = t.getAttribute('data-prsign');
+  if(prg){
+    var gj = proj(prg);
+    if(gj && myRole() === 'verifier' && stageOf(gj) === 'price' &&
+       needsVerifier(gj) && councilPrice(gj) && gj.certSt !== 'certified'){
+      gj.certSt = 'certified'; gj.cst = 2;
+      /* The seed parks one job on Price by an override; a signed price is
+         past Price, so the override goes and the route decides the step. */
+      if(gj.pst === 'price') delete gj.pst;
+      logAdd([gj.id], { kind:'system', what:'Price signed — ' +
+        money(councilPrice(gj)) + ' — certified', by:signingOrg() });
+    }
+    route(); return;
+  }
+  /* BID ON IT writes the firm's figure onto the job's bid record, which is
+     the list the firm's own Bids pages and the field of bidders read. One
+     bid per firm; inside the bracket where the job has one. Choosing the
+     winner is NOT built — that is the council's press and his to rule on. */
+  var bdo = t.getAttribute('data-bidon');
+  if(bdo){
+    var bj = proj(bdo), bin = document.querySelector('[data-bidusd="' + bdo + '"]');
+    var bv = bin ? Math.round(+String(bin.value).replace(/[^0-9.]/g, '') || 0) : 0;
+    if(bj && myRole() === 'expert' && xIsOpenToBids(bj) && !bidOf(bj, myOrg())){
+      var be = (projPrice(bj) || {}).est;
+      if(!bv){ ACTERR[bdo] = 'Put a figure in first.'; }
+      else if(be && be.low && (bv < be.low || bv > be.high)){
+        ACTERR[bdo] = 'Outside the bracket, ' + money(be.low) + ' – ' +
+          money(be.high) + '.';
+      } else {
+        var BB = window.__BS_BIDS__ || (window.__BS_BIDS__ = {});
+        var rec = BB[String(bj.id)] || (BB[String(bj.id)] = {});
+        (rec.bids || (rec.bids = [])).push({ org:myOrg(), usd:bv, when:todayLabel() });
+        delete ACTERR[bdo];
+        logAdd([bj.id], { kind:'system', what:'Bid ' + money(bv), by:myOrg() });
+      }
+    }
+    route(); return;
+  }
   var sgv = t.getAttribute('data-sgv');
   if(sgv){
     var vp = proj(sgv);
@@ -21496,8 +21600,18 @@ document.addEventListener('click', function(ev){
     var sp = sv.split('|'), tp2 = proj(sp[0]), tplk = sp[1];
     if(tp2 && RATES[tplk]){
       var qs = (CALCQ[tplk] || []).slice();
-      if(qs.some(function(n){ return +n > 0; }))
+      if(qs.some(function(n){ return +n > 0; })){
         tp2.scope = { tpl:tplk, q:qs, by:'council' };
+        /* HIS CALL, 31 Dec: "add buttons". Signing wrote the quantities and
+           left the job standing on Scope for ever — the second of the
+           council's three questions was answered and nothing said so. An
+           answered question moves on to the next one, Price. */
+        if(councilStep(tp2) === 1 && tp2.certSt !== 'certified'){
+          tp2.cst = 2;
+          logAuto(tp2, 'Scope signed — ' + money(fundPrice(tp2)) +
+            ' at the middle rate');
+        }
+      }
     }
     route(); return;
   }
@@ -21521,7 +21635,14 @@ document.addEventListener('click', function(ev){
   if(sx){
     var tp3 = proj(sx);
     if(tp3){ if(tp3.scope) CALCQ[tp3.scope.tpl] = (tp3.scope.q || []).slice();
-      tp3.scope = null; }
+      tp3.scope = null;
+      /* Taking the scope back takes back what stood on it: the job returns
+         to Scope, and a figure set from the old quantities goes with it.
+         Never on a certified job — that figure is published. */
+      if(tp3.certSt !== 'certified' && tp3.cst === 2 && !tp3.pst){
+        tp3.cst = 1; delete tp3.cpr;
+      }
+    }
     route(); return;
   }
 
@@ -24652,10 +24773,13 @@ document.addEventListener('click', function(e){
 
 
 /* The route calls this; nothing runs at parse time. */
-window.SEAT6 = { render: go, rows: function(){ return rows(); },
+/* ALL is thrown away on both doors in. A press on a job page (a milestone
+   passed, a price set, a scope signed) changes the record under the cached
+   rows, and the rail kept counting the job in the queue it had just left. */
+window.SEAT6 = { render: function(){ ALL = null; go(); }, rows: function(){ return rows(); },
   /* The rail as markup, for the job page. recount() first: the counts on
      it are worked out there and nowhere else. */
-  rail: function(){ recount(); return railHTML(); },
+  rail: function(){ ALL = null; recount(); return railHTML(); },
   icons: function(){ return !!RAILCOL; } };
 
 })();
