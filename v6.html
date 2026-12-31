@@ -4496,6 +4496,16 @@ button.c4st:hover>i{border-color:var(--navy)}
   font-variant-numeric:tabular-nums}
 .act-in:focus{outline:2px solid var(--accent);outline-offset:1px}
 .act-e{color:var(--bad,#b42318);font-weight:700}
+.act-up{display:flex}
+.act-up span{flex:1;text-align:center;box-sizing:border-box}
+.act-note{width:100%;box-sizing:border-box}
+.act-ph{display:block;width:100%;height:120px;object-fit:cover;border-radius:9px;
+  border:1px solid var(--line)}
+.ntcbox .ntc-w{margin:6px 0 0;font-size:13px;color:var(--dim)}
+.ntcbox .ntc-w b{color:var(--ink)}
+.ntcbox .ntc-n{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--ink)}
+.ntcbox .ntc-p{display:block;margin-top:10px;max-width:320px;width:100%;border-radius:10px;
+  border:1px solid var(--line)}
 .act-q{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
   color:var(--faint);margin-bottom:-2px}
 .act-seg{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;
@@ -7792,6 +7802,10 @@ function signScore(p){
   return want ? Math.round(got / want * 100) : 0;
 }
 function signDone(p){
+  /* A served notice is closed by the serving: nothing was built, so there is
+     no finished work for anybody to tick. Without this it sat under
+     "Waiting for your sign-off". */
+  if(p && p.served) return true;
   return signGates(p).every(function(x){ return x[1] >= x[2]; });
 }
 function signLeft(p){
@@ -8005,6 +8019,7 @@ function msPressHTML(p, i, where, st, r){
 function msPanelHTML(p){
   var st = stageOf(p);
   if(st !== 'fix' && st !== 'done') return '';
+  if(served(p)) return '';
   var ms = msOf(p);
   if(!ms.length) return '';
   var groups = msGroups(p), at = msAt(p), ext = isExternal(p);
@@ -8069,6 +8084,7 @@ function signPanelHTML(p){
   /* Was keyed to 'verify'. A submitted job now sits on Completed waiting
      for the tick, so that is where the panel has to appear. */
   if(stageOf(p) !== 'done' && p.st !== 'complete') return '';
+  if(served(p)) return '';
   var gates = signGates(p), ok = signDone(p), left = signLeft(p);
   var sc = signScore(p);
   function rows(list){ return list.map(function(x){
@@ -8551,7 +8567,7 @@ var COUNCILACT = ['data-s6do','data-capprove','data-prset','data-scope','data-sc
   'data-scopeq','data-scopeopen','data-route','data-cway','data-cfirm','data-ropen',
   'data-bidpick','data-biddrop','data-sgc','data-msok','data-msno','data-mstick',
   'data-mssend','data-pcopen','data-pcask','data-pcdrop','data-cst','data-dupe',
-  'data-unmg','data-size','data-lgadd','data-aproute'];
+  'data-unmg','data-size','data-lgadd','data-aproute','data-ntc','data-ntcx'];
 
 /* `loc` is the council the request belongs to. `org` is whoever raised it —
    a youth collective, a school directorate, an environmental committee — and
@@ -19428,6 +19444,9 @@ function fundDeadlineHTML(p){
   /* The strip at the top of the page already says the council has not signed
      it off and what happens next; this was the fourth telling. */
   if(p.st === 'proposed') return '';
+  if(served(p)) return '<div class="fb-deadline"><b>' + esc(ntcDone(p)) + ' ' +
+    esc(p.served.d) + '</b>' + (p.served.note ? '<span>' + esc(p.served.note) + '</span>' : '') +
+    '</div>';
   if(p.st === 'complete') return '<div class="fb-deadline"><b>Delivered ' + esc(due) + '</b>' +
     '<span>Fully released against verified milestones. Nothing outstanding.</span></div>';
   return '';
@@ -19756,7 +19775,7 @@ function routeMoneyHTML(p, before){
     'uncommon.</p>';
 }
 function routeCardHTML(p){
-  if(!routeAsked(p)) return '';
+  if(!routeAsked(p) || served(p)) return '';
   var k = routeOf(p), r = k && ROUTE[k],
       mine = myRole() === 'municipality' && !lockedOut(p);
   var open = !!ROPEN[p.id];
@@ -19948,7 +19967,7 @@ function recAboutHTML(p){
   add('Reference', p.bm || ('#' + p.id));
   var stg = stageBy(stageOf(p));
   add('Status', stg ? esc(stg.n) : esc(stageOf(p)));
-  add('Certified', p.certSt === 'certified'
+  if(!served(p)) add('Certified', p.certSt === 'certified'
     ? 'Yes' + (p.cert ? ' \u00b7 ' + esc(p.cert) : '') : 'Not yet');
   add('Town', esc(p.loc));
   add('Governorate', esc(govOf(p)));
@@ -19969,7 +19988,7 @@ function recAboutHTML(p){
      Once a firm is on it, the firm is the answer and the route is the
      small print. */
   var onIt = byExpert(p) && p.expert && p.expert.n;
-  add('Who does the work', onIt ? esc(onIt)
+  if(!served(p)) add('Who does the work', onIt ? esc(onIt)
     : routeOf(p) ? esc(ROUTE[routeOf(p)].n) : 'Not decided',
     onIt ? (routeOf(p) === 'bids' ? 'won the bid'
       : routeOf(p) ? ROUTE[routeOf(p)].n.toLowerCase() : '') : '');
@@ -20109,6 +20128,27 @@ function bidOf(p, org){
   return (b && (b.bids || []).filter(function(x){ return x.org === org; })[0]) || null;
 }
 var ACTERR = {};
+/* HIS RULING, 31 Dec: "Serve notice + proof or note to show work".
+   A job that needs no project had no press at all \u2014 the box asked the
+   council to move and gave it nothing to move with, and nothing in the page
+   ever closed one. One press now: serve the notice, with a photograph or a
+   note (either is enough, both are kept), and the job is Completed. The
+   proof is shown on the job and written to the activity log. The two "Not
+   the council's to fix" jobs close the same way under their own verb,
+   "Pass it on". NTC holds what has been attached before the press. */
+var NTC = {};
+function ntcVerb(p){ return isNotice(p) ? 'Serve the notice' : 'Pass it on'; }
+function ntcDone(p){ return isNotice(p) ? 'Notice served' : 'Passed on'; }
+function served(p){ return !!p && !!p.served; }
+function noticePanelHTML(p){
+  var v = p.served; if(!v) return '';
+  return '<div class="cstbox ntcbox">' +
+    '<div class="kick">' + esc(ntcDone(p)) + '</div>' +
+    '<p class="ntc-w"><b>' + esc(v.d) + '</b> \u00b7 ' + esc(v.by) + '</p>' +
+    (v.note ? '<p class="ntc-n">' + esc(v.note) + '</p>' : '') +
+    (v.photo ? '<img class="ntc-p" src="' + esc(v.photo) + '" alt="">' : '') +
+  '</div>';
+}
 /* HIS YES, 31 Dec (to-do 6.7). The approve press sent every job to the
    council's own crew without asking. Own crew stays the default \u2014 his
    earlier ruling \u2014 but the question is now put at the press, with that
@@ -20282,6 +20322,13 @@ function actFor(p){
     var closes = ver
       ? 'It closes when the council has approved it and a verifier has signed.'
       : 'It closes on the council\u2019s approval. Nothing else is a gate.';
+    if(served(p)){
+      o.h = 'Completed'; o.mine = false;
+      o.why = esc(ntcDone(p)) + ' on ' + esc(p.served.d) + '. Nothing was built, ' +
+        'so there is nothing to sign off.';
+      if(council) o.b.push(actBtn('Take it back', 'data-ntcx="' + p.id + '"', true));
+      return o;
+    }
     if(p.st === 'complete' || signDone(p)){
       o.h = 'Completed';
       o.why = 'The council approved it, which is what closes a job.';
@@ -20437,8 +20484,18 @@ function actFor(p){
     o.h = st === 'route' ? 'Who does the work' : st === 'scope' ? 'Scope'
         : st === 'price' ? 'Price' : 'Approve';
     if(nb){
+      var dr = NTC[p.id] || {};
       o.h = 'No project needed';
-      o.why = 'No project needed on this one, so there is nothing to price.';
+      o.why = 'No project needed on this one, so there is nothing to price. ' +
+        'Show it was done: a photograph or a note.' +
+        (ACTERR[p.id] ? ' <b class="act-e">' + esc(ACTERR[p.id]) + '</b>' : '');
+      o.b.push((dr.photo ? '<img class="act-ph" src="' + esc(dr.photo) + '" alt="">' : '') +
+        '<label class="wmsup act-up"><input type="file" accept="image/*" data-ntcphoto="' +
+          p.id + '"><span>' + (dr.photo ? 'Replace the photograph' : 'Add a photograph') +
+        '</span></label>');
+      o.b.push('<input class="act-in act-note" type="text" data-ntcnote="' + p.id +
+        '" value="' + esc(dr.note || '') + '" placeholder="What was done">');
+      o.b.push(actBtn(ntcVerb(p), 'data-ntc="' + p.id + '"'));
     } else if(st === 'route'){
       o.why = 'Not decided. The council chooses who does the work, and the ' +
         'choice is published with its reason.';
@@ -20614,7 +20671,7 @@ VIEWS.work = function(parts){
             workImportHTML(p) +
           '</div>' +
           '<div class="wrecc">' +
-            scopeBoxHTML(p) +
+            noticePanelHTML(p) + scopeBoxHTML(p) +
             extPanelHTML(p, rk) +
             routeCardHTML(p) + bidsPanelHTML(p) + fundPanelHTML(p) + priceChangeHTML(p) +
             cstatPanelHTML(p) + mergePanelHTML(p) +
@@ -20687,7 +20744,7 @@ VIEWS.project = function(parts){
       '<div class="pcols">' +
         '<div class="pmain">' +
           photoBlockHTML(p) +
-          scopeBoxHTML(p) +
+          noticePanelHTML(p) + scopeBoxHTML(p) +
           signPanelHTML(p) +
           '<div class="tabs ptabs">' + PTABS.map(function(t){
             var n = t[0] === 'talk' ? (p.comments || []).length : 0;
@@ -21399,7 +21456,7 @@ document.addEventListener('click', function(ev){
     '[data-car],[data-back],[data-mstick],[data-mssend],[data-msok],[data-msno],' +
     '[data-pcopen],[data-pcask],[data-pcdrop],[data-pcok],[data-pcno],' +
     '[data-sgc],[data-sgv],[data-actgo],[data-prset],[data-prsign],[data-bidon],' +
-    '[data-bidpick],[data-bidsign],[data-bidno],[data-biddrop],[data-aproute],[data-capprove],' +
+    '[data-bidpick],[data-bidsign],[data-bidno],[data-biddrop],[data-aproute],[data-capprove],[data-ntc],[data-ntcx],' +
     '[data-vcopen],' +
     '[data-phase],' +
     '[data-msev],[data-sidex],[data-sidem],[data-mug],[data-dtab],[data-pview],[data-pmore],' +
@@ -21618,6 +21675,42 @@ document.addEventListener('click', function(ev){
      invoice limit that is the third answer, so the job is certified there
      and then. Over it, the figure goes to a verifier and is not certified
      until one signs: STAGE_TEXT.price has always said exactly this. */
+  var ntc = t.getAttribute('data-ntc');
+  if(ntc){
+    var nj = proj(ntc);
+    if(nj && myRole() === 'municipality' && !lockedOut(nj) && !served(nj) &&
+       (noProjectNeeded(nj) || isNotice(nj)) && stageOf(nj) !== 'done'){
+      var nd = NTC[nj.id] || {};
+      var nin = document.querySelector('[data-ntcnote="' + nj.id + '"]');
+      var note = String(nin ? nin.value : (nd.note || '')).trim();
+      if(!note && !nd.photo){
+        ACTERR[nj.id] = 'Add a photograph or a note first.';
+        if(nin) nd.note = ''; NTC[nj.id] = nd;
+        route(); return;
+      }
+      delete ACTERR[nj.id];
+      /* What it was is kept, so taking it back is a restore and not a guess. */
+      nj.served = { d:todayLabel(), by:myPerson().name, note:note, photo:nd.photo || null,
+        was:{ st:nj.st, pst:nj.pst } };
+      nj.st = 'complete'; delete nj.pst;
+      delete NTC[nj.id];
+      logAuto(nj, ntcDone(nj) + (note ? ' \u2014 ' + note : '') +
+        (nj.served.photo ? ' \u2014 photograph attached' : ''));
+    }
+    route(); return;
+  }
+  var ntx = t.getAttribute('data-ntcx');
+  if(ntx){
+    var xj = proj(ntx);
+    if(xj && myRole() === 'municipality' && !lockedOut(xj) && served(xj)){
+      NTC[xj.id] = { note:xj.served.note, photo:xj.served.photo };
+      xj.st = xj.served.was.st;
+      if(xj.served.was.pst) xj.pst = xj.served.was.pst;
+      logAuto(xj, ntcDone(xj) + ' \u2014 taken back');
+      delete xj.served;
+    }
+    route(); return;
+  }
   var cap = t.getAttribute('data-capprove');
   if(cap){
     var cj = proj(cap);
@@ -22579,6 +22672,29 @@ document.addEventListener('change', function(ev){
     route();
   };
   fr.readAsDataURL(file);
+});
+/* The notice's own proof: held beside the job until the press. */
+document.addEventListener('change', function(ev){
+  var nk = ev.target && ev.target.getAttribute &&
+    ev.target.getAttribute('data-ntcphoto');
+  if(!nk) return;
+  var nj = proj(nk), file = ev.target.files && ev.target.files[0];
+  if(!file || !nj || myRole() !== 'municipality' || lockedOut(nj) || served(nj)) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    var d = NTC[nj.id] || (NTC[nj.id] = {});
+    var nin = document.querySelector('[data-ntcnote="' + nj.id + '"]');
+    if(nin) d.note = nin.value;
+    d.photo = fr.result; delete ACTERR[nj.id];
+    route();
+  };
+  fr.readAsDataURL(file);
+});
+document.addEventListener('input', function(ev){
+  var nk = ev.target && ev.target.getAttribute &&
+    ev.target.getAttribute('data-ntcnote');
+  if(!nk) return;
+  (NTC[nk] || (NTC[nk] = {})).note = ev.target.value;
 });
 /* The note, as it is typed. */
 document.addEventListener('input', function(ev){
