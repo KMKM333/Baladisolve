@@ -19041,14 +19041,14 @@ function actionBoxHTML(p){
     job = pactRow('Pick an account type', 'Choose who you are and this row becomes yours',
       'Who are you?', true, 'rolemenu', null);
   } else {
-    var o = actFor(p), mine = o.b.length > 0;
+    var o = actFor(p), mine = actMine(o);
     /* A sponsor's press is the pledge button in the box above this row. */
     var above = rk === 'sponsor' && openForMoney(p);
     job = '<div class="pactr' + (mine ? '' : ' off') + '">' +
       '<span class="pa-l"><b>' + esc(o.h) + '</b><em>' +
         (mine ? 'Your move as ' + esc(seat)
               : 'Not the ' + esc(seat) + '\u2019s move at this step') + '</em></span>' +
-      (mine && !above ? '<a class="btn sm" href="#/work/' + p.id + '">Open the file</a>' : '') +
+      (o.b.length && !above ? '<a class="btn sm" href="#/work/' + p.id + '">Open the file</a>' : '') +
     '</div>';
   }
   return '<div class="pact">' + fundSideHTML(p) + job +
@@ -19079,13 +19079,13 @@ var MOVE = {
     done:['Finished', 'A verifier went to the site and signed. This is what your report turned into.', 'See what was done', 'follow']
   },
   municipality:{
-    'reported.approve':['Waiting on your council', 'Nobody can scope, price, bid or fund this until you say it is real and inside your boundary. Resident confirmations tell you what to look at first; they do not approve it.', 'Approve it', 'advance'],
-    'reported.scope':['Waiting on your council', 'Approved. Now write down exactly what the work is, from the template \u2014 the price, the bid and the sign-off are all measured against it.', 'Sign the scope', 'advance'],
-    'reported.price':['Waiting on your council', 'Scope signed. Set the figure inside the bracket the template allows. That is what certifies it \u2014 on work over the invoice limit a verifier signs your figure before it stands.', 'Set the price', 'advance'],
-    'open.bids':['Waiting on your council', 'A bid is in, inside the published bracket. You and a verifier both approve it. If you disagree, a second verifier decides.', 'Approve the bid', 'advance'],
-    'open.named':['Waiting on your council', 'You appointed this contractor directly, so there is no bid to judge. Confirm the appointment and the work can start as soon as it is funded.', 'Confirm the appointment', 'advance'],
-    'open.crew':['Waiting on your council', 'Your own crew is doing this one, so there is nothing to award. Sponsors are still pledging against it \u2014 start when you are ready and evidence each milestone as any contractor would.', 'Schedule your crew', 'advance'],
-    checking:['Waiting on your council', 'Submitted as finished. Approving it is what closes it and releases the money. The photographs and the residents who reported it are the quality score on the record, not a gate \u2014 but a job closed without them is visibly closed without them.', 'Approve it', 'advance']
+    'reported.approve':['Approve', 'Nobody can scope, price, bid or fund this until you say it is real and inside your boundary. Resident confirmations tell you what to look at first; they do not approve it.', 'Approve it', 'advance'],
+    'reported.scope':['Scope', 'Approved. Now write down exactly what the work is, from the template \u2014 the price, the bid and the sign-off are all measured against it.', 'Sign the scope', 'advance'],
+    'reported.price':['Price', 'Scope signed. Set the figure inside the bracket the template allows. That is what certifies it \u2014 on work over the invoice limit a verifier signs your figure before it stands.', 'Set the price', 'advance'],
+    'open.bids':['Choose the winner', 'A bid is in, inside the published bracket. You and a verifier both approve it. If you disagree, a second verifier decides.', 'Approve the bid', 'advance'],
+    'open.named':['Fix', 'You appointed this contractor directly, so there is no bid to judge. Confirm the appointment and the work can start as soon as it is funded.', 'Confirm the appointment', 'advance'],
+    'open.crew':['Fix', 'Your own crew is doing this one, so there is nothing to award. Sponsors are still pledging against it \u2014 start when you are ready and evidence each milestone as any contractor would.', 'Schedule your crew', 'advance'],
+    checking:['Sign off', 'Submitted as finished. Approving it is what closes it and releases the money. The photographs and the residents who reported it are the quality score on the record, not a gate \u2014 but a job closed without them is visibly closed without them.', 'Approve it', 'advance']
   },
   expert:{
     reported:['Open to you, early', 'Not certified yet, so nobody can bid. Asking now puts you in front of the council before it opens.', 'Request this job', 'ask'],
@@ -20246,7 +20246,7 @@ function actFor(p){
     o.why = closes;
     if(council){
       if(!g.council){
-        o.h = 'Waiting on your council';
+        o.h = 'Sign off'; o.mine = true;
         o.b.push(actBtn('Approve the finished work', 'data-sgc="' + p.id + '"'));
       } else {
         o.h = 'Waiting on a verifier';
@@ -20382,8 +20382,18 @@ function actFor(p){
   /* ---- Certify, and the question after it: all the council's ---- */
   var nb = noProjectNeeded(p) || isNotice(p);
   if(council){
-    o.h = 'Waiting on your council';
+    /* HE SHOUTED, 31 Dec: this box told the council "Not the municipality's
+       move at this step \u2014 Waiting on your council". Two faults. The top
+       line was worked out from whether a button had been drawn, so a missing
+       button turned the council's own move into somebody else's. And the
+       heading spoke to the council about "your council". Whose move it is
+       comes from the step now (o.mine), and the heading is the name the
+       council's own sidebar gives the step. */
+    o.mine = true;
+    o.h = st === 'route' ? 'Who does the work' : st === 'scope' ? 'Scope'
+        : st === 'price' ? 'Price' : 'Approve';
     if(nb){
+      o.h = 'No project needed';
       o.why = 'No project needed on this one, so there is nothing to price.';
     } else if(st === 'route'){
       o.why = 'Not decided. The council chooses who does the work, and the ' +
@@ -20396,12 +20406,18 @@ function actFor(p){
       o.b.push(apRouteHTML(p));
       o.b.push(actBtn('Approve it', 'data-s6do="approve" data-s6p="' + p.id +
         '" data-s6r="' + apRouteOf(p) + '"'));
+    } else if(st === 'approve'){
+      /* Built in phases: approving answers the first question only. The
+         press never existed \u2014 the box asked the question and stopped. */
+      o.why = 'Is it real, and is it ours? Built in phases, so the scope and ' +
+        'the price come after.';
+      o.b.push(actBtn('Approve it', 'data-capprove="' + p.id + '"'));
     } else if(SCOPEABLE(p)){
       o.why = 'Approved. Now write down exactly what the work is, from the template.';
       o.b.push(actBtn(SCOPEOPEN[p.id] ? 'Hide the scope form' : 'Sign the scope',
         'data-scopeopen="' + p.id + '"'));
     } else if(st === 'price' && needsVerifier(p) && councilPrice(p)){
-      o.h = 'Waiting on a verifier';
+      o.h = 'Waiting on a verifier'; o.mine = false;
       o.why = 'Your figure is ' + money(councilPrice(p)) + '. On work over the ' +
         'invoice limit a verifier signs your figure before it stands.';
     } else if(st === 'price' && fundPrice(p)){
@@ -20411,8 +20427,7 @@ function actFor(p){
           : 'Setting it is what certifies it.');
       o.b.push(actBtn('Set the price', 'data-prset="' + p.id + '"'));
     } else {
-      o.why = st === 'approve' ? 'Is it real, and is it ours?'
-        : st === 'scope' ? 'How big is it?' : 'What does it cost?';
+      o.why = st === 'scope' ? 'How big is it?' : 'What does it cost?';
     }
     return o;
   }
@@ -20457,12 +20472,13 @@ function actFor(p){
   }
   return o;
 }
+function actMine(o){ return o.mine === undefined ? o.b.length > 0 : !!o.mine; }
 function actBoxHTML(p){
   var o = actFor(p), rk = myRole(), ro = rk ? role(rk) : null;
   var seat = ro ? ro.n.toLowerCase() : '';
-  return '<div class="actbox' + (o.b.length ? '' : ' quiet') + '">' +
+  return '<div class="actbox' + (actMine(o) ? '' : ' quiet') + '">' +
     '<div class="kick">' + (!rk ? 'Your move'
-      : o.b.length ? 'Your move as ' + esc(seat)
+      : actMine(o) ? 'Your move as ' + esc(seat)
       : 'Not the ' + esc(seat) + '\u2019s move at this step') + '</div>' +
     '<h3 class="act-h">' + esc(o.h) + '</h3>' +
     '<p class="act-w">' + o.why + '</p>' +
@@ -21339,7 +21355,7 @@ document.addEventListener('click', function(ev){
     '[data-car],[data-back],[data-mstick],[data-mssend],[data-msok],[data-msno],' +
     '[data-pcopen],[data-pcask],[data-pcdrop],[data-pcok],[data-pcno],' +
     '[data-sgc],[data-sgv],[data-actgo],[data-prset],[data-prsign],[data-bidon],' +
-    '[data-bidpick],[data-bidsign],[data-bidno],[data-biddrop],[data-aproute],' +
+    '[data-bidpick],[data-bidsign],[data-bidno],[data-biddrop],[data-aproute],[data-capprove],' +
     '[data-vcopen],' +
     '[data-phase],' +
     '[data-msev],[data-sidex],[data-sidem],[data-mug],[data-dtab],[data-pview],[data-pmore],' +
@@ -21555,6 +21571,17 @@ document.addEventListener('click', function(ev){
      invoice limit that is the third answer, so the job is certified there
      and then. Over it, the figure goes to a verifier and is not certified
      until one signs: STAGE_TEXT.price has always said exactly this. */
+  var cap = t.getAttribute('data-capprove');
+  if(cap){
+    var cj = proj(cap);
+    if(cj && myRole() === 'municipality' && stageOf(cj) === 'approve' &&
+       !actOnePress(cj) && !noProjectNeeded(cj) && !isNotice(cj)){
+      cj.cst = 1;
+      if(cj.pst === 'approve') delete cj.pst;
+      logAuto(cj, 'Approved');
+    }
+    route(); return;
+  }
   var prs = t.getAttribute('data-prset');
   if(prs){
     var sj2 = proj(prs);

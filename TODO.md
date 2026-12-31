@@ -35,6 +35,7 @@ rule before it is built.
 
 | # | Item | What it means |
 |---|---|---|
+| 8.13 | **A job that needs no project has no button** | Found 31 Dec. 15 jobs (notices, and “not the council’s to fix”). The box says it is the council’s move, and there is nothing to press: nothing in the site ever closes one. Needs his ruling on what the press does. |
 | 8.12 | **Four older lists still carry a pretend button** | Found 31 Dec while fixing 8.3. The rows drawn by `queueHTML`, `fundRow`, `dashRow` and `bundleQRow` each end in a button that only changes its own words to “Moved on”. Not yet checked which pages still show them. |
 | 8.4 | **A council can act on another town’s job** | The Beirut demo account gets “Approve it” and “Mark it done” on any council’s job. Possibly left open on purpose for the demo. His call. |
 | 8.5 | **Can a price be cut below what is already paid out?** | Open since the 31 Dec logic audit. Today nothing stops it. |
