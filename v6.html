@@ -15484,8 +15484,22 @@ function chain4HTML(rk, d, tk){
      off: Baalbek read 9 waiting with 4 jobs, and 14 towns read more
      waiting than they hold. The steps below still show what each door
      opens, so those are left as they are. */
+  /* HIS CALL, 31 Dec, second ruling: for the council the line counts only
+     jobs with a press waiting. "Waiting on you" was every job on the
+     council's steps, so it took in Certified ("Nothing here is waiting on
+     you", its own note says), Signed off, and jobs sitting with sponsors,
+     bidders, a contractor or a verifier: Baalbek read 4 waiting with
+     nothing to press. The test is the job page's own \u2014 the action box
+     says "Your move" and holds a button \u2014 so the line and the page it
+     leads to cannot disagree. */
   var minec = 0, mseen = {};
-  keys.filter(isMine).forEach(function(k){
+  var byPress = rk === 'municipality' && myRole() === 'municipality';
+  if(byPress) D.projects.forEach(function(p){
+    if(mergedInto(p) || !ownJob(p)) return;
+    var o = actFor(p);
+    if(actMine(o) && o.b.length) minec++;
+  });
+  if(!byPress) keys.filter(isMine).forEach(function(k){
     var c = byStep[k];
     if(!c) return;
     wsGroups(rk, d).forEach(function(g){
