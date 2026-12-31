@@ -1582,6 +1582,46 @@ a.qthumb:hover{outline:2px solid var(--accent);outline-offset:1px}
 .howfacts div{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:14px 16px}
 .howfacts b{display:block;font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
 .howfacts span{color:var(--dim);font-size:13px}
+.howtpl{border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;
+  background:var(--card);overflow:hidden;margin-top:18px}
+.howtplhd{display:flex;gap:24px;justify-content:space-between;align-items:flex-start;padding:20px 22px 18px}
+.howtplhd .sub{max-width:78ch}
+.howtplex{flex:0 0 auto;text-align:right;border:1px solid var(--line);border-radius:10px;
+  background:var(--paper);padding:10px 14px}
+.howtplex span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--dim)}
+.howtplex b{font-size:17px;font-weight:800}
+.howstep{display:grid;grid-template-columns:230px minmax(0,1fr) minmax(0,1.25fr);gap:22px;
+  align-items:start;padding:16px 22px;border-top:1px solid var(--line)}
+.hs-l b{display:block;font-size:16px;font-weight:800;line-height:1.25;margin:3px 0 8px}
+.hs-t{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--dim)}
+.howg{display:flex;gap:6px;flex-wrap:wrap}
+.howg i{font-style:normal;font-family:var(--mono);font-size:10.5px;font-weight:600;
+  letter-spacing:.04em;padding:3px 8px;border-radius:999px;border:1px solid}
+.howg .g-sp{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.howg .g-ms{color:var(--ok);background:var(--ok-soft);border-color:var(--ok)}
+.hs-m{margin:0;color:var(--dim);font-size:14.5px;line-height:1.55}
+.hs-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.hs-list li{display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr);gap:12px;font-size:13.5px;
+  line-height:1.5}
+.hs-list li b{font-weight:700}
+.hs-list li span{color:var(--dim)}
+.hs-ms{margin:0;padding-left:26px;display:grid;gap:4px;font-size:13.5px;line-height:1.5}
+.hs-ms li::marker{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.hs-bar{display:flex;height:26px;border-radius:7px;overflow:hidden;margin-bottom:10px;
+  font-family:var(--mono);font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.hs-bar span{display:flex;align-items:center;justify-content:center;color:#fff;
+  background:var(--accent);border-left:2px solid var(--card)}
+.hs-bar span:first-child{border-left:0}
+.hs-bar .b1{opacity:.78}.hs-bar .b2{opacity:.58}.hs-bar .b3{opacity:.44}
+.howtpl .rt-head{font-size:13px}
+.howtpl>.howgrp{border-top:1px solid var(--line)}
+.howtplgo{display:flex;gap:10px;flex-wrap:wrap;margin:0;padding:14px 22px 18px}
+@media(max-width:1100px){.howstep{grid-template-columns:200px minmax(0,1fr)}
+  .hs-r{grid-column:2}}
+@media(max-width:760px){.howstep{grid-template-columns:1fr;gap:10px}.hs-r{grid-column:auto}
+  .howtplhd{flex-direction:column}.howtplex{text-align:left}}
 .howinfo{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;margin-top:18px}
 .howgrp{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;
   text-transform:uppercase;color:var(--dim);padding:14px 18px 6px;border-top:1px solid var(--line)}
@@ -10411,18 +10451,11 @@ function howMoreHTML(){
     return esc(ROUTE[k].n) + ' ' + num(n(function(p){ return routeOf(p) === k; })); }).join(' \u00b7 ');
   var G = [
     ['Price', [
-      ['Template', 'A written checklist per recurring problem, with its own rate card. ' +
-        num(TMETA.length) + ' of them.', null],
-      ['Template price', 'The figure comes from the template\u2019s own rates for a typical ' +
-        'job of its kind. Nobody has measured this one.', n(onTemplatePrice)],
       ['Could cross the limit', 'Under it today, but the range reaches above.', n(verifierMaybe)],
       ['Price changes', 'The council asks, a verifier answers. Approving re-settles the ' +
         'split, so sponsors are never asked for more than half of the new total.', null],
       ['Winning bid', 'The job\u2019s price becomes the winning bid.', null]]],
     ['Work', [
-      ['One press', 'A one-pass template under the invoice limit already carries the scope ' +
-        'and the figure, so approving it answers all three questions at once and the job ' +
-        'goes straight to the council\u2019s own crew.', null],
       ['Who does the work', 'The council chooses, and says why. ' + routes + '.', null],
       ['Project requests', 'A firm asks to do the work. The council books a meeting, the ' +
         'meeting happens in person, and afterwards the council says how it went.', null],
@@ -10452,6 +10485,82 @@ function howMoreHTML(){
     G.map(function(g){
       return '<div class="howgrp">' + esc(g[0]) + '</div>' + g[1].map(howRowHTML).join('');
     }).join('') + '</details>';
+}
+/* HIS INSTRUCTION, 31 Dec 2026: the template is the most important thing in
+   Project info, and the first build gave it one folded line. This is the
+   section that leads Project info: every step of a template, in the
+   template's own order and under the template's own step names, with what
+   each one guides \u2014 the spending, the milestones, or both.
+   The example is a real template read live (Potholes): its classes and units
+   and milestones and release schedule from TMETA, its rates from RATES.
+   Nothing is typed, so if the template changes this changes with it. */
+var HOWTPL_ID = 'tpl-roads-1';
+function howGuide(sp, ms){
+  return '<span class="howg">' +
+    (sp ? '<i class="g-sp">Spending</i>' : '') +
+    (ms ? '<i class="g-ms">Milestones</i>' : '') + '</span>';
+}
+function howTplStep(tag, name, line, sp, ms, ex){
+  return '<div class="howstep"><div class="hs-l"><span class="hs-t">' + esc(tag) + '</span>' +
+    '<b>' + esc(name) + '</b>' + howGuide(sp, ms) + '</div>' +
+    '<p class="hs-m">' + line + '</p>' +
+    '<div class="hs-r">' + (ex || '') + '</div></div>';
+}
+function howTemplateHTML(){
+  var t = tmeta(HOWTPL_ID), r = RATES[HOWTPL_ID];
+  if(!t) return '';
+  var nMs = TMETA.reduce(function(a, x){ return a + (x.ms || []).length; }, 0);
+  var units = '<ul class="hs-list">' + (t.units || []).map(function(u){
+    return '<li><b>' + esc(u[0]) + '</b><span>' + esc(u[1]) + '</span></li>'; }).join('') + '</ul>';
+  var rates = !r ? '' : '<table class="rt"><thead><tr><th></th><th>Low</th><th>Mid</th>' +
+    '<th>High</th></tr></thead><tbody>' + r.rows.map(function(x){
+      return '<tr><th scope="row">' + esc(x[0]) + '<em>' + esc(x[1]) + '</em></th>' +
+        '<td>' + usd(x[2]) + '</td><td class="mid">' + usd(x[3]) + '</td>' +
+        '<td>' + usd(x[4]) + '</td></tr>'; }).join('') + '</tbody></table>' +
+    (r.headline ? '<p class="rt-head">' + esc(r.headline) + '</p>' : '');
+  var ms = '<ol class="hs-ms" start="0">' + (t.ms || []).map(function(m){
+    return '<li>' + esc(m) + '</li>'; }).join('') + '</ol>';
+  var rel = '<div class="hs-bar">' + (t.rel || []).map(function(x, i){
+      return '<span style="flex:' + x[0] + '" class="b' + i + '">' + x[0] + '%</span>'; }).join('') +
+    '</div><ul class="hs-list">' + (t.rel || []).map(function(x){
+      return '<li><b>' + x[0] + '%</b><span>' + esc(x[2]) +
+        ((t.ms || [])[x[1]] ? ' \u00b7 ' + esc(t.ms[x[1]]) : '') + '</span></li>'; }).join('') +
+    (t.season ? '<li><b>Time</b><span>' + esc(t.season.label) + '. ' + esc(t.season.why) +
+      '</span></li>' : '') + '</ul>';
+  return '<div class="howtpl">' +
+    '<div class="howtplhd"><div><div class="kick">Milestone templates</div>' +
+      '<h3 class="h2">Template Project Milestones &amp; Prices</h3>' +
+      '<p class="sub">One template per recurring problem: ' + num(TMETA.length) +
+        ' templates, ' + num(nMs) + ' milestones. A template guides both the spending and ' +
+        'the milestones. It says what the job is, what it costs, what proves each step, and ' +
+        'when each share of the price is released.</p></div>' +
+      '<div class="howtplex"><span>The example</span><b>' + esc(t.t) + '</b></div></div>' +
+    howTplStep('Start', 'Why this one',
+      'Why the problem keeps coming back, and why this is the fix.', 0, 0, '') +
+    howTplStep('Step 1', 'Classify',
+      'The classes of work, chosen at scoping. The class sets the unit the job is measured in.',
+      1, 0, units) +
+    howTplStep('Rate card', 'What it costs in Lebanon',
+      'A low, mid and high rate for every class. Quantity \u00d7 rate is the price.', 1, 0, rates) +
+    howTplStep('Step 2', 'The milestones',
+      num((t.ms || []).length) + ' milestones, each with the proof it needs and the check it ' +
+      'must pass.', 0, 1, ms) +
+    howTplStep('Step 3', 'Time, money, release',
+      'When the work has to land, and what share of the price each milestone releases.',
+      1, 1, rel) +
+    howTplStep('Step 4', 'How it usually goes wrong',
+      'The known ways this job fails, so each one is looked for before the sign-off.', 0, 1, '') +
+    '<div class="howgrp">On a request</div>' +
+    howRowHTML(['Template price', 'The figure comes from the template\u2019s own rates for a ' +
+      'typical job of its kind. Nobody has measured this one.',
+      pool().filter(onTemplatePrice).length]) +
+    howRowHTML(['One press', 'A one-pass template under the invoice limit already carries the ' +
+      'scope and the figure, so approving it answers all three questions at once and the job ' +
+      'goes straight to the council\u2019s own crew.', null]) +
+    '<p class="howtplgo"><a class="btn gh" href="#/templates">See all ' + num(TMETA.length) +
+      ' templates \u2192</a> <a class="btn gh" href="#/templates/' + esc(t.g) + '/' + t.r +
+      '">Open the ' + esc(t.t) + ' template \u2192</a></p>' +
+  '</div>';
 }
 VIEWS.how = function(){
   var all = pool().filter(function(p){ return !onSiding(p); }).length;
@@ -10519,6 +10628,7 @@ VIEWS.how = function(){
 
     '<section class="sec tight" id="howinfo"><div class="wrap">' +
       '<div class="kick">The projects</div><h2 class="h2">Project info</h2>' +
+      howTemplateHTML() +
       '<div class="howinfo">' + howCasesHTML() + howMoreHTML() + '</div>' +
     '</div></section>' +
 
