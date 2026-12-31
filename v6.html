@@ -18672,7 +18672,13 @@ function askBy(p, org){
 }
 /* How many want it: the firms we can name, plus the ones we only have a
    count for. Never one without the other, or the page contradicts itself. */
-function interestCount(p){ return (p.interest || 0) + asksOf(p).length; }
+/* HIS CALL, 31 Dec: "keep only the 17". `p.interest` is not experts at
+   all: the Baladi Map import writes the residents' confirmation count into
+   it (import-baladi.mjs, `interest:${conf}`), and the seeded jobs carry a
+   typed-in figure with no names behind it. So job 8 said "34 experts
+   interested" beside "17 firms can bid" and 0 bids. Only the requests a
+   named firm has actually made are counted now. */
+function interestCount(p){ return asksOf(p).length; }
 function askedList(){
   return D.projects.filter(function(p){ return asksOf(p).length; });
 }
