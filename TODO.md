@@ -140,6 +140,8 @@ Items below use his name, not the figure.
 
 | 6.10 | **Notifications, every account type** | **His, 30 Dec — after 6.9.** There is no notification anywhere on the platform today: nothing tells any role that something is waiting. The verifier audit found it — a job sent back, a price to sign, a pledge landing, a bid won, all of it is discovered only by opening the seat and looking. He wants it done once the layout is uniform, so every seat gets the same thing rather than five different inboxes. Depends on 6.9 (one dashboard format) and 6.3. |
 
+| 6.11 | **The back link, every page** | **His, 31 Dec — "back link needs to be fixed for all pages", to do together, not built yet.** Found on the staff job page (`#/work/<id>`), which carries two back links at once. The small one above the title is not history at all: it names the seat's first queue from a fixed table (`WBACK`), so a job already being built says "← Open to bids" and a verifier always reads "← To check". The grey bar above it is 6.5's history stack and is right about where you came from, but its label is read from the address alone, so `#/role/expert` is called "my expert account" whichever account is signed in — he saw "Back to my verifier account" on the contractor's dashboard. To settle with him: one back link or two on a page, what it is called, and whether switching account should clear the history. |
+
 ## 7. Parked
 
 | # | Item | Where it stands |
