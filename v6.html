@@ -26049,12 +26049,43 @@ var X7MAP = null;
 var X7PIN = {
   'Can bid':   { c:'#D97706', r:8, n:'Open to bids' },
   'Won':       { c:'#0369A1', r:7, n:'Yours, under way' },
+  'Yours':     { c:'#0369A1', r:7, n:'Yours, under way' },
   'Delivered': { c:'#8A6410', r:7, n:'Proof in, waiting' },
-  'Paid':      { c:'#16A34A', r:5, n:'Paid' }
+  'Paid':      { c:'#16A34A', r:5, n:'Paid' },
+  /* HIS REPORT, 31 Dec: "says 35 projects, but only 2 show on map". The map
+     pinned only this firm's own jobs, while All projects listed every job
+     in its field and area. The other three steps a row can read get a pin,
+     so the map can show the same jobs the list does. Quiet colours: these
+     are the background the firm's own work sits on. */
+  'Request Project':            { c:'#7C3AED', r:5, n:'Request Project' },
+  'Requested':                  { c:'#DB2777', r:6, n:'Requested' },
+  'Taken (another contractor)': { c:'#8792A2', r:4, n:'Taken (another contractor)' }
 };
+/* Every job in the firm's field and area, the same two switches the All
+   projects page has and the same state, plus anything that is the firm's
+   own whatever the switches say: a job you are on never leaves your map. */
+function xMapRows(){
+  var seen = {}, out = [];
+  function add(p){ if(!seen[p.id]){ seen[p.id] = 1; out.push(p); } }
+  pool().forEach(function(p){
+    if(XFIELD && !inMyField(p)) return;
+    if(XAREA && !inMyArea(p)) return;
+    add(p);
+  });
+  xOwnRows().forEach(add);
+  return out;
+}
+function xOwnRows(){ return xOpenToBids().concat(xCurrent()).concat(xCompleted()); }
 
 function xMapHTML(id, h){
-  var key = Object.keys(X7PIN).map(function(k){
+  var said = {};
+  var key = Object.keys(X7PIN).filter(function(k){
+      /* Two steps share one pin; the dashboard's small map shows only the
+         firm's own jobs, so it lists only those pins. */
+      if(said[X7PIN[k].n]) return false;
+      if(id === 'x7mini' && X7PIN[k].r < 5) return false;
+      if(id === 'x7mini' && (k === 'Request Project' || k === 'Requested')) return false;
+      said[X7PIN[k].n] = 1; return true; }).map(function(k){
       return '<span><i style="background:' + X7PIN[k].c + '"></i>' +
         esc(X7PIN[k].n) + '</span>'; }).join('') +
     '<span><i style="background:#0b0f19"></i>Your office</span>' +
@@ -26094,7 +26125,9 @@ function buildX7Map(id){
      filtered list \u2014 filtering first moves the pins about. */
   var all = pool(), at = {};
   all.forEach(function(p, i){ at[p.id] = i; });
-  var mine = xOpenToBids().concat(xCurrent()).concat(xCompleted());
+  /* The Map page shows the field and the area; the dashboard's small box
+     is "Where your work is", so it stays the firm's own. */
+  var mine = id === 'x7mini' ? xOwnRows() : xMapRows();
   mine.forEach(function(p){
     var i = at[p.id]; if(i == null) return;
     var ll = projLatLon(all[i], i); if(!ll) return;
@@ -26249,14 +26282,32 @@ function xPageHTML(){
       '</section></div>';
   }
   if(XPICK === 'map'){
-    var m = xOpenToBids().length, c = xCurrent().length, dn = xCompleted().length;
-    return '<div class="ph"><h3>Map</h3><em>' + num(m + c + dn) +
-        ' of your jobs, and ' + num((D.munis || []).length) +
-        ' councils</em></div>' +
-      '<div class="mbody">' + xMapHTML('x7map', 560) +
+    var mr = xMapRows();
+    /* Said apart, so this number is the one beside All projects: a job of
+       the firm's own that sits outside the two switches is on the map and
+       is counted separately, never folded into the first figure. */
+    var inF = pool().filter(function(p){
+      return !(XFIELD && !inMyField(p)) && !(XAREA && !inMyArea(p)); }).length;
+    var own = mr.length - inF;
+    return '<div class="ph"><h3>Map</h3><em>' + num(inF) +
+        (inF === 1 ? ' job' : ' jobs') +
+        (own > 0 ? ', ' + num(own) + ' more of your own' : '') +
+        ', and ' + num((D.munis || []).length) + ' councils</em></div>' +
+      '<div class="mbody">' +
+      /* The same two switches as All projects, and the same state: turn
+         one off there and it is off here. */
+      '<div class="chips" style="margin-bottom:12px">' +
+        '<button type="button" class="chip' + (XFIELD ? ' on' : '') +
+          '" data-x7f="field">In my field</button>' +
+        (x7National() ? ''
+          : '<button type="button" class="chip' + (XAREA ? ' on' : '') +
+            '" data-x7f="area">In my area</button>') +
+      '</div>' +
+      xMapHTML('x7map', 560) +
       '<p class="dbxw" style="margin-top:9px">Open to bids is the loud ' +
-      'colour on purpose: it is the only one you can still act on. Hover ' +
-      'a council to read its name; open a job to read its file.</p></div>';
+      'colour on purpose. Your own jobs stay on the map whatever the two ' +
+      'switches say. Hover a council to read its name; open a job to read ' +
+      'its file.</p></div>';
   }
   /* HIS CALL, 29 Dec: these carry over from the council unchanged. So
      they are not rebuilt \u2014 they are the app's OWN pages, called here.
@@ -26451,7 +26502,11 @@ var SPIN = {
   open:   { c:'#B45309', r:7, n:'Open for you to back' },
   short:  { c:'#0369A1', r:6, n:'Yours, still collecting' },
   escrow: { c:'#6366F1', r:6, n:'Yours, held in escrow' },
-  out:    { c:'#16A34A', r:5, n:'Yours, released to the work' }
+  out:    { c:'#16A34A', r:5, n:'Yours, released to the work' },
+  /* All projects listed 18 and the map pinned 11: the seven a council asked
+     sponsors for and others have already filled were on the list and not
+     on the map. Same word the list gives them. */
+  full:   { c:'#8792A2', r:4, n:'Fully funded' }
 };
 var S8MAP = null;
 /* A job can be open AND backed by this account, so the backed reading wins:
@@ -26471,6 +26526,11 @@ function sPinRows(){
   sOpen().forEach(function(p){
     if(seen[p.id]) return;
     rows.push({ p:p, k:'open', note:money(stillWanted(p)) + ' still wanted' });
+    seen[p.id] = 1;
+  });
+  sAllRows().forEach(function(p){
+    if(seen[p.id]) return;
+    rows.push({ p:p, k:'full', note:money(raisedOf(p)) + ' of ' + money(fundAsk(p)) });
   });
   return rows;
 }
@@ -26697,8 +26757,9 @@ function sPageHTML(){
         ' jobs, and ' + num((D.munis || []).length) + ' councils</em></div>' +
       '<div class="mbody">' + seatPinMapHTML('s8map', SPIN, 560) +
       '<p class="dbxw" style="margin-top:9px">Open for funding is the loud ' +
-      'colour on purpose: it is the only one you can still act on. The rest ' +
-      'is your own money, coloured by where it has got to.</p></div>';
+      'colour on purpose: it is the only one you can still act on. Your own ' +
+      'money is coloured by where it has got to, and what others have ' +
+      'already filled is grey.</p></div>';
   }
   return '<div class="ph"><h3>' + esc(SPICK) + '</h3></div>' +
     '<div class="mbody"><div class="empty">Not rebuilt yet.</div></div>';
