@@ -8762,10 +8762,17 @@ function route(){
   closePanel();
   navTrack(location.hash || '#/');
   /* The seat pages are a full-bleed grid with their own rail; their bar goes
-     inside .main, in SEAT6/SEAT7's own render, or it would push the whole
-     layout down. */
-  var seatish = name === 'seat' ||
-    (name === 'role' && (parts[1] === 'municipality' || parts[1] === 'expert'));
+     inside .main, in the seat's own render, or it would push the whole
+     layout down.
+
+     This list named municipality and expert and was written when they were
+     the only two. The sponsor's seat was built later and never added, so the
+     route drew a back bar AND the seat drew its own: two identical bars,
+     stacked, on every arrival from another page. The verifier's seat made it
+     three. Naming the seats once, beside the roles they serve, is what stops
+     the fourth from repeating it. */
+  var SEATED = { municipality:1, expert:1, sponsor:1, verifier:1 };
+  var seatish = name === 'seat' || (name === 'role' && SEATED[parts[1]]);
   var bar = seatish ? '' : backBarHTML(parts.slice(1));
   el('app').innerHTML = bar + fn(parts.slice(1)) + footHTML();
   /* Only a request page carries the fixed pledge bar, and only that page needs
@@ -24823,7 +24830,10 @@ function sNodeOf(k){
 
 /* ---- the rail ---- */
 function sCaret(){
-  return '<svg class="cr" width="10" height="10" viewBox="0 0 10 10" ' +
+  /* .car, not .cr: the only rule that sizes this caret and rotates it
+     open is .seat6 .rgrpb .car, so under the other name it drew at its
+     intrinsic size and never turned. */
+  return '<svg class="car" width="10" height="10" viewBox="0 0 10 10" ' +
     'aria-hidden="true"><path d="M3 1.5 L7 5 L3 8.5" fill="none" ' +
     'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" ' +
     'stroke-linejoin="round"/></svg>';
@@ -24838,6 +24848,11 @@ function sInitials(){
   return SORG.split(/\s+/).slice(0, 2)
     .map(function(w){ return w.charAt(0).toUpperCase(); }).join('');
 }
+/* The council's rail puts everything below the head inside .railscroll,
+   which pads it 12px 10px 16px and scrolls it under a head that stays put.
+   This one did not, so its buttons ran 20px wider than the council's and a
+   rail longer than the window would have pushed the page instead of
+   scrolling itself. */
 function sRailHTML(){
   var out = '<aside class="rail">' +
     /* Reads the seat's own name rather than carrying a second copy of it:
@@ -24847,6 +24862,7 @@ function sRailHTML(){
     '<div class="railtop"><i>' + esc(sInitials()) + '</i><div><b>' +
       esc(SORG) + '</b>' +
       '<span>Sponsor \u00b7 demo</span></div></div>' +
+    '<div class="railscroll">' +
     '<button type="button" class="ri' + (SPICK === 'home' ? ' on' : '') +
       '" data-s8pick="home"><span class="riname">Dashboard</span></button>' +
     '<button type="button" class="ri' + (SPICK === 'map' ? ' on' : '') +
@@ -24869,7 +24885,7 @@ function sRailHTML(){
       '" data-s8pick="team"><span>Members</span></button>' +
     '<button type="button" class="ri' + (SPICK === 'roles' ? ' on' : '') +
       '" data-s8pick="roles"><span>Roles &amp; permissions</span></button>' +
-    '</div></aside>';
+    '</div></div></aside>';
   return out;
 }
 
@@ -25142,36 +25158,60 @@ function vInitials(){
     .filter(function(w){ return w && !VSKIP[w.toLowerCase()]; })
     .slice(0, 2).map(function(w){ return w.charAt(0).toUpperCase(); }).join('');
 }
-function vBtn(k, n, count){
-  return '<button type="button" class="ri' + (VPICK === k ? ' on' : '') +
+/* The caret the folding groups wear. Same path and the same .car class the
+   council's rail uses, which is the only rule that sizes it and turns it
+   when the group is open. */
+function vCaret(){
+  return '<svg class="car" width="10" height="10" viewBox="0 0 10 10" ' +
+    'aria-hidden="true"><path d="M3 1.5 L7 5 L3 8.5" fill="none" ' +
+    'stroke="currentColor" stroke-width="1.6" stroke-linecap="round" ' +
+    'stroke-linejoin="round"/></svg>';
+}
+function vBtn(k, n, count, cls){
+  return '<button type="button" class="ri' + (cls ? ' ' + cls : '') +
+    (VPICK === k ? ' on' : '') +
     '" data-v9pick="' + k + '"><span class="riname">' + esc(n) + '</span>' +
     '<span class="n">' + num(count) + '</span></button>';
 }
+function vLine(node){ return vBtn(node.k, node.n, node.of().length, 'l2'); }
+/* MEASURED against the council's, which is the seat every other one copies:
+   the head stays put and everything under it lives in .railscroll, the
+   folding groups are .rgrpb with a caret and their total in an <em>, their
+   children are .ri.l2 inside .rkid, and the foot's section label is
+   .rgrpb.nf over a .rdiv hairline. This rail had invented .railsec and
+   .rikid, neither of which has a single line of CSS anywhere in the file,
+   so its "My team" drew at 15px in body ink instead of 9.5px uppercase
+   grey, and it had no hairline above it at all. */
 function vRailHTML(){
   var out = '<aside class="rail">' +
     '<div class="railtop"><i>' + esc(vInitials()) + '</i><div><b>' +
       esc(VORG) + '</b><span>Verifier \u00b7 demo</span></div></div>' +
+    '<div class="railscroll">' +
     '<button type="button" class="ri' + (VPICK === 'home' ? ' on' : '') +
       '" data-v9pick="home"><span class="riname">Dashboard</span></button>' +
     '<button type="button" class="ri' + (VPICK === 'map' ? ' on' : '') +
       '" data-v9pick="map"><span class="riname">Map</span></button>' +
+    '<div class="rdiv"></div>' +
     vBtn('reg', 'Your register', vRegister().length);
   VTREE.forEach(function(g){
+    var open = !!VFOLD[g.k];
     var tot = g.kids.reduce(function(a, k){ return a + k.of().length; }, 0);
-    out += '<button type="button" class="ri rifold" data-v9fold="' + g.k +
-      '"><span class="riname">' + esc(g.n) + '</span>' +
-      '<span class="n">' + num(tot) + '</span></button>';
-    if(VFOLD[g.k]) g.kids.forEach(function(k){
-      out += '<div class="rikid">' + vBtn(k.k, k.n, k.of().length) + '</div>';
-    });
+    out += '<button type="button" class="rgrpb' + (open ? ' open' : '') +
+      '" data-v9fold="' + g.k + '">' + vCaret() +
+      '<span>' + esc(g.n) + '</span><em>' + num(tot) + '</em></button>' +
+      '<div class="rkid' + (open ? ' open' : '') + '">' +
+        g.kids.map(vLine).join('') +
+      '</div>';
   });
   out += vBtn('signed', 'Signed off', vSigned().length) +
-    '<div class="railsec">My team</div>' +
+    '<div class="sp"></div><div class="rfoot">' +
+    '<div class="rdiv"></div>' +
+    '<div class="rgrpb nf"><span>My team</span></div>' +
     '<button type="button" class="ri' + (VPICK === 'team' ? ' on' : '') +
-      '" data-v9pick="team"><span class="riname">Members</span></button>' +
+      '" data-v9pick="team"><span>Members</span></button>' +
     '<button type="button" class="ri' + (VPICK === 'roles' ? ' on' : '') +
-      '" data-v9pick="roles"><span class="riname">Roles &amp; permissions</span></button>' +
-    '</aside>';
+      '" data-v9pick="roles"><span>Roles &amp; permissions</span></button>' +
+    '</div></div></aside>';
   return out;
 }
 
