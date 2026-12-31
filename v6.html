@@ -7846,10 +7846,10 @@ function msWorkerOf(p){
 }
 function canDoWork(p){
   var w = msWorkerOf(p);
-  if(!w) return myRole() === 'municipality';
+  if(!w) return myRole() === 'municipality' && !lockedOut(p);
   return myRole() === 'expert' && myOrg() === w;
 }
-function canAccept(p){ return myRole() === 'municipality'; }
+function canAccept(p){ return myRole() === 'municipality' && !lockedOut(p); }
 /* ---- WHO SIGNS A MILESTONE. HIS RULE, 30 Dec ----
    On work over the invoice limit the verifier checks the milestones that
    RELEASE MONEY \u2014 not every milestone. The arithmetic is why: of 21 staged
@@ -7878,7 +7878,7 @@ function msVerifierSigns(p, i){
   return needsVerifier(p) && msIsRelease(p, i);
 }
 function msAcceptor(p, i){ return msVerifierSigns(p, i) ? 'verifier' : 'municipality'; }
-function canPassMilestone(p, i){ return myRole() === msAcceptor(p, i); }
+function canPassMilestone(p, i){ return myRole() === msAcceptor(p, i) && !lockedOut(p); }
 /* Who is recorded against a milestone when it is marked. */
 function msWorkerName(p){ return msWorkerOf(p) || 'Council crew'; }
 
@@ -8049,7 +8049,7 @@ function msPanelHTML(p){
    gate nobody can open is not a gate. */
 function signPressHTML(p){
   var g = signOf(p), out = '';
-  if(myRole() === 'municipality')
+  if(myRole() === 'municipality' && !lockedOut(p))
     out += '<button type="button" class="btn sm' + (g.council ? ' gh' : '') +
       '" data-sgc="' + p.id + '">' +
       (g.council ? 'Withdraw the council\u2019s approval' : 'Approve the finished work') +
@@ -8523,6 +8523,36 @@ function myCouncil(){
 }
 function setCouncil(n){ try { localStorage.setItem(CKEY, n); } catch(e){} }
 
+/* HIS RULE, 31 Dec: a council acts only on its own town's jobs. The Beirut
+   account could approve, scope, price and sign off a job in any town \u2014
+   "All Lebanon" is a way of looking, and it had become a way of acting.
+   Another town's job is read-only to a council: no press is drawn on it,
+   and the listeners refuse one that arrives anyway. */
+/* "Hamra, Beirut" is Beirut's: the council's own lists already count it,
+   so the lock reads a place the way they do \u2014 the town itself, or a
+   neighbourhood written in front of it. */
+function inCouncil(loc, c){
+  loc = String(loc || ''); c = String(c || '');
+  return !!c && (loc === c || loc.slice(-(c.length + 2)) === ', ' + c);
+}
+function ownJob(p){ return !!p && inCouncil(p.loc, myCouncil()); }
+function lockedOut(p){ return myRole() === 'municipality' && !!p && !ownJob(p); }
+/* A group of jobs is one town's, so agreeing it is that town's press. */
+function bundleLocked(k){
+  var b = bundleByKey(k);
+  return myRole() === 'municipality' && !!b && !inCouncil(b.loc, myCouncil());
+}
+function pageLocked(){
+  var m = /^#\/(work|project|order)\/(\d+)/.exec(location.hash || '');
+  return !!m && lockedOut(proj(m[2]));
+}
+/* Every press that changes a job from the council's side. */
+var COUNCILACT = ['data-s6do','data-capprove','data-prset','data-scope','data-scopex',
+  'data-scopeq','data-scopeopen','data-route','data-cway','data-cfirm','data-ropen',
+  'data-bidpick','data-biddrop','data-sgc','data-msok','data-msno','data-mstick',
+  'data-mssend','data-pcopen','data-pcask','data-pcdrop','data-cst','data-dupe',
+  'data-unmg','data-size','data-lgadd','data-aproute'];
+
 /* `loc` is the council the request belongs to. `org` is whoever raised it —
    a youth collective, a school directorate, an environmental committee — and
    is never an owner, so ownership is read off `loc` and only `loc`. */
@@ -8701,6 +8731,9 @@ function myPerson(){
    and the enforcement can never disagree: if the page shows a cross, the
    action is refused. Unknown permission names are refused, not allowed. */
 function can(perm, tier){
+  /* A person's tier says what they may do on their own council's jobs. On
+     another town's job page the answer is nothing, whatever the tier. */
+  if(tier === undefined && pageLocked()) return false;
   var t = tier === undefined ? myPerson().tier : tier,
       row = TEAMROLES[t];
   if(!row) return false;
@@ -12178,6 +12211,8 @@ function bundleRowHTML(b, sug){
             'title="Approve the rest first">Agree the group</button>' +
             '<button class="btn sm" type="button" ' +
             'data-dtab="municipality|approve">Go to Approve</button>'
+          : bundleLocked(b.key)
+          ? '<a class="btn gh sm" href="#/bundle/' + esc(b.key) + '">Open the group \u2192</a>'
           : '<button class="btn sm" type="button" data-act="bagree" data-bkey="' +
             esc(b.key) + '">Agree the group</button>')
       : '<a class="btn gh sm" href="#/bundle/' + esc(b.key) + '">Open the group \u2192</a>') +
@@ -14942,7 +14977,7 @@ function fundPanelHTML(p){
   '</div>';
 }
 function mergePanelHTML(p){
-  if(myRole() !== 'municipality' || mergedInto(p)) return '';
+  if(myRole() !== 'municipality' || lockedOut(p) || mergedInto(p)) return '';
   var kids = mergedOnes(p), may = can('Assign a job to someone');
   var cands = may ? mergeCandidates(p) : [];
   if(!kids.length && !cands.length && !may) return '';
@@ -15026,12 +15061,12 @@ function cstatPanelHTML(p){
     '<p class="cstnote">' + esc(cur ? cur[2]
       : 'The step above says where it is. This says why it is sitting there, in ' +
         'your words rather than the system\u2019s.') +
-      (may ? '' : ' Only a supervisor or the head of the municipality can change it.') +
+      (may || lockedOut(p) ? '' : ' Only a supervisor or the head of the municipality can change it.') +
     '</p>' +
   '</div>';
 }
 function logPanelHTML(p){
-  var L = logFor(p), mine = myRole() === 'municipality';
+  var L = logFor(p), mine = myRole() === 'municipality' && !lockedOut(p);
   var b = agreedBundleFor(p);
   var all = L.typed.concat(L.derived);
   var form = !mine ? '' :
@@ -15070,7 +15105,7 @@ function logPanelHTML(p){
 }
 function sizePickHTML(p, pr){
   if(!pr || pr.kind !== 'forecast') return '';
-  var cur = sizeOf(p), mine = myRole() === 'municipality';
+  var cur = sizeOf(p), mine = myRole() === 'municipality' && !lockedOut(p);
   return '<div class="wsize">' +
     '<div class="kick">How big is this one?</div>' +
     (mine
@@ -18809,7 +18844,7 @@ function scopeBoxHTML(p){
        the band off the price and took the whole page down. */
     var pr = scopedPrice(p) || projPrice(p), est = pr.est || { low:pr.v, high:pr.v };
     return '<div class="scopebox done"><div class="sb-hd"><b>Scope signed</b>' +
-      (p.awarded ? '' : '<button type="button" class="btn gh sm" data-scopex="' + p.id +
+      (p.awarded || lockedOut(p) ? '' : '<button type="button" class="btn gh sm" data-scopex="' + p.id +
         '">Change it</button>') +
       '</div>' +
       '<p class="sb-l">' + esc(scopeLineHTML(p)) + '</p>' +
@@ -19138,7 +19173,8 @@ function moveFor(p){
 /* At the scope step the council's button opens the measuring form rather
    than ticking the step off, so it has to stay on the page body. */
 function SCOPEABLE(p){
-  return myRole() === 'municipality' && stageOf(p) === 'scope' && !noProjectNeeded(p) &&
+  return myRole() === 'municipality' && !lockedOut(p) &&
+    stageOf(p) === 'scope' && !noProjectNeeded(p) &&
     ASSIGN[p.id] && RATES[ASSIGN[p.id]] && !p.scope && !!moveFor(p);
 }
 function quickActionsHTML(p, compact){
@@ -19721,7 +19757,8 @@ function routeMoneyHTML(p, before){
 }
 function routeCardHTML(p){
   if(!routeAsked(p)) return '';
-  var k = routeOf(p), r = k && ROUTE[k], mine = myRole() === 'municipality';
+  var k = routeOf(p), r = k && ROUTE[k],
+      mine = myRole() === 'municipality' && !lockedOut(p);
   var open = !!ROPEN[p.id];
   if(!r){
     /* Undecided says nothing the chain strip has not already said, so it only
@@ -20212,6 +20249,13 @@ function actFor(p){
     return o;
   }
   o.h = 'Not with you right now'; o.why = withWho;
+  /* Another town's job: a council reads it and presses nothing. */
+  if(lockedOut(p)){
+    o.mine = false;
+    o.why = 'This one is in ' + esc(p.loc || 'another town') +
+      '. Only its own council can act on it.';
+    return o;
+  }
 
   /* A change of price holds the money still until it is answered, so it is
      the first thing either side of it is asked. */
@@ -20490,7 +20534,7 @@ function actBoxHTML(p){
    buttons that really go somewhere are drawn. */
 function recVerbsHTML(p, rk){
   var out = [];
-  if(rk === 'municipality') out.push('<a class="btn gh sm" href="#/order/' + p.id +
+  if(rk === 'municipality' && !lockedOut(p)) out.push('<a class="btn gh sm" href="#/order/' + p.id +
     '">Work order</a>');
   out.push('<button type="button" class="btn gh sm" data-ptab="talk">Add a note</button>');
   var b = bundleFor(p);
@@ -20717,7 +20761,7 @@ var BROLE = {
 /* The buttons that used to sit on the dashboard row. They belong here,
    where the map and the members are in front of you. */
 function bundleActHTML(b, rk){
-  if(rk !== 'municipality') return '';
+  if(rk !== 'municipality' || bundleLocked(b.key)) return '';
   var back = bundleBacklog(b).length;
   if(b.agreed) return '';
   if(!back) return '<div class="bact">' +
@@ -21368,6 +21412,9 @@ document.addEventListener('click', function(ev){
     '[data-size],[data-cbe],[data-lgk],[data-lgadd],[data-cst],[data-dupe],[data-unmg],' +
       '[data-qfclear],[data-qfcsv],[data-qfsave],[data-qfload],[data-qfdel],[data-fund]') : null;
   if(!t) return;
+  /* The rule, not the courtesy: none of these is drawn on another town's
+     job, and none is carried out if it arrives anyway. */
+  if(pageLocked() && COUNCILACT.some(function(a){ return t.hasAttribute(a); })) return;
 
   /* The action box's jump. The root carries scroll-behavior:smooth, which
      turns a jump of this distance into an animation that can be skipped
@@ -21750,7 +21797,7 @@ document.addEventListener('click', function(ev){
      a council unpicking a contracted run is a different feature. */
   if(act === 'bagree'){
     var bk = t.getAttribute('data-bkey');
-    if(bk){ BUNDLE_AGREED[bk] = 1; applyAgreed(); route(); }
+    if(bk && !bundleLocked(bk)){ BUNDLE_AGREED[bk] = 1; applyAgreed(); route(); }
     return;
   }
   var wb = t.getAttribute('data-wbox');
@@ -23796,8 +23843,10 @@ function seatAct(r, act){
    request, which is where those actually happen. */
 function seatDo(r, act){
   if(!act) return '';
+  /* Another town's row opens its page; it carries no press. */
+  if(lockedOut(proj(r.i))) return '';
   if(/^Agree the group/.test(act)) return 'bundle';
-  if(/^Approve it/.test(act) && !r.nb) return 'approve';
+  if(/^Approve it/.test(act) && !r.nb) return lockedOut(proj(r.i)) ? '' : 'approve';
   return '';
 }
 /* The chip, with its verb attached. */
@@ -25037,7 +25086,7 @@ document.addEventListener('click', function(e){
     var dk = dochip.getAttribute('data-s6do');
     if(dk === 'bundle'){
       var bkey = dochip.getAttribute('data-s6b');
-      if(bkey && typeof BUNDLE_AGREED !== 'undefined'){
+      if(bkey && typeof BUNDLE_AGREED !== 'undefined' && !bundleLocked(bkey)){
         BUNDLE_AGREED[bkey] = 1;
         if(typeof applyAgreed === 'function') applyAgreed();
         ALL = null;
@@ -25047,7 +25096,7 @@ document.addEventListener('click', function(e){
     }
     if(dk === 'approve'){
       var ap = proj(+dochip.getAttribute('data-s6p'));
-      if(ap){
+      if(ap && !lockedOut(ap)){
         /* Keep what it was, so the undo below is a restore and not a guess. */
         ap.undo6 = { certSt:ap.certSt, cst:ap.cst, pst:ap.pst, route:ap.route,
           routeWhy:ap.routeWhy };
@@ -25081,7 +25130,7 @@ document.addEventListener('click', function(e){
   var sr6 = e.target.closest('[data-s6route]');
   if(sr6){
     var sq = sr6.getAttribute('data-s6route').split('|'), sp6 = proj(+sq[0]);
-    if(sp6 && sp6.undo6){
+    if(sp6 && sp6.undo6 && !lockedOut(sp6)){
       if(sq[1] === 'named'){
         /* A firm has to be picked, and the list of them is on the job page. */
         delete sp6.route; delete sp6.routeWhy;
