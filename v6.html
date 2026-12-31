@@ -25845,7 +25845,7 @@ var VPIN = {
   change: { c:'#BE123C', r:7, n:'Price change to judge' },
   stage:  { c:'#0369A1', r:6, n:'Stage to pass' },
   signed: { c:'#16A34A', r:5, n:'Signed off by you' },
-  reg:    { c:'#94A3B8', r:4, n:'On your register' }
+  reg:    { c:'#94A3B8', r:4, n:'Nothing due' }
 };
 var V9MAP = null;
 /* Loudest first: a change, a price, a stage. Everything else on the
@@ -26082,12 +26082,12 @@ function vPageHTML(){
   if(VPICK === 'map'){
     var vr = vPinRows();
     return '<div class="ph"><h3>Map</h3><em>' + num(vr.length) +
-        ' on your register, and ' + num((D.munis || []).length) +
+        (vr.length === 1 ? ' job' : ' jobs') + ', and ' + num((D.munis || []).length) +
         ' councils</em></div>' +
       '<div class="mbody">' + seatPinMapHTML('v9map', VPIN, 560) +
       '<p class="dbxw" style="margin-top:9px">Every job over the invoice ' +
       'limit is on this map. The loud colours are waiting on your ' +
-      'signature; the quiet one is on your register with nothing due.' +
+      'signature; the quiet one is yours with nothing due.' +
       '</p></div>';
   }
   return '<div class="ph"><h3>' + esc(VPICK) + '</h3></div>' +
