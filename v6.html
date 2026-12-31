@@ -23401,7 +23401,8 @@ function groupOpen(k){
   return !!(c && c.k === k);
 }
 function railIconsHTML(){
-  var items = [{ k:'home', l:'\u2302' }, { k:'allp', l:'\u2261', n:ALLP.v }]
+  var items = [{ k:'home', l:'\u2302' }, { k:'map', l:'M' },
+    { k:'allp', l:'\u2261', n:ALLP.v }]
     .concat(TREE.map(function(g){
       return { k:g.k, l:g.n.charAt(0), n:(g.over ? null : g.v) }; }));
   /* HIS POINT 1, 29 Dec: collapsing the rail worked, but there was no way
@@ -23416,7 +23417,8 @@ function railIconsHTML(){
     items.map(function(x){
       return '<button type="button" class="icb' + (PICK === x.k ? ' on' : '') +
         '" data-s6pick="' + x.k + '" title="' +
-        esc(NODES[x.k] ? NODES[x.k].n : 'Dashboard') + '">' + x.l +
+        esc(NODES[x.k] ? NODES[x.k].n : x.k === 'map' ? 'Map' : 'Dashboard') +
+        '">' + x.l +
         (x.n ? '<em>' + x.n + '</em>' : '') + '</button>'; }).join('') +
     '</div></aside>';
 }
@@ -23430,6 +23432,11 @@ function railHTML(){
       '<button type="button" data-s6scope="all">All Lebanon</button></div>' +
     '<button type="button" class="ri' + (PICK === 'home' ? ' on' : '') +
       '" data-s6pick="home"><span>Dashboard</span></button>' +
+    /* HIS CALL, 31 Dec: every account opens on the same three lines \u2014
+       Dashboard, Map, All projects. The council had the map only as a view
+       inside each list; this is the whole register on it, one press away. */
+    '<button type="button" class="ri' + (PICK === 'map' ? ' on' : '') +
+      '" data-s6pick="map"><span>Map</span></button>' +
     railLine(ALLP, 'g-all');
   /* HIS CALL, 29 Dec: two lines break the rail into its three parts —
      where you are, then the chain itself, then what cuts across it.
@@ -24051,6 +24058,8 @@ function seatTplPageHTML(){
     seatTplGroupsHTML();
 }
 var SEATPAGE = {
+  /* The same map-over-list the queues draw, fed the whole register. */
+  map:   { n:'Map',                f:function(){ return mapPageHTML(rows(), ALLP.act); } },
   tpl:   { n:'Templates',          f:function(){ return seatTplPageHTML(); } },
   team:  { n:'Members',            f:function(){ return membersPageHTML('municipality'); } },
   /* Raw text here, not an entity: the page title goes through esc(), so
