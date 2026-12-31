@@ -23437,7 +23437,14 @@ function railHTML(){
        inside each list; this is the whole register on it, one press away. */
     '<button type="button" class="ri' + (PICK === 'map' ? ' on' : '') +
       '" data-s6pick="map"><span>Map</span></button>' +
-    railLine(ALLP, 'g-all');
+    /* HIS CALL, 31 Dec: "change so its like the rest". It was drawn by
+       railLine, which gives every queue a coloured left edge and a gutter
+       for its step number \u2014 so All projects sat 7px right of Dashboard
+       and Map with an ink bar beside it. It is not a queue: it is the third
+       of the three lines every account opens on, and now reads as one. */
+    '<button type="button" class="ri' + (PICK === 'allp' ? ' on' : '') +
+      '" data-s6pick="allp"><span>All projects</span>' +
+      '<span class="n' + (ALLP.v ? '' : ' z') + '">' + ALLP.v + '</span></button>';
   /* HIS CALL, 29 Dec: two lines break the rail into its three parts —
      where you are, then the chain itself, then what cuts across it.
      Drawn after All projects and after Completed, the same .rdiv the
