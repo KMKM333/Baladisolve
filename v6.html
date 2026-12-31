@@ -4476,6 +4476,20 @@ button.c4st:hover>i{border-color:var(--navy)}
   align-items:start;margin:16px 0 18px}
 .wrecl,.wrecc,.wrecr{min-width:0}
 .wrecl{position:sticky;top:calc(var(--toph) + 14px)}
+/* The action box: one place, every account, and it stays on screen. */
+.wrecr{position:sticky;top:calc(var(--toph) + 14px)}
+.actbox{border:1px solid var(--accent);border-radius:12px;background:var(--card);
+  padding:16px 17px;margin-bottom:14px;box-shadow:0 1px 0 var(--accent-soft)}
+.actbox.quiet{border-color:var(--line);box-shadow:none}
+.actbox .kick{color:var(--accent)}
+.actbox.quiet .kick{color:var(--faint)}
+.act-h{margin:6px 0 5px;font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.25}
+.act-w{margin:0;font-size:12.5px;color:var(--dim);line-height:1.5}
+.act-b{display:flex;flex-direction:column;gap:8px;margin-top:13px}
+.act-b .btn{display:block;width:100%;text-align:center;box-sizing:border-box}
+.actlit{animation:actlit 1.6s ease-out 1}
+@keyframes actlit{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+@media(prefers-reduced-motion:reduce){.actlit{animation:none;outline:2px solid var(--accent)}}
 .recbox{border:1px solid var(--line);border-radius:12px;background:var(--card);
   margin-bottom:14px;overflow:hidden}
 .recbh{display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -4518,6 +4532,7 @@ button.c4st:hover>i{border-color:var(--navy)}
 @media (max-width:900px){
   .wrec{grid-template-columns:1fr}
   .wrecl{position:static}
+  .wrecr{position:static;order:-1}
   .wrecr{grid-column:auto}
 }
 .wsbody>.stats{margin-top:20px}
@@ -19677,7 +19692,7 @@ function routeCardHTML(p){
     '</div>';
 }
 function workPriceHTML(p){
-  var pr = projPrice(p), mv = moveFor(p), e = pr && pr.est;
+  var pr = projPrice(p), e = pr && pr.est;
   var band = e && e.low ? 'Bracket ' + usd(e.low) + ' \u2013 ' + usd(e.high) : '';
   var firm = pr && (pr.kind === 'goal' || pr.kind === 'est');
   var big = priceCell(pr), isRange = big.indexOf('\u2013') > 0;
@@ -19697,13 +19712,9 @@ function workPriceHTML(p){
       (p.certSt === 'certified' && firm ? 'Certified by the council'
         : p.certSt === 'certified' ? 'Scope certified \u2014 no figure on it yet'
         : firm ? 'Priced' : 'Template price, not a price') + '</span>' +
-    (mv ? '<button class="btn" type="button" data-act="' + mv[3] +
-      '" data-pid="' + p.id + '"' + (mv[3] === 'ask' && askBy(p, myOrg()) ? ' disabled' : '') +
-      '>' + esc(mv[3] === 'ask' && askBy(p, myOrg()) ? 'You have asked for this one' : mv[2]) +
-      '</button>' : '<button class="btn gh" type="button" disabled>Nothing for you here' +
-      '</button>') +
+    /* The verb left for the action box above this card, 31 Dec. It was
+       read from MOVE and pressed data-act="advance", which moved nothing. */
     '<button class="btn gh" type="button" data-act="copylink">Share it</button>' +
-    (mv ? '<p class="wp-n">' + esc(mv[1]) + '</p>' : '') +
   '</div>';
 }
 /* The ledger is a wide thing and a 330px box made it scroll sideways, so
@@ -19969,6 +19980,258 @@ function extPanelHTML(p, rk){
         '<span class="st">' + esc(x[4]) + '</span></div>'; }).join('') +
   '</div>';
 }
+/* ============ THE ACTION BOX. HIS CALL, 31 Dec ============
+   "A main action box on the page, locked in the same position for all
+   account types, but the buttons change depending on account type." And:
+   "only add the relevant buttons to the project depending on the project
+   stage (dont add buttons for projects on a stage where buttons arent
+   clickable)."
+
+   So this box holds REAL presses only. The page used to read MOVE, which
+   is keyed on the five old statuses, and offered its verb through
+   data-act="advance" \u2014 a press that changes the words on the button and
+   nothing on the record. That is how a certified job open to bids told a
+   firm "Not certified yet, so nobody can bid", and how every seat got a
+   button that did nothing.
+
+   Every button below is one the page already carries further down, with
+   the same attribute and the same handler, or a jump to the form where the
+   act needs something typed first. Nothing here writes to the record by a
+   new route, so the box and the panels cannot disagree about what a press
+   did. Where no real press exists for a seat at a step, the box says who
+   the job is with and offers nothing. */
+function actBtn(label, attrs, quiet){
+  return '<button type="button" class="btn' + (quiet ? ' gh' : '') + '" ' + attrs + '>' +
+    esc(label) + '</button>';
+}
+/* A press that needs a reason, a photograph or a choice first: it takes
+   you to where that is typed, and the panel there does the rest. */
+function actGo(label, sel, quiet){
+  return actBtn(label, 'data-actgo="' + sel + '"', quiet);
+}
+function actMsName(p, i){ return 'Milestone ' + (i + 1) + ' \u2014 ' + (msOf(p)[i] || ''); }
+function actFirm(p){ return (p.expert && p.expert.n) || null; }
+/* The same test the council's One press away list applies to a row. */
+function actOnePress(p){
+  var t = tmetaForProject(p);
+  return stageOf(p) === 'approve' && !(t && t.shape === 'staged') &&
+    !noProjectNeeded(p) && !isNotice(p);
+}
+function actFor(p){
+  var rk = myRole(), st = stageOf(p), o = { h:'', why:'', b:[] };
+  var council = rk === 'municipality', firm = actFirm(p);
+  var withWho = 'This request is with the ' +
+    ((stageBy(st) || {}).with || 'municipality').toLowerCase() + '.';
+  if(!rk){
+    o.h = 'Pick an account type';
+    o.why = 'Choose who you are and this page becomes your workspace.';
+    o.b.push('<a class="btn" href="#/#who">Who are you?</a>');
+    return o;
+  }
+  o.h = 'Not with you right now'; o.why = withWho;
+
+  /* A change of price holds the money still until it is answered, so it is
+     the first thing either side of it is asked. */
+  var pc = priceChange(p);
+  if(pc && canJudgePrice(p)){
+    o.h = 'Change of price';
+    o.why = money(pc.was) + ' \u2192 ' + money(pc.now) + '. Approving moves the ' +
+      'figure and re-settles the split.';
+    o.b.push(actBtn('Approve the new figure', 'data-pcok="' + p.id + '"'));
+    o.b.push(actGo('Refuse it', '.pcbox', true));
+    return o;
+  }
+  if(pc && council && can('Assign a job to someone')){
+    o.h = 'Waiting on a verifier';
+    o.why = 'Change of price, ' + money(pc.was) + ' \u2192 ' + money(pc.now) +
+      '. The figure does not move until one signs for it.';
+    o.b.push(actBtn('Take the request back', 'data-pcdrop="' + p.id + '"', true));
+    return o;
+  }
+
+  /* ---- Completed: the work is in, and it is being closed ---- */
+  if(st === 'done'){
+    var g = signOf(p), ver = signNeedsVerifier(p);
+    var closes = ver
+      ? 'It closes when the council has approved it and a verifier has signed.'
+      : 'It closes on the council\u2019s approval. Nothing else is a gate.';
+    if(p.st === 'complete' || signDone(p)){
+      o.h = 'Completed';
+      o.why = 'The council approved it, which is what closes a job.';
+      return o;
+    }
+    o.why = closes;
+    if(council){
+      if(!g.council){
+        o.h = 'Waiting on your council';
+        o.b.push(actBtn('Approve the finished work', 'data-sgc="' + p.id + '"'));
+      } else {
+        o.h = 'Waiting on a verifier';
+        o.b.push(actBtn('Withdraw the council\u2019s approval', 'data-sgc="' + p.id + '"', true));
+      }
+    } else if(rk === 'verifier' && ver){
+      if(!g.ver){
+        o.h = 'Waiting on your signature';
+        o.b.push(actBtn('Sign it off', 'data-sgv="' + p.id + '"'));
+      } else {
+        o.h = 'Waiting on the council';
+        o.b.push(actBtn('Withdraw your signature', 'data-sgv="' + p.id + '"', true));
+      }
+    }
+    return o;
+  }
+
+  /* ---- Fix: one milestone is in hand, and it is somebody's ---- */
+  if(st === 'fix'){
+    var i = msAt(p), ms = msOf(p);
+    if(i < ms.length){
+      var key = p.id + '|' + i, r = msRec(p, i), s = msState(p, i);
+      var cash = msPaysCash(p, i), byVer = msVerifierSigns(p, i);
+      var passer = byVer ? 'a verifier' : 'the council';
+      if(s === 'submitted'){
+        if(canPassMilestone(p, i)){
+          o.h = actMsName(p, i);
+          o.why = (cash ? money(cash) + ' is released when you pass it. ' : '') +
+            (byVer ? 'Over the invoice limit, so this one is yours to sign.'
+                   : 'Under the limit, so the photograph is the check.');
+          o.b.push(actBtn(byVer ? 'Pass it' : 'Accept it', 'data-msok="' + key + '"'));
+          o.b.push(actGo('Send it back', '.wms li.ms-here', true));
+        } else {
+          o.h = canDoWork(p) ? 'Waiting on a check' : 'Not with you right now';
+          o.why = actMsName(p, i) + ' is with ' + passer + '.' +
+            (cash ? ' ' + money(cash) + ' is released when it is passed.' : '');
+        }
+        return o;
+      }
+      if(canDoWork(p)){
+        o.h = actMsName(p, i);
+        if(!r){
+          o.why = 'Marking it starts the proof. Nothing goes to the council yet.';
+          o.b.push(actBtn('Mark it done', 'data-mstick="' + key + '"'));
+          return o;
+        }
+        var gap = msProofGap(p, i, r);
+        o.why = (s === 'rejected' ? esc(r.why || 'The council sent this back.') + ' ' : '') +
+          (gap || 'Ready to send to the council.');
+        if(gap) o.b.push(actGo(r.photo ? 'Replace the photograph' : 'Add a photograph',
+          '.wms li.ms-here'));
+        else o.b.push(actBtn('Send to the council', 'data-mssend="' + key + '"'));
+        return o;
+      }
+      o.why = actMsName(p, i) + ' is with ' + esc(msWorkerName(p)) + '.';
+      return o;
+    }
+  }
+
+  /* ---- Fund: sponsors are the only ones with a press ---- */
+  if(st === 'fund'){
+    var pledged = money(raisedOf(p)) + ' of ' + money(fundAsk(p)) + ' pledged so far.';
+    if(rk === 'sponsor' && openForMoney(p)){
+      o.h = 'You can fund this';
+      o.why = pledged + ' Your pledge sits in escrow until the work is signed ' +
+        'off, whoever does it.';
+      o.b.push(backBtnHTML(p, false));
+      return o;
+    }
+    o.h = rk === 'sponsor' ? 'Not with you right now' : 'Waiting on sponsors';
+    o.why = pledged + ' The work can start when it is fully funded.';
+    return o;
+  }
+
+  /* ---- Contract: a firm is doing it, and the job is certified ---- */
+  if(st === 'bid'){
+    var open = routeOf(p) === 'bids' && !firm;
+    var nfirms = firmsFor(p).length;
+    if(rk === 'expert' && firm === myOrg()){
+      o.h = 'Yours'; o.why = 'Your firm is on this one. ' + withWho;
+    } else if(rk === 'expert' && open){
+      o.h = 'Open for your bid';
+      o.why = 'The council published a bracket and opened this one to bids.';
+    } else if(open){
+      o.h = council ? 'Waiting on bids' : 'Not with you right now';
+      o.why = 'Bidding is open' + (nfirms ? ' \u2014 ' + num(nfirms) +
+        ' firms can bid inside the bracket' : '') + '.';
+    } else if(firm){
+      o.why = esc(firm) + ' is on this one.';
+    }
+    if(rk === 'sponsor' && !fundAsk(p)) o.why = 'Paid out of the town\u2019s own budget.';
+    return o;
+  }
+
+  /* ---- Certify, and the question after it: all the council's ---- */
+  var nb = noProjectNeeded(p) || isNotice(p);
+  if(council){
+    o.h = 'Waiting on your council';
+    if(nb){
+      o.why = 'No project needed on this one, so there is nothing to price.';
+    } else if(st === 'route'){
+      o.why = 'Not decided. The council chooses who does the work, and the ' +
+        'choice is published with its reason.';
+      o.b.push(actGo('Pick who does it', '.wroute'));
+    } else if(actOnePress(p)){
+      o.why = 'A one-pass template under the invoice limit already carries the ' +
+        'scope, the figure and the route \u2014 one press answers all three questions.';
+      o.b.push(actBtn('Approve it', 'data-s6do="approve" data-s6p="' + p.id + '"'));
+    } else if(SCOPEABLE(p)){
+      o.why = 'Approved. Now write down exactly what the work is, from the template.';
+      o.b.push(actBtn(SCOPEOPEN[p.id] ? 'Hide the scope form' : 'Sign the scope',
+        'data-scopeopen="' + p.id + '"'));
+    } else if(st === 'price' && needsVerifier(p) && councilPrice(p)){
+      o.h = 'Waiting on a verifier';
+      o.why = 'Your figure is ' + money(councilPrice(p)) + '. On work over the ' +
+        'invoice limit a verifier signs your figure before it stands.';
+    } else {
+      o.why = st === 'approve' ? 'Is it real, and is it ours?'
+        : st === 'scope' ? 'How big is it?' : 'What does it cost?';
+    }
+    return o;
+  }
+  if(rk === 'expert' && !nb && !firm){
+    if(askBy(p, myOrg())){
+      o.h = 'You have asked for this one';
+      o.why = 'The council reads it before booking a meeting.';
+    } else {
+      o.h = 'Open to you, early';
+      o.why = (p.certSt === 'certified' ? 'The council has not chosen who does the work. '
+        : 'Not certified yet, so nobody can bid. ') +
+        'Asking now puts you in front of the council before it opens.';
+      o.b.push(actBtn('Request this job', 'data-act="ask" data-pid="' + p.id + '"'));
+    }
+    return o;
+  }
+  if(rk === 'sponsor'){
+    o.h = 'Nothing to fund yet';
+    o.why = 'The council approves it, signs the scope and puts up a figure. ' +
+      'Nobody is asking for money until then.';
+    return o;
+  }
+  if(rk === 'verifier'){
+    if(st === 'price' && needsVerifier(p) && councilPrice(p)){
+      o.h = 'Prices to sign';
+      o.why = 'The council\u2019s figure is ' + money(councilPrice(p)) +
+        '. It needs your signature before it stands.';
+    } else {
+      o.h = 'Not yours yet';
+      o.why = 'The council approves it, signs the scope and puts up a figure. On ' +
+        'work over the invoice limit that figure comes to you to sign; on cheaper ' +
+        'work it never does.';
+    }
+    return o;
+  }
+  return o;
+}
+function actBoxHTML(p){
+  var o = actFor(p), rk = myRole(), ro = rk ? role(rk) : null;
+  var seat = ro ? ro.n.toLowerCase() : '';
+  return '<div class="actbox' + (o.b.length ? '' : ' quiet') + '">' +
+    '<div class="kick">' + (!rk ? 'Your move'
+      : o.b.length ? 'Your move as ' + esc(seat)
+      : 'Not the ' + esc(seat) + '\u2019s move at this step') + '</div>' +
+    '<h3 class="act-h">' + esc(o.h) + '</h3>' +
+    '<p class="act-w">' + o.why + '</p>' +
+    (o.b.length ? '<div class="act-b">' + o.b.join('') + '</div>' : '') +
+  '</div>';
+}
 /* The verb row a CRM puts under a record title: the one thing this seat can
    do to this request, then the things anybody can do to any request. Only
    buttons that really go somewhere are drawn. */
@@ -20044,7 +20307,7 @@ VIEWS.work = function(parts){
             workImportHTML(p) +
           '</div>' +
           '<div class="wrecc">' +
-            quickActionsHTML(p, true) +
+            scopeBoxHTML(p) +
             extPanelHTML(p, rk) +
             routeCardHTML(p) + fundPanelHTML(p) + priceChangeHTML(p) +
             cstatPanelHTML(p) + mergePanelHTML(p) +
@@ -20061,7 +20324,7 @@ VIEWS.work = function(parts){
             '</div>' +
             '<div class="pane" id="ppane">' + paneFor(p, tab) + '</div>' +
           '</div>' +
-          '<div class="wrecr">' + workPriceHTML(p) + '</div>' +
+          '<div class="wrecr">' + actBoxHTML(p) + workPriceHTML(p) + '</div>' +
         '</div>' +
       '</div>' +
       '</div>' +
@@ -20821,7 +21084,7 @@ document.addEventListener('click', function(ev){
     '[data-scopeopen],' +
     '[data-car],[data-back],[data-mstick],[data-mssend],[data-msok],[data-msno],' +
     '[data-pcopen],[data-pcask],[data-pcdrop],[data-pcok],[data-pcno],' +
-    '[data-sgc],[data-sgv],' +
+    '[data-sgc],[data-sgv],[data-actgo],' +
     '[data-vcopen],' +
     '[data-phase],' +
     '[data-msev],[data-sidex],[data-sidem],[data-mug],[data-dtab],[data-pview],[data-pmore],' +
@@ -20835,6 +21098,28 @@ document.addEventListener('click', function(ev){
       '[data-qfclear],[data-qfcsv],[data-qfsave],[data-qfload],[data-qfdel],[data-fund]') : null;
   if(!t) return;
 
+  /* The action box's jump. The root carries scroll-behavior:smooth, which
+     turns a jump of this distance into an animation that can be skipped
+     entirely — the first build of this landed 600px into a 3,800px trip.
+     Same answer the templates page already uses: it should just land. */
+  var ago = t.getAttribute('data-actgo');
+  if(ago){
+    var tgt = document.querySelector(ago);
+    if(tgt){
+      var topv = parseInt(getComputedStyle(document.documentElement)
+        .getPropertyValue('--toph'), 10) || 64;
+      var gy = Math.max(0,
+        tgt.getBoundingClientRect().top + window.pageYOffset - topv - 90);
+      try { window.scrollTo({ top:gy, behavior:'instant' }); }
+      catch(err){ window.scrollTo(0, gy); }
+      tgt.classList.remove('actlit'); void tgt.offsetWidth; tgt.classList.add('actlit');
+      /* The thing to type into first: that is why they were sent here. */
+      var fld = tgt.querySelector('input[type="text"]') ||
+        tgt.querySelector('input[type="file"],button');
+      if(fld) fld.focus({ preventScroll:true });
+    }
+    return;
+  }
   var act = t.getAttribute('data-act');
   if(act === 'theme'){
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
