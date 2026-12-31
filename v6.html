@@ -6827,6 +6827,15 @@ function applyPrice(p, v){
   want = Math.max(want, v - Math.floor(v * SPONSOR_CEILING));
   p.ask = v - want;
   p.goal = p.ask || 0;
+  /* HIS RULING, 31 Dec: a cut that leaves sponsors holding more than the
+     job now asks of them gives the difference back. See returnExtra. */
+  returnExtra(p);
+  /* And the same rule as the last dollar landing: a job still collecting
+     that the cut has left with no hole in it has nothing to wait for. */
+  if(p.st === 'funding' && fullyFunded(p)){
+    p.st = 'progress';
+    logAuto(p, 'Fully funded \u2014 the work can start');
+  }
 }
 /* Seeded from what the record already says, so the 18 jobs that read as
    sponsored today read exactly the same afterwards. A job with pledges is
@@ -18219,6 +18228,56 @@ function givePledge(p, org, ty, amount){
   }
   return take;
 }
+/* ---------------- A CUT GIVES MONEY BACK. HIS RULING, 31 Dec ----------------
+   A price could be cut under a job that sponsors had already paid into, and
+   the pledges stayed exactly where they were: $4,200 held against a job now
+   asking sponsors for nothing, with no way back to anybody. The share box
+   has always refused to let the ask fall below what has come in; a price
+   change walked straight past that.
+
+   HIS RULE: when a job gets cheaper, sponsors get back what it no longer
+   needs, and "everyone the same share" — each pledge is cut by the same
+   proportion, nobody singled out by when they gave. Whole dollars, so the
+   odd ones left by rounding go to whoever was rounded down hardest.
+
+   Only what is still held can come back. Money a milestone has already
+   released has been paid to the work, and no rule here can unpay it. */
+function returnedOf(p){ return (p && p.returned) || []; }
+function returnedTo(p, org){
+  return returnedOf(p).filter(function(d){ return d.n === org; })
+    .reduce(function(a, d){ return a + (d.a || 0); }, 0);
+}
+function returnExtra(p){
+  var ds = pledgesOf(p).filter(function(d){ return (d.a || 0) > 0; });
+  var tot = ds.reduce(function(a, d){ return a + d.a; }, 0);
+  var raised = raisedOf(p), over = raised - fundAsk(p);
+  if(over <= 0 || !tot) return 0;
+  var held = raised - Math.round(raised * msReleasedPct(p) / 100);
+  var back = Math.max(0, Math.min(over, held, tot));
+  if(!back) return 0;
+  var cut = ds.map(function(d, i){
+    var x = back * d.a / tot, f = Math.floor(x);
+    return { d:d, i:i, give:f, frac:x - f };
+  });
+  var left = back - cut.reduce(function(a, c){ return a + c.give; }, 0);
+  cut.slice().sort(function(a, b){
+    return (b.frac - a.frac) || (b.d.a - a.d.a) || (a.i - b.i);
+  }).slice(0, left).forEach(function(c){ c.give += 1; });
+  p.returned = p.returned || [];
+  cut.forEach(function(c){
+    if(!c.give) return;
+    c.d.a -= c.give;
+    var had = p.returned.filter(function(r){ return r.n === c.d.n; })[0];
+    if(had){ had.a += c.give; had.d = todayLabel(); }
+    else p.returned.push({ ty:c.d.ty, n:c.d.n, a:c.give, d:todayLabel() });
+  });
+  p.donations = pledgesOf(p).filter(function(d){ return (d.a || 0) > 0; });
+  p.raised = raised - back;
+  logAuto(p, money(back) + ' returned to sponsors \u2014 everyone the same share' +
+    (back < over ? '. ' + money(over - back) + ' more was owed back but has ' +
+      'already been paid to the work' : ''));
+  return back;
+}
 function myOrgSponsor(){ return myRole() === 'sponsor' ? DEMO_SPONSOR : null; }
 
 /* ================= MILESTONES, AND THE PROOF AT EACH ONE =================
@@ -20805,9 +20864,9 @@ document.addEventListener('click', function(ev){
           logAuto(aj, 'Price change asked \u2014 ' + money(was) + ' to ' +
             money(av) + (awhy ? ': ' + awhy : ''));
         } else {
-          applyPrice(aj, av);
           logAuto(aj, 'Price set \u2014 ' + money(was) + ' to ' + money(av) +
             (awhy ? ': ' + awhy : ''));
+          applyPrice(aj, av);
         }
       }
       PCOPEN = null;
@@ -20828,9 +20887,9 @@ document.addEventListener('click', function(ev){
   if(pck){
     var kj = proj(pck), kc = kj && priceChange(kj);
     if(kc && canJudgePrice(kj)){
-      applyPrice(kj, kc.now);
       logAuto(kj, 'Price change approved by ' + signingOrg() + ' \u2014 ' +
         money(kc.was) + ' to ' + money(kc.now));
+      applyPrice(kj, kc.now);
       delete kj.pch;
     }
     route(); return;
@@ -25323,6 +25382,12 @@ function sGave(p){
   return pledgesOf(p).filter(function(d){ return d.n === SORG; })
     .reduce(function(b, d){ return b + (d.a || 0); }, 0);
 }
+/* What has come back to this account. A job the cut emptied of sponsors
+   altogether is no longer one they back, so without a list of its own the
+   money would leave their pages with nothing to say where it went. */
+function sReturned(){
+  return D.projects.filter(function(p){ return returnedTo(p, SORG) > 0; });
+}
 function sSum(list){
   return list.reduce(function(a, p){ return a + sGave(p); }, 0);
 }
@@ -25366,7 +25431,8 @@ var STREE = [
   ] },
   { k:'mine', n:'Your money', kids:[
     { k:'wait', n:'Still in escrow',  of:sWaiting },
-    { k:'done', n:'Released to the work', of:sReleased }
+    { k:'done', n:'Released to the work', of:sReleased },
+    { k:'back', n:'Returned to you', of:sReturned }
   ] }
 ];
 var SWHY = {
@@ -25377,7 +25443,9 @@ var SWHY = {
   wait:   'Nothing of yours is still being done, so nothing of yours is ' +
           'being held.',
   done:   'None of your money has gone out yet. It is released when the ' +
-          'work is finished and signed off.'
+          'work is finished and signed off.',
+  back:   'Nothing has been returned to you. Money comes back when a job ' +
+          'ends up costing less than was collected for it.'
 };
 function sNodeOf(k){
   var out = null;
@@ -25453,7 +25521,7 @@ function sRailHTML(){
 function sRowHTML(p){
   var want = stillWanted(p), pct = fundAsk(p)
     ? Math.min(100, Math.round(raisedOf(p) / fundAsk(p) * 100)) : 0;
-  var mine = pledgeBy(p, SORG);
+  var mine = pledgeBy(p, SORG), back = returnedTo(p, SORG);
   return '<div class="s8r' + (SOPEN === String(p.id) ? ' open' : '') + '">' +
     '<a class="s8main" href="#/work/' + p.id + '">' +
       '<span class="id">#' + esc(p.id) + '</span>' +
@@ -25462,14 +25530,19 @@ function sRowHTML(p){
     '</a>' +
     '<div class="s8m">' +
       '<div class="s8bar"><i style="width:' + pct + '%"></i></div>' +
-      '<span class="s8fig">' + money(raisedOf(p)) + ' of ' +
-        money(fundAsk(p)) + '<em>' + pct + '%</em></span>' +
+      '<span class="s8fig">' + (fundAsk(p)
+        ? money(raisedOf(p)) + ' of ' + money(fundAsk(p)) +
+          '<em>' + pct + '%</em>'
+        : 'The council\u2019s own budget') + '</span>' +
     '</div>' +
     (mine ? '<span class="s8mine">You gave ' + money(mine.a) + '</span>' : '') +
+    (back ? '<span class="s8mine">Returned to you ' + money(back) + '</span>' : '') +
     (want > 0
       ? '<button type="button" class="btn sm" data-s8give="' + p.id + '">' +
           (SOPEN === String(p.id) ? 'Close' : 'Back this') + '</button>'
-      : '<span class="s8full">Fully funded</span>') +
+      /* A job the council now pays for whole is not "fully funded" by
+         anybody: the line beside it already says whose budget it is. */
+      : fundAsk(p) ? '<span class="s8full">Fully funded</span>' : '') +
     (SOPEN === String(p.id) ? sGiveHTML(p) : '') +
   '</div>';
 }
