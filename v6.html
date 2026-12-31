@@ -17702,7 +17702,7 @@ function docsHTML(p){
    they now sit directly under the title. The sentence under the rail replaces
    the amber banner, the "who does the work" box and the three "not yet" lines
    in the money box, which all said the same thing in different words. */
-function chainStripHTML(p){
+function chainStripHTML(p, bare){
   var pc = chainFor(p), i = pc.i;
   var sd = {};
   if(p.tl){
@@ -17716,7 +17716,7 @@ function chainStripHTML(p){
         : PUBSTEP_WHON[k]); } }) +
     /* The scope form is the one thing that still opens in place, under the
        rail; every other action is a button on the card to the right. */
-    (SCOPEABLE(p) ? quickActionsHTML(p, true) : '') +
+    (!bare && SCOPEABLE(p) ? quickActionsHTML(p, true) : '') +
   '</div>';
 }
 /* One plain sentence per step, for the strip across the foot of the picture.
@@ -20297,7 +20297,12 @@ VIEWS.work = function(parts){
         recVerbsHTML(p, rk) +
       '</div>' +
       '<div class="wsbody">' +
-        chain4HTML(rk, d, tk) +
+        /* HIS CALL, 31 Dec: "fix". This was chain4HTML, the seat's own
+           queue counter — "1 of 4 steps is yours, 12 waiting on you" on a
+           firm with one job, because it counts the whole register. A job
+           page is about one job, so it carries the strip the public page
+           has always had: where THIS request stands, and nothing else. */
+        '<div class="wschain">' + chainStripHTML(p, true) + '</div>' +
         '<div>' + workTagHTML(p) + '</div>' +
         wstepHTML(p) +
         mergedBannerHTML(p) +
