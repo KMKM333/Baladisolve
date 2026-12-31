@@ -5853,13 +5853,6 @@ button.cn:hover{border-color:var(--accent)}
 .tplref li{margin:0 0 7px;font-size:13.5px;line-height:1.5;color:var(--ink)}
 .seat6 .x7me i{display:block;width:14px;height:14px;border-radius:3px;
   background:var(--ink);border:2px solid #fff;box-shadow:0 1px 3px rgba(15,23,42,.4)}
-.seat6 .x7steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
-.seat6 .x7st{padding:2px 11px 2px 0;border-right:1px solid var(--line2)}
-.seat6 .x7st:last-child{border-right:0}
-.seat6 .x7st b{display:block;font-size:21px;font-weight:800;letter-spacing:-.035em}
-.seat6 .x7st span{display:block;margin-top:2px;font-size:13px;font-weight:600;color:var(--dim)}
-.seat6 .x7st i{display:block;margin-top:4px;font-style:normal;font-size:11.5px;
-  color:var(--faint);line-height:1.35}
 .seat6 .dgrid{display:grid;gap:11px;grid-template-columns:repeat(4,minmax(0,1fr));
   align-items:stretch;margin-bottom:11px}
 .seat6 .cell{min-width:0;display:grid}
@@ -24908,17 +24901,8 @@ function xBoxHTML(kick, inner, warn){
     (warn ? '<p class="dbxw">' + warn + '</p>' : '') + '</section>';
 }
 
-/* HIS "yes", 29 Dec: the strip shows the CONTRACTOR's steps, not the
-   council's four. It is not a new chain invented here \u2014 EXPCOLS is the
-   app's own definition of an expert's five, hint text and all.
-
-   IT IS NOT A FUNNEL. The first build drew it with rFunnel, the charts
-   page's component, and the result was nonsense on its face: 7 paid
-   against 2 delivered read as "350%" and "\u2193 -5 stopped here". A funnel
-   measures ONE batch of work falling away as it moves. These five are
-   independent states of different jobs, counted today \u2014 the 7 already
-   paid are not the 2 now delivered. So: five counts, no percentages, no
-   drop-offs, nothing claimed about flow between them. */
+/* The word on a row's pill: the contractor's own steps, not the council's
+   four. EXPCOLS is the app's definition of them, hint text and all. */
 function xStepOf(p){
   for(var i = 0; i < EXPCOLS.length; i++) if(EXPCOLS[i].of(p)) return EXPCOLS[i].n;
   /* HIS RULING, 30 Dec. "Not open" was never one of the four steps. It
@@ -24944,37 +24928,49 @@ function xStepOf(p){
      firm can ask for, and the word moves when the ask is written. */
   return askBy(p, X7ORG) ? 'Requested' : 'Request Project';
 }
-function xStepsHTML(){
-  /* Four, because EXPCOLS holds four. The heading said five and counted
-     four since the strip was built. Read from the list rather than typed
-     again, so adding a step cannot leave the two disagreeing. */
-  return xBoxHTML('Your ' + NUMWORD[EXPCOLS.length] + ' steps',
-    '<div class="x7steps">' + EXPCOLS.map(function(c){
-      return '<div class="x7st"><b>' + num(pool().filter(c.of).length) + '</b>' +
-        '<span>' + esc(c.n) + '</span><i>' + esc(c.hint) + '</i></div>';
-    }).join('') + '</div>',
-    'Where every job in the register stands with you today. These are ' +
-      NUMWORD[EXPCOLS.length] + ' ' +
-    'separate piles, not one job moving along \u2014 so they are counted, never ' +
-    'compared.');
-}
+/* "YOUR FOUR STEPS" IS GONE. HIS YES, 31 Dec. The strip counted the whole
+   register — Can bid 1, Won 3, Delivered 2, Paid 7 — on a seat whose own
+   rail, on the same screen, said one current job and nothing completed. Two
+   of the three "Won" belonged to other firms. The four boxes below now say
+   the same four things for this firm only, so the strip had nothing left
+   to add. EXPCOLS stays: the row pills and the map pins still read it. */
 
 function xDashHTML(){
   var open = xOpenToBids(), cur = xCurrent(), done = xCompleted();
+
+  /* HIS YES, 31 Dec: the sponsor's shape — what you can do, what you are
+     in, what is waiting, what is done — and every figure this firm's own.
+     Three of these boxes had been typed in by hand: a "0", and two dashes
+     under "Needs the bids data before it can say anything". The bids data
+     has been in the record since bs4-bids.js; nobody came back for them. */
+  var bids = xAllBids();
+  var won = bids.filter(function(p){ return myBid(p).out === 'won'; }).length;
+  var undecided = bids.filter(function(p){ return myBid(p).out === 'waiting'; }).length;
+  var mine = cur.concat(done);
+  var waitUsd = cur.reduce(function(a, p){ return a + msAwaiting(p); }, 0);
+  /* A finished job is wholly paid whatever its stages say — the same
+     floor msReleasedPct keeps, for the same reason. */
+  var paidUsd = mine.reduce(function(a, p){
+    return a + (p.st === 'complete' ? fundPrice(p) : msReleased(p)); }, 0);
+  var worthUsd = mine.reduce(function(a, p){ return a + fundPrice(p); }, 0);
 
   var band =
     xCell('1/1/2/2', xNumHTML('Open to bids', num(open.length),
       'you could bid on now',
       'Priced by a council and opened. Everything else is waiting on one.')) +
-    xCell('1/2/2/3', xNumHTML('Bids submitted', '0',
-      'waiting on a decision',
-      'Nothing in the record says who bid on what yet.')) +
-    xCell('1/3/2/4', xNumHTML('Win rate', '\u2014',
-      'of the bids you made',
-      'Needs the bids data before it can say anything.')) +
-    xCell('1/4/2/5', xNumHTML('Money waiting on you', '\u2014',
-      'held until the proof is in',
-      'Needs the bids data before it can say anything.'));
+    xCell('1/2/2/3', xNumHTML('Your bids', num(bids.length),
+      'made &nbsp; <em>' + num(won) + '</em> won',
+      !bids.length ? 'You have not put a bid in yet.'
+        : undecided ? num(undecided) + ' waiting on a decision.'
+        : 'None waiting on a decision.')) +
+    xCell('1/3/2/4', xNumHTML('Waiting on a check', money(waitUsd), '',
+      'For milestones you have sent in. It is released when each one ' +
+      'is passed.')) +
+    xCell('1/4/2/5', xNumHTML('Paid', money(paidUsd),
+      'of ' + money(worthUsd),
+      !mine.length ? 'No job is yours yet.'
+        : 'Across ' + num(mine.length) + (mine.length === 1 ? ' job' : ' jobs') +
+          ' of yours. Released a milestone at a time.'));
 
   var mapbox = xBoxHTML('Where your work is',
     xMapHTML('x7mini', 232),
@@ -25001,8 +24997,8 @@ function xDashHTML(){
   return '<div class="ph"><h3>Dashboard</h3><em>' +
       num(open.length + cur.length + done.length) +
       ' jobs are yours to act on</em></div>' +
-    '<div class="mbody">' + xStepsHTML() +
-      '<div class="dgrid" style="margin-top:11px">' + band +
+    '<div class="mbody">' +
+      '<div class="dgrid">' + band +
         xCell('2/1/3/3', mapbox) +
         xCell('2/3/3/5', openbox) +
         xCell('3/1/4/3', paidbox) +
