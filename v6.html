@@ -4501,6 +4501,12 @@ button.c4st:hover>i{border-color:var(--navy)}
   font-variant-numeric:tabular-nums}
 .act-in:focus{outline:2px solid var(--accent);outline-offset:1px}
 .act-e{color:var(--bad,#b42318);font-weight:700}
+.seat6 .s8home{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:520px;margin-top:12px}
+.seat6 .s8home .act-in{flex:1 1 240px}
+.seat6 .s8home .act-e{flex-basis:100%;margin:2px 0 0;font-size:13px}
+.seat6 .s8hr{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line2)}
+.seat6 .s8hr b{flex:0 0 auto;font-size:15px}
+.seat6 .s8hr span{flex:1 1 auto;color:var(--dim);font-size:13px}
 .act-up{display:flex}
 .act-up span{flex:1;text-align:center;box-sizing:border-box}
 .act-note{width:100%;box-sizing:border-box}
@@ -10460,9 +10466,13 @@ var JOINFIELDS = {
                  ['Your position', 'text', 'Mayor, secretary, engineer\u2026']],
   expert:       [['Organisation', 'text', 'The firm, contractor or NGO'],
                  ['Trade licence number', 'text', 'As it appears on the licence']],
-  sponsor:      [['Organisation', 'text', 'Leave blank if you are giving as yourself']],
+  /* HIS RULE, 31 Dec: a sponsor is asked for a hometown at the start, and
+     a verifier for the fields they focus on. A verifier keeps no area, so
+     "District — where you practise" is gone from this form. */
+  sponsor:      [['Hometown', 'text', 'The town your family is from'],
+                 ['Organisation', 'text', 'Leave blank if you are giving as yourself']],
   verifier:     [['Order of Engineers licence', 'text', 'Must be in date'],
-                 ['District', 'text', 'Where you practise']]
+                 ['Fields you focus on', 'text', 'Roads, water, electricity…']]
 };
 function joinCardsHTML(sel){
   return '<div class="jcards">' + JOINK.map(function(k){
@@ -18317,6 +18327,44 @@ var ASKST = {
    the seat, because a pledge can be made from the public project page too
    \u2014 HIS CALL, 30 Dec \u2014 and that page is nowhere near the seat's closure. */
 var DEMO_SPONSOR = 'Jad Mansour';
+
+/* ---------------- HOMETOWNS. HIS RULE, 31 Dec ----------------
+   A sponsor is asked for a hometown when the account starts, and that town
+   is what the account is measured against: it is the sponsor's "area", the
+   way a firm's governorate is the contractor's. More can be added, four at
+   most. Nothing is typed in for the demo account: Jad Mansour's line says
+   "the town your family is from" and names none, so he is asked like
+   anybody else.
+
+   The list to pick from is the 450 councils plus any town a job sits in.
+   6 of the 18 jobs asking for money are in towns the council register
+   spells another way or does not hold (Tyre, Marjayoun, Beit Mery...), and
+   a picker of councils alone could never have reached them. */
+var HOMEKEY = 'bs6_homes', HOME_MAX = 4;
+function myHomes(){
+  try { var a = JSON.parse(localStorage.getItem(HOMEKEY) || '[]');
+    return Array.isArray(a) ? a.slice(0, HOME_MAX) : []; } catch(e){ return []; }
+}
+function setHomes(a){
+  try { localStorage.setItem(HOMEKEY, JSON.stringify(a.slice(0, HOME_MAX))); } catch(e){}
+}
+function homeTowns(){
+  var seen = {}, out = [];
+  (D.munis || []).forEach(function(m){
+    if(m.n && !seen[m.n]){ seen[m.n] = 1; out.push(m.n); } });
+  D.projects.forEach(function(p){
+    var t = townOf(p); if(t && !seen[t]){ seen[t] = 1; out.push(t); } });
+  return out.sort(function(a, b){ return a.localeCompare(b); });
+}
+function homeMatch(txt){
+  var q = String(txt || '').trim().toLowerCase(), all = homeTowns();
+  for(var i = 0; q && i < all.length; i++) if(all[i].toLowerCase() === q) return all[i];
+  return null;
+}
+function inHome(p, h){ return townOf(p) === h || inCouncil(p.loc, h); }
+function inMyHomes(p){
+  return myHomes().some(function(h){ return inHome(p, h); });
+}
 
 /* ---------------- GIVING. HIS RULES, 30 Dec ----------------
    - a sponsor gives from the PUBLIC project page as well as the seat;
@@ -26544,6 +26592,59 @@ function sGave(p){
 function sAllRows(){
   return D.projects.filter(function(p){ return fundAsk(p) > 0; });
 }
+/* The one switch a sponsor has, and the list and the map share its state:
+   turn it off on one and it is off on the other, so the two always count
+   the same jobs. On to begin with, as the contractor's two are. */
+var SHOME = 1, SHERR = '';
+function sShown(){
+  var all = sAllRows();
+  return SHOME ? all.filter(inMyHomes) : all;
+}
+function sHomeWord(){ return myHomes().length === 1 ? 'In my hometown' : 'In my hometowns'; }
+function sHomeChipHTML(){
+  return '<div class="chips" style="margin-bottom:12px">' +
+    '<button type="button" class="chip' + (SHOME ? ' on' : '') +
+      '" data-s8home="1">' + sHomeWord() + '</button></div>';
+}
+function sHomeFormHTML(first){
+  return '<div class="s8home">' +
+    '<input class="act-in" type="text" list="s8towns" data-s8town ' +
+      'placeholder="Start typing a town" autocomplete="off">' +
+    '<datalist id="s8towns">' + homeTowns().map(function(t){
+      return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>' +
+    '<button type="button" class="btn sm" data-s8addhome="1">' +
+      (first ? 'Save' : 'Add') + '</button>' +
+    (SHERR ? '<p class="act-e">' + esc(SHERR) + '</p>' : '') +
+  '</div>';
+}
+/* Asked before anything else is shown, because every page after it is
+   read against the answer. */
+function sAskHTML(){
+  return '<div class="ph"><h3>Which is your hometown?</h3></div>' +
+    '<div class="mbody"><section class="dbx">' +
+      '<p class="dbxw" style="margin:0 0 12px">The town your family is from. ' +
+        'Your list and your map open on it. You can add more later, up to ' +
+        'four.</p>' + sHomeFormHTML(true) +
+    '</section></div>';
+}
+function sHomesPageHTML(){
+  var hs = myHomes();
+  return '<div class="ph"><h3>Hometowns</h3><em>' + num(hs.length) + ' of ' +
+      HOME_MAX + '</em></div>' +
+    '<div class="mbody"><section class="dbx">' +
+      hs.map(function(h, i){
+        var n = sAllRows().filter(function(p){ return inHome(p, h); }).length;
+        return '<div class="s8hr"><b>' + esc(h) + '</b>' +
+          '<span>' + num(n) + (n === 1 ? ' job' : ' jobs') +
+            ' a council is asking sponsors for money on</span>' +
+          (hs.length > 1 ? '<button type="button" class="btn sm gh" ' +
+            'data-s8rmhome="' + i + '">Remove</button>' : '') + '</div>';
+      }).join('') +
+      (hs.length < HOME_MAX ? sHomeFormHTML(false)
+        : '<p class="dbxw" style="margin-top:12px">Four is the most one ' +
+          'account holds. Remove one to add another.</p>') +
+    '</section></div>';
+}
 function sReturned(){
   return D.projects.filter(function(p){ return returnedTo(p, SORG) > 0; });
 }
@@ -26589,7 +26690,8 @@ function sPinRows(){
     if(seen[p.id]) return;
     rows.push({ p:p, k:'full', note:money(raisedOf(p)) + ' of ' + money(fundAsk(p)) });
   });
-  return rows;
+  /* The same switch as the list, so the map pins what the list counts. */
+  return SHOME ? rows.filter(function(r){ return inMyHomes(r.p); }) : rows;
 }
 
 var STREE = [
@@ -26664,7 +26766,7 @@ function sRailHTML(){
     /* HIS CALL, 31 Dec: every account opens Dashboard, Map, All projects. */
     '<button type="button" class="ri' + (SPICK === 'allp' ? ' on' : '') +
       '" data-s8pick="allp"><span class="riname">All projects</span>' +
-      '<span class="n">' + num(sAllRows().length) + '</span></button>' +
+      '<span class="n">' + num(sShown().length) + '</span></button>' +
     '<div class="rdiv"></div>';
   STREE.forEach(function(g){
     var open = !!SFOLD[g.k];
@@ -26683,6 +26785,11 @@ function sRailHTML(){
       '" data-s8pick="team"><span>Members</span></button>' +
     '<button type="button" class="ri' + (SPICK === 'roles' ? ' on' : '') +
       '" data-s8pick="roles"><span>Roles &amp; permissions</span></button>' +
+    '<div class="rdiv"></div>' +
+    '<div class="rgrpb nf"><span>Account</span></div>' +
+    '<button type="button" class="ri' + (SPICK === 'homes' ? ' on' : '') +
+      '" data-s8pick="homes"><span class="riname">Hometowns</span>' +
+      '<span class="n">' + num(myHomes().length) + '</span></button>' +
     '</div></div></aside>';
   return out;
 }
@@ -26787,6 +26894,8 @@ function sDashHTML(){
       '</div></div>';
 }
 function sPageHTML(){
+  if(!myHomes().length) return sAskHTML();
+  if(SPICK === 'homes') return sHomesPageHTML();
   if(SPICK === 'home') return sDashHTML();
   var n = sNodeOf(SPICK);
   if(n){
@@ -26797,22 +26906,27 @@ function sPageHTML(){
         sListHTML(rs, SWHY[n.k] || 'Nothing here.') + '</section></div>';
   }
   if(SPICK === 'allp'){
-    var ar = sAllRows();
+    var ar = sShown();
     return '<div class="ph"><h3>All projects</h3><em>' + num(ar.length) +
         ' of ' + num(D.projects.length) + '</em></div>' +
       '<div class="mbody">' +
       '<p class="dbxw" style="margin:0 0 12px">Every job a council is asking ' +
         'sponsors for money on, whatever step it has reached. The rest of ' +
         'the register is work councils pay for alone.</p>' +
-      '<section class="dbx">' + sListHTML(ar, SWHY.open) + '</section></div>';
+      sHomeChipHTML() +
+      '<section class="dbx">' + sListHTML(ar, SHOME
+        ? 'Nothing in ' + myHomes().join(', ') + ' is asking sponsors for ' +
+          'money. Turn the switch off to see every town.'
+        : SWHY.open) + '</section></div>';
   }
   if(SPICK === 'team') return membersPageHTML();
   if(SPICK === 'roles') return rolesPageHTML();
   if(SPICK === 'map'){
     var sr = sPinRows();
     return '<div class="ph"><h3>Map</h3><em>' + num(sr.length) +
-        ' jobs, and ' + num((D.munis || []).length) + ' councils</em></div>' +
-      '<div class="mbody">' + seatPinMapHTML('s8map', SPIN, 560) +
+        (sr.length === 1 ? ' job' : ' jobs') + ', and ' +
+        num((D.munis || []).length) + ' councils</em></div>' +
+      '<div class="mbody">' + sHomeChipHTML() + seatPinMapHTML('s8map', SPIN, 560) +
       '<p class="dbxw" style="margin-top:9px">Open for funding is the loud ' +
       'colour on purpose: it is the only one you can still act on. Your own ' +
       'money is coloured by where it has got to, and what others have ' +
@@ -26839,6 +26953,14 @@ document.addEventListener('click', function(e){
   if(b){ SPICK = b.getAttribute('data-s8pick'); SOPEN = null;
     if(!document.getElementById('seat8')){ location.hash = '#/role/sponsor'; return; }
     sGo(); return; }
+  if(e.target.closest('[data-s8home]')){ SHOME = SHOME ? 0 : 1; sGo(); return; }
+  if(e.target.closest('[data-s8addhome]')){ sAddHome(); return; }
+  var rh = e.target.closest('[data-s8rmhome]');
+  if(rh){
+    var hs = myHomes();
+    if(hs.length > 1){ hs.splice(+rh.getAttribute('data-s8rmhome'), 1); setHomes(hs); }
+    SHERR = ''; sGo(); return;
+  }
   var g = e.target.closest('[data-s8give]');
   if(g){ var id = g.getAttribute('data-s8give');
     SOPEN = SOPEN === id ? null : id; sGo(); return; }
@@ -26852,6 +26974,23 @@ document.addEventListener('click', function(e){
     }
     sGo(); return;
   }
+});
+
+/* Save or Add. Only a town on the list is taken, so a hometown is always
+   something a job's place can be matched against. */
+function sAddHome(){
+  var box = document.querySelector('#seat8 [data-s8town]');
+  var t = homeMatch(box ? box.value : ''), hs = myHomes();
+  if(!t) SHERR = 'Pick a town from the list.';
+  else if(hs.indexOf(t) >= 0) SHERR = t + ' is already one of yours.';
+  else if(hs.length >= HOME_MAX) SHERR = 'Four is the most one account holds.';
+  else { hs.push(t); setHomes(hs); SHERR = ''; }
+  sGo();
+}
+document.addEventListener('keydown', function(e){
+  if(e.key !== 'Enter' || !e.target || !e.target.getAttribute) return;
+  if(e.target.getAttribute('data-s8town') === null) return;
+  e.preventDefault(); sAddHome();
 });
 
 window.SEAT8 = { render: sGo, rail: function(){ return sRailHTML(); } };
@@ -26887,6 +27026,34 @@ var VORG = (typeof SEATWHO !== 'undefined' && SEATWHO.verifier && SEATWHO.verifi
    cheaper job never reaches this desk, which is the point: a $350 visit
    against a $742 median job costs more than it protects. */
 function vRegister(){ return D.projects.filter(needsVerifier); }
+/* HIS RULE, 31 Dec: a verifier keeps no area, only the fields they focus
+   on. The fields are the directory's own, read off this desk's entry; the
+   one switch narrows All projects and the Map together, never the queues —
+   something waiting on this signature is shown whatever the switch says. */
+var VFIELD = 1;
+function vFields(){
+  var v = (D.verifiers || []).filter(function(x){ return x.org === VORG; })[0];
+  return (v && v.fields) || [];
+}
+function vInField(p){
+  var f = vFields();
+  return !f.length || tradesFor(p).some(function(t){ return f.indexOf(t) >= 0; });
+}
+function vShown(){
+  var all = vRegister();
+  return VFIELD ? all.filter(vInField) : all;
+}
+function vFieldNames(){
+  var box = BOXES.filter(function(b){ return b.k === 'fix'; })[0];
+  var f = vFields();
+  return ((box && box.types) || []).filter(function(t){ return f.indexOf(t.k) >= 0; })
+    .map(function(t){ return t.n; });
+}
+function vFieldChipHTML(){
+  return '<div class="chips" style="margin-bottom:12px">' +
+    '<button type="button" class="chip' + (VFIELD ? ' on' : '') +
+      '" data-v9f="field">In my field</button></div>';
+}
 /* A council has put its figure up and it needs signing before it stands. */
 function vPrices(){ return stagedToPrice(); }
 /* HIS 4.3a, built 31 Dec. The lock had been telling councils for weeks that
@@ -26968,7 +27135,9 @@ function vPinRows(){
     var pr = projPrice(p);
     return pr && pr.v ? money(pr.v) + ' \u00b7 nothing due from you'
       : 'nothing due from you'; });
-  return rows;
+  /* Only the quiet pin is narrowed: a job waiting on this signature stays
+     on the map whatever the switch says. */
+  return VFIELD ? rows.filter(function(r){ return r.k !== 'reg' || vInField(r.p); }) : rows;
 }
 
 var VTREE = [
@@ -27060,7 +27229,7 @@ function vRailHTML(){
       '" data-v9pick="home"><span class="riname">Dashboard</span></button>' +
     '<button type="button" class="ri' + (VPICK === 'map' ? ' on' : '') +
       '" data-v9pick="map"><span class="riname">Map</span></button>' +
-    vBtn('reg', 'All projects', vRegister().length) +
+    vBtn('reg', 'All projects', vShown().length) +
     '<div class="rdiv"></div>';
   VTREE.forEach(function(g){
     var open = !!VFOLD[g.k];
@@ -27162,17 +27331,21 @@ function vPageHTML(){
   if(VPICK === 'home') return vDashHTML();
   var n = vNodeOf(VPICK);
   if(n){
-    var rs = n.of();
     /* All projects reads "5 of 127" and says why it is five, the way the
        contractor's and the sponsor's do. The queues keep their count. */
     var isAll = n.k === 'reg';
+    var rs = isAll ? vShown() : n.of();
+    var vfn = vFieldNames();
     return '<div class="ph"><h3>' + esc(n.n) + '</h3><em>' + num(rs.length) +
         (isAll ? ' of ' + num(D.projects.length)
           : rs.length === 1 ? ' item' : ' items') + '</em></div>' +
       '<div class="mbody">' +
       (isAll ? '<p class="dbxw" style="margin:0 0 12px">Every job over ' +
         money(COMPLEX_USD) + ', whatever step it has reached. Councils ' +
-        'price and close their own cheaper jobs without you.</p>' : '') +
+        'price and close their own cheaper jobs without you. ' +
+        (vfn.length ? esc(VORG) + ' is listed for ' + esc(vfn.join(', ')) +
+          '. That listing is where the filter comes from, not from this ' +
+          'page.' : '') + '</p>' + vFieldChipHTML() : '') +
       '<section class="dbx">' +
         vListHTML(rs, VWHY[n.k] || 'Nothing here.') + '</section></div>';
   }
@@ -27183,7 +27356,7 @@ function vPageHTML(){
     return '<div class="ph"><h3>Map</h3><em>' + num(vr.length) +
         (vr.length === 1 ? ' job' : ' jobs') + ', and ' + num((D.munis || []).length) +
         ' councils</em></div>' +
-      '<div class="mbody">' + seatPinMapHTML('v9map', VPIN, 560) +
+      '<div class="mbody">' + vFieldChipHTML() + seatPinMapHTML('v9map', VPIN, 560) +
       '<p class="dbxw" style="margin-top:9px">Every job over the invoice ' +
       'limit is on this map. The loud colours are waiting on your ' +
       'signature; the quiet one is yours with nothing due.' +
@@ -27208,6 +27381,7 @@ document.addEventListener('click', function(e){
   if(!e.target.closest) return;
   var f = e.target.closest('[data-v9fold]');
   if(f){ var k = f.getAttribute('data-v9fold'); VFOLD[k] = !VFOLD[k]; vGo(); return; }
+  if(e.target.closest('[data-v9f]')){ VFIELD = VFIELD ? 0 : 1; vGo(); return; }
   var b = e.target.closest('[data-v9pick]');
   if(b){ VPICK = b.getAttribute('data-v9pick');
     if(!document.getElementById('seat9')){ location.hash = '#/role/verifier'; return; }
