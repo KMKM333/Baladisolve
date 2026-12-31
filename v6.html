@@ -20844,6 +20844,20 @@ document.addEventListener('click', function(ev){
       orr.pd = todayLabel();
       logAuto(oj, 'Milestone ' + (oi + 1) + ' \u2014 ' + (msOf(oj)[oi] || '') +
         ' \u2014 passed by ' + orr.pby + (cash ? ', ' + money(cash) + ' released' : ''));
+      /* HIS YES, 31 Dec. The last milestone used to pass and nothing
+         followed: every stage done, every dollar released, and the job
+         still stood at Fix with nobody offered the sign-off, because no
+         press moved it. Only jobs seeded as finished ever reached
+         Completed. The last pass is what finishes the work, so it is what
+         puts the job there \u2014 as 'fixed', which is Completed waiting for
+         its signatures, not closed. Closing stays the council's press and,
+         over the limit, the verifier's. A job still collecting is left
+         alone: it cannot be finished before it is funded. */
+      if(msAt(oj) >= msOf(oj).length &&
+         ['fixed', 'complete', 'funding'].indexOf(oj.st) < 0){
+        oj.st = 'fixed';
+        logAuto(oj, 'Every milestone passed \u2014 waiting to be signed off');
+      }
     }
     route(); return;
   }
